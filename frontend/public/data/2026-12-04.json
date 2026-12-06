@@ -29,7 +29,7 @@
     "summary": "東京・新木場、辰巳エリアを舞台とする地域回遊型イベント「SHINKIBA CREATIVE HUB 2026（通称：シンハブ）」が、2026年12月10日（木）から12日（土）まで開催される。2回目となる今回は、地域の企 […]",
     "thumbnail_url": null,
     "published_at": "2026-12-04T19:18:51+09:00",
-    "fetched_at": "2026-12-05T11:33:26.311770+09:00",
+    "fetched_at": "2026-12-06T10:49:15.110036+09:00",
     "matched_keywords": []
   },
   {
@@ -44,7 +44,7 @@
     "summary": "植物のプロブランドKEEP GREENが、クラフトグリーンで新たな領域を切り拓く「KEEP GREEN CRAFTS」を始動 RBB TODAY",
     "thumbnail_url": null,
     "published_at": "2026-12-04T18:46:41+09:00",
-    "fetched_at": "2026-12-05T11:33:30.157526+09:00",
+    "fetched_at": "2026-12-06T10:49:19.556459+09:00",
     "matched_keywords": [
       "空間デザイン"
     ]
@@ -79,7 +79,7 @@
     "summary": "「サステナブル・ホテル」の実現に、パートナーとして 運営しやすい空間づくりを建材からサポート HOTERES Digital",
     "thumbnail_url": null,
     "published_at": "2026-12-04T15:46:22+09:00",
-    "fetched_at": "2026-12-05T11:33:34.249126+09:00",
+    "fetched_at": "2026-12-06T10:49:23.277803+09:00",
     "matched_keywords": [
       "サステナブル建材"
     ]
@@ -96,7 +96,7 @@
     "summary": "『JDN』2026年12月1日 10年の歩みを振り返る「ONE PIECE 熊本復興プロジェクト」。IP×行政×デザインの力を復興の原動力に 当社が空間づくりのお手伝いをいたしました「ONE PIECE 熊本復興プロジェ […]",
     "thumbnail_url": null,
     "published_at": "2026-12-04T14:17:18+09:00",
-    "fetched_at": "2026-12-05T11:33:28.585481+09:00",
+    "fetched_at": "2026-12-06T10:49:17.718812+09:00",
     "matched_keywords": []
   },
   {
@@ -111,7 +111,24 @@
     "summary": "【居住空間デザイン学科】造形系3ゼミ合同 卒業研究の進捗発表会を開催 帝塚山大学",
     "thumbnail_url": null,
     "published_at": "2026-12-04T12:26:37+09:00",
-    "fetched_at": "2026-12-05T11:33:30.157360+09:00",
+    "fetched_at": "2026-12-06T10:49:19.555956+09:00",
+    "matched_keywords": [
+      "空間デザイン"
+    ]
+  },
+  {
+    "id": "c36197e52ac84cca",
+    "title": "【居住空間デザイン学科】建築実験×現場見学×コンクリート打設 - 帝塚山大学",
+    "url": "https://news.google.com/rss/articles/CBMigAFBVV95cUxQYTBuODNVcHpTU1hBQ205QzU1ekJObGh4U3JMY0JkZnBFQTZPTFM4cmNGeXJXb2FoOHVnM1ZBRkN4cFU4NEtvVWpJWVBibmNoRGNpekxOaFJITk4zZFViLXlsa3F2Wmw5WktPbU1yUEhOUVRfR284Sm41bmpFQjN0Xw?oc=5",
+    "source_name": "帝塚山大学",
+    "source_type": "keyword_search",
+    "categories": [
+      "space_design"
+    ],
+    "summary": "【居住空間デザイン学科】建築実験×現場見学×コンクリート打設 帝塚山大学",
+    "thumbnail_url": null,
+    "published_at": "2026-12-04T12:26:35+09:00",
+    "fetched_at": "2026-12-06T10:49:19.555752+09:00",
     "matched_keywords": [
       "空間デザイン"
     ]
@@ -128,9 +145,26 @@
     "summary": "河森正治監督が横浜市立上瀬谷小学校で特別授業。大阪・関西万博のシグネチャーパビリオン体験「超時空シアター」を、5・6年生約110名が体験 | CLASS EARTH株式会社のプレスリリース PR TIMES",
     "thumbnail_url": null,
     "published_at": "2026-12-04T12:00:02+09:00",
-    "fetched_at": "2026-12-05T11:33:33.306535+09:00",
+    "fetched_at": "2026-12-06T10:49:22.436199+09:00",
     "matched_keywords": [
       "万博 パビリオン"
+    ]
+  },
+  {
+    "id": "e8b49aaf35a37b2f",
+    "title": "TOKYO DREAM PARK デザイン制作の裏側を公開！建物そのものがメディアになる、“夢中”を生み出す空間づくりとは？ - PR TIMES",
+    "url": "https://news.google.com/rss/articles/CBMiakFVX3lxTE5rN0lBeklQd1lpMXh2d0RZMWdPT1c2eXM2VV9iYjdRTHZhaFZIWUpCc3BDVzd4eHVPSnh4QkJWNHM1bWtvY1NnR1dpVXJxLXVXMHdUQ1FPS3lZWTMxUEs0MUcxRTJxaTJvTWc?oc=5",
+    "source_name": "PR TIMES",
+    "source_type": "keyword_search",
+    "categories": [
+      "space_design"
+    ],
+    "summary": "TOKYO DREAM PARK デザイン制作の裏側を公開！建物そのものがメディアになる、“夢中”を生み出す空間づくりとは？ PR TIMES",
+    "thumbnail_url": null,
+    "published_at": "2026-12-04T12:00:02+09:00",
+    "fetched_at": "2026-12-06T10:49:19.557067+09:00",
+    "matched_keywords": [
+      "空間デザイン"
     ]
   },
   {
@@ -151,6 +185,24 @@
     ]
   },
   {
+    "id": "ddf94fa67073d9c1",
+    "title": "エヌ・シー・エヌ、開かれた空間デザインアワード「TECTURE AWARD2026」にゴールドスポンサーとして協賛 - PR TIMES",
+    "url": "https://news.google.com/rss/articles/CBMiakFVX3lxTE8xc05CdDh4TGZRTGkxb3o4SGV6ZnAxeTZJR3BiRjhKYlRQRko1dmFIa1ZjZDZlVGYzTzJWTF9wY3AtMEoyWlBiQkJWY2VIMWxRR3FzcDFESGNYNXNDZ0g5YlNrMm5LTUw0V3c?oc=5",
+    "source_name": "PR TIMES",
+    "source_type": "keyword_search",
+    "categories": [
+      "space_design",
+      "architecture_interior"
+    ],
+    "summary": "エヌ・シー・エヌ、開かれた空間デザインアワード「TECTURE AWARD2026」にゴールドスポンサーとして協賛 PR TIMES",
+    "thumbnail_url": null,
+    "published_at": "2026-12-04T11:30:01+09:00",
+    "fetched_at": "2026-12-06T10:49:20.519662+09:00",
+    "matched_keywords": [
+      "商業施設 デザイン"
+    ]
+  },
+  {
     "id": "6422ba54cce3c3b0",
     "title": "MICE誘致強化に向けテクノロジーの活用を促す TCVB - イベスル",
     "url": "https://news.google.com/rss/articles/CBMiUkFVX3lxTE9PaVM5UDdEYkxnYjYwREF3cTFnZ3htQkNNTzd2c25EaXpGNENSVUx5UmFFdGZkcWZoOWdiRFZJY0JTRWVSUTc0aHJkcFowRzhqcEE?oc=5",
@@ -162,9 +214,26 @@
     "summary": "MICE誘致強化に向けテクノロジーの活用を促す TCVB イベスル",
     "thumbnail_url": null,
     "published_at": "2026-12-04T10:56:01+09:00",
-    "fetched_at": "2026-12-05T11:33:33.843380+09:00",
+    "fetched_at": "2026-12-06T10:49:22.919208+09:00",
     "matched_keywords": [
       "MICE 展示会"
+    ]
+  },
+  {
+    "id": "4b4826646831831e",
+    "title": "乃村工芸社のノムラボ 空間×デジタル世界で若手が活躍 （4ページ目） - 日本経済新聞",
+    "url": "https://news.google.com/rss/articles/CBMiogFBVV95cUxPZ2xrZXhsQkRwUHF3Q2VYVkIycFYtWnVPYWdjUlU1YkNpSE1QY1RTNnYtUkdmcmI3SXRURkFQVlBLaEFHZVc1dGtEd1ZTdFhMem9LeWRMVE5ObHZOUnpuQkQ3WXZIb3JDWDJtMUJGVno0R1p6MjRQQkhIY0tqSzJ0cWxVRHRSLWgxdll6SnBBempBWjVia0NxYlZrcnFRUm12elE?oc=5",
+    "source_name": "日本経済新聞",
+    "source_type": "keyword_search",
+    "categories": [
+      "space_design"
+    ],
+    "summary": "乃村工芸社のノムラボ 空間×デジタル世界で若手が活躍 （4ページ目） 日本経済新聞",
+    "thumbnail_url": null,
+    "published_at": "2026-12-04T10:54:24+09:00",
+    "fetched_at": "2026-12-06T10:49:18.415798+09:00",
+    "matched_keywords": [
+      "乃村工藝社"
     ]
   },
   {
@@ -180,7 +249,7 @@
     "summary": "アパホテルは、フロントスタッフの制服を7年ぶりに一新し、2027年春から着用を開始する。デザインは、ファッションから企業のユニフォームまで幅広く手がけるISHIKAWAYAの石川裕太が担当した。 新制服のコンセプトは「T […]",
     "thumbnail_url": null,
     "published_at": "2026-12-04T10:50:57+09:00",
-    "fetched_at": "2026-12-05T11:33:26.311829+09:00",
+    "fetched_at": "2026-12-06T10:49:15.110096+09:00",
     "matched_keywords": []
   },
   {
@@ -212,7 +281,7 @@
     "summary": "丹青社 連携による事業領域の拡張を目指しCVC活動を開始 月刊「事業構想」オンライン",
     "thumbnail_url": null,
     "published_at": "2026-12-04T10:08:11+09:00",
-    "fetched_at": "2026-12-05T11:33:29.633790+09:00",
+    "fetched_at": "2026-12-06T10:49:19.019368+09:00",
     "matched_keywords": [
       "丹青社"
     ]
@@ -263,7 +332,7 @@
     "summary": "「第13回 町工場見本市」2026年12月16日～18日に東京ビッグサイトで開催。葛飾の町工場に試作や加工を相談 MICE TIMES ONLINE",
     "thumbnail_url": null,
     "published_at": "2026-12-04T00:11:57+09:00",
-    "fetched_at": "2026-12-05T11:33:33.843587+09:00",
+    "fetched_at": "2026-12-06T10:49:22.919165+09:00",
     "matched_keywords": [
       "MICE 展示会"
     ]
