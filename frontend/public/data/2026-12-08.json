@@ -11,7 +11,7 @@
     "summary": "アクアイグニスがリニューアルオープン、「心地よさ」を求めた空間設計、片岡温泉にはサウナ登場 YOUよっかいち",
     "thumbnail_url": null,
     "published_at": "2026-12-08T19:42:37+09:00",
-    "fetched_at": "2026-12-10T17:56:47.618063+09:00",
+    "fetched_at": "2026-12-11T19:28:30.949303+09:00",
     "matched_keywords": [
       "空間デザイン"
     ]
@@ -45,7 +45,7 @@
     "summary": "EUと加盟国の大阪・関西万博のレガシーを訪ねて（3）EUパビリオンおよびEU加盟国の展示物 EU MAG",
     "thumbnail_url": null,
     "published_at": "2026-12-08T18:16:47+09:00",
-    "fetched_at": "2026-12-10T17:56:50.591247+09:00",
+    "fetched_at": "2026-12-11T19:28:33.980540+09:00",
     "matched_keywords": [
       "万博 パビリオン"
     ]
@@ -79,7 +79,7 @@
     "summary": "【長崎歴史文化博物館】特別企画展「ポケモン天文台」開催のお知らせ PR TIMES",
     "thumbnail_url": null,
     "published_at": "2026-12-08T16:00:02+09:00",
-    "fetched_at": "2026-12-10T17:56:46.524592+09:00",
+    "fetched_at": "2026-12-11T19:28:29.861091+09:00",
     "matched_keywords": [
       "乃村工藝社"
     ]
@@ -97,7 +97,7 @@
     "summary": "Window in the Royal Chapel ©Yasumichi Morita デザイナーでアーティストの森田恭通による写真展「In Praise of Shadows – Château de V […]",
     "thumbnail_url": null,
     "published_at": "2026-12-08T15:15:00+09:00",
-    "fetched_at": "2026-12-10T17:56:42.920157+09:00",
+    "fetched_at": "2026-12-11T19:28:26.196142+09:00",
     "matched_keywords": []
   },
   {
@@ -112,7 +112,7 @@
     "summary": "「AGTS農業展 in 群馬」2026年12月9日開幕。北関東初開催、笹川環境大臣や山本群馬県知事らがオープニングセレモニーに参列予定 MICE TIMES ONLINE",
     "thumbnail_url": null,
     "published_at": "2026-12-08T13:41:35+09:00",
-    "fetched_at": "2026-12-10T17:56:51.070102+09:00",
+    "fetched_at": "2026-12-11T19:28:34.481322+09:00",
     "matched_keywords": [
       "MICE 展示会"
     ]
@@ -135,6 +135,23 @@
     ]
   },
   {
+    "id": "7dabb1f1fe1656bd",
+    "title": "日本最大級のミュージアム情報サイト「アイエム」、2026年のミュージアム利用動向を発表 - Digital PR Platform",
+    "url": "https://news.google.com/rss/articles/CBMiQ0FVX3lxTE1ad3JubmZYUDdkcjVhaEpnZlY2OGJXQ0ZLMEZ4TWo2WjVRTHZtemh5OHphU0kwSHFHckhwSFRwTDZCcDQ?oc=5",
+    "source_name": "Digital PR Platform",
+    "source_type": "keyword_search",
+    "categories": [
+      "space_design"
+    ],
+    "summary": "日本最大級のミュージアム情報サイト「アイエム」、2026年のミュージアム利用動向を発表 Digital PR Platform",
+    "thumbnail_url": null,
+    "published_at": "2026-12-08T11:03:13+09:00",
+    "fetched_at": "2026-12-11T19:28:30.440214+09:00",
+    "matched_keywords": [
+      "丹青社"
+    ]
+  },
+  {
     "id": "e45d5a6cd435993e",
     "title": "日本最大級のミュージアム情報サイト「アイエム」、 2026年のミュージアム利用動向を発表しました",
     "url": "https://www.tanseisha.co.jp/news/release/2026/post-77363",
@@ -146,25 +163,8 @@
     "summary": "丹⻘社は、2026年12月8日（火）にミュージアム利用動向調査を発表しました。 ※今回調査対象となるミュージアムは、博物館、美術館、科学館、動物園、水族館、植物園など、「知識の体系」があり展示手法が「学ぶ」ことを主体にし […]",
     "thumbnail_url": null,
     "published_at": "2026-12-08T11:00:32+09:00",
-    "fetched_at": "2026-12-10T17:56:45.942567+09:00",
+    "fetched_at": "2026-12-11T19:28:29.297315+09:00",
     "matched_keywords": []
-  },
-  {
-    "id": "7dabb1f1fe1656bd",
-    "title": "日本最大級のミュージアム情報サイト「アイエム」、2026年のミュージアム利用動向を発表 - Digital PR Platform",
-    "url": "https://news.google.com/rss/articles/CBMiQ0FVX3lxTE1ad3JubmZYUDdkcjVhaEpnZlY2OGJXQ0ZLMEZ4TWo2WjVRTHZtemh5OHphU0kwSHFHckhwSFRwTDZCcDQ?oc=5",
-    "source_name": "Digital PR Platform",
-    "source_type": "keyword_search",
-    "categories": [
-      "space_design"
-    ],
-    "summary": "日本最大級のミュージアム情報サイト「アイエム」、2026年のミュージアム利用動向を発表 Digital PR Platform",
-    "thumbnail_url": null,
-    "published_at": "2026-12-08T11:00:03+09:00",
-    "fetched_at": "2026-12-08T15:48:48.911910+09:00",
-    "matched_keywords": [
-      "丹青社"
-    ]
   },
   {
     "id": "f89da083232f3e5b",
@@ -229,7 +229,7 @@
     "summary": "レボーン、丹青社『超文化祭 2026』の短歌体験展示「tankascape」に香り演出で協力 財経新聞",
     "thumbnail_url": null,
     "published_at": "2026-12-08T06:00:09+09:00",
-    "fetched_at": "2026-12-10T17:56:47.077504+09:00",
+    "fetched_at": "2026-12-11T19:28:30.441260+09:00",
     "matched_keywords": [
       "丹青社"
     ]
