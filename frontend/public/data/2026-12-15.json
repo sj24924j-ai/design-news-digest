@@ -28,7 +28,7 @@
     "summary": "マーケット速報 北國新聞",
     "thumbnail_url": null,
     "published_at": "2026-12-15T18:54:51+09:00",
-    "fetched_at": "2026-12-16T18:15:42.841735+09:00",
+    "fetched_at": "2026-12-17T10:29:39.943139+09:00",
     "matched_keywords": [
       "丹青社"
     ]
@@ -98,7 +98,7 @@
     "summary": "2026年12月16日（水）～18日（金）に東京ビッグサイトで開催される「WELL-BEING TECHNOLOGY」（主催：WELL-BEING TECHNOLOGY実行委員会）内の、18日（金）15:30より開催され […]",
     "thumbnail_url": null,
     "published_at": "2026-12-15T14:30:16+09:00",
-    "fetched_at": "2026-12-16T18:15:41.813944+09:00",
+    "fetched_at": "2026-12-17T10:29:38.994907+09:00",
     "matched_keywords": []
   },
   {
@@ -114,7 +114,7 @@
     "summary": "英国・ロンドンを拠点とするコンシューマーテクノロジーブランドNothingは、新たなフラッグシップイヤホン「Ear (note)」と、AI機能を進化させた「Essential」を発表した。日常的に使用するイヤホンに高性能 […]",
     "thumbnail_url": null,
     "published_at": "2026-12-15T13:36:50+09:00",
-    "fetched_at": "2026-12-16T18:15:39.232427+09:00",
+    "fetched_at": "2026-12-17T10:29:36.017535+09:00",
     "matched_keywords": []
   },
   {
@@ -129,7 +129,24 @@
     "summary": "【居住空間デザイン学科】BIM特別講義を実施 帝塚山大学",
     "thumbnail_url": null,
     "published_at": "2026-12-15T12:12:41+09:00",
-    "fetched_at": "2026-12-16T18:15:43.318113+09:00",
+    "fetched_at": "2026-12-17T10:29:40.385965+09:00",
+    "matched_keywords": [
+      "空間デザイン"
+    ]
+  },
+  {
+    "id": "8244e20ab8221955",
+    "title": "【居住空間デザイン学科】完成へ一直線！ 矢部ゼミの卒業制作進行中！ - 帝塚山大学",
+    "url": "https://news.google.com/rss/articles/CBMigAFBVV95cUxPTkgxcEQ2c1gzZkJTUGwyVmVVdWQtU3h6cGJtTTJTYXNTX2U2QXBVdjNaY2NQdkdPbTBHbG9URHI1czE2ME54ZVowNVdobk5IUXdZdTUyVGRkZWRLaGZtVzNfZE85RjRoMkFHQlZnRzllNWhtTVNJLTN6TDJDV1h5Mg?oc=5",
+    "source_name": "帝塚山大学",
+    "source_type": "keyword_search",
+    "categories": [
+      "space_design"
+    ],
+    "summary": "【居住空間デザイン学科】完成へ一直線！ 矢部ゼミの卒業制作進行中！ 帝塚山大学",
+    "thumbnail_url": null,
+    "published_at": "2026-12-15T12:12:37+09:00",
+    "fetched_at": "2026-12-17T10:29:40.386053+09:00",
     "matched_keywords": [
       "空間デザイン"
     ]
@@ -181,9 +198,9 @@
     "summary": "乃村工藝社、国際デザイン賞「SIDA 2026」で4作品が受賞 大阪・関西万博の展示施設など2作品が金賞 スタートライズ広告ニュース",
     "thumbnail_url": null,
     "published_at": "2026-12-15T10:19:01+09:00",
-    "fetched_at": "2026-12-16T18:15:43.318863+09:00",
+    "fetched_at": "2026-12-17T10:29:39.502249+09:00",
     "matched_keywords": [
-      "空間デザイン"
+      "乃村工藝社"
     ]
   },
   {
@@ -233,7 +250,7 @@
     "summary": "万博グルメを再現！ ネパールのビリヤニ、クウェートのマクブース・ラムなどの商品化に伴い、限定100名のテスターも募集 https://miyoca.jp/",
     "thumbnail_url": null,
     "published_at": "2026-12-15T07:00:00+09:00",
-    "fetched_at": "2026-12-16T18:15:46.025016+09:00",
+    "fetched_at": "2026-12-17T10:29:43.149859+09:00",
     "matched_keywords": [
       "万博 パビリオン"
     ]
@@ -250,7 +267,7 @@
     "summary": "【大阪・枚方】大阪・関西万博の「ふしぎな石ころ」が再来、動く石をひらかたパークの仲間たちと体験 https://miyoca.jp/",
     "thumbnail_url": null,
     "published_at": "2026-12-15T06:00:00+09:00",
-    "fetched_at": "2026-12-16T18:15:46.024674+09:00",
+    "fetched_at": "2026-12-17T10:29:43.149704+09:00",
     "matched_keywords": [
       "万博 パビリオン"
     ]
