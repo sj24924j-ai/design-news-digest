@@ -11,7 +11,7 @@
     "summary": "乃村工藝社が空間づくりに携わったプロジェクトが「第45回ディスプレイ産業賞2026」にて大賞ほか多数受賞 北海道新聞デジタル",
     "thumbnail_url": null,
     "published_at": "2026-12-18T23:52:08+09:00",
-    "fetched_at": "2026-12-19T08:47:45.314530+09:00",
+    "fetched_at": "2026-12-20T08:15:14.274472+09:00",
     "matched_keywords": [
       "乃村工藝社"
     ]
@@ -28,7 +28,7 @@
     "summary": "パシー滝にエコツーリズムとMICE（会議、報奨旅行、コンベンション、展示会）複合施設を建設するために8000億ベトナムドンを投資する提案。 Vietnam.vn",
     "thumbnail_url": null,
     "published_at": "2026-12-18T21:08:36+09:00",
-    "fetched_at": "2026-12-19T08:47:49.251070+09:00",
+    "fetched_at": "2026-12-20T08:15:21.822898+09:00",
     "matched_keywords": [
       "MICE 展示会"
     ]
@@ -45,7 +45,7 @@
     "summary": "丹青社、スタートアップ企業との共創・投資活動を本格始動 事業領域の拡張に向けてオープンイノベーションを加速 北海道新聞デジタル",
     "thumbnail_url": null,
     "published_at": "2026-12-18T20:36:22+09:00",
-    "fetched_at": "2026-12-19T08:47:45.711318+09:00",
+    "fetched_at": "2026-12-20T08:15:14.848746+09:00",
     "matched_keywords": [
       "丹青社"
     ]
@@ -96,7 +96,7 @@
     "summary": "ブンタウ・ホーチャム地域は、高級MICE観光の波を牽引している。 Vietnam.vn",
     "thumbnail_url": null,
     "published_at": "2026-12-18T18:14:11+09:00",
-    "fetched_at": "2026-12-19T08:47:49.251296+09:00",
+    "fetched_at": "2026-12-20T08:15:21.823568+09:00",
     "matched_keywords": [
       "MICE 展示会"
     ]
@@ -113,7 +113,7 @@
     "summary": "丹青社、オフィスづくりの実態調査を実施 調査結果をまとめたレポートを公開 北海道新聞デジタル",
     "thumbnail_url": null,
     "published_at": "2026-12-18T17:58:16+09:00",
-    "fetched_at": "2026-12-19T08:47:45.711377+09:00",
+    "fetched_at": "2026-12-20T08:15:14.848689+09:00",
     "matched_keywords": [
       "丹青社"
     ]
@@ -136,6 +136,23 @@
     ]
   },
   {
+    "id": "d1004c5929d5fcff",
+    "title": "スペースデータ、商業施設の店舗デザインを、つくる前に歩いて見比べられるシミュレーションを開発 - とれまがニュース",
+    "url": "https://news.google.com/rss/articles/CBMiX0FVX3lxTFBOV1hPRlpSY0kyUUYxMjI5VGt0b0lGUUNZejlJQkVVZ2kweTNLYVZvMEkwRmJ4M0VuS1NfaHZLbjlCYzVZRF9lQkhJQnhGVGk4Uy1FNTVLNDVjRFQ1QVhn?oc=5",
+    "source_name": "とれまがニュース",
+    "source_type": "keyword_search",
+    "categories": [
+      "space_design"
+    ],
+    "summary": "スペースデータ、商業施設の店舗デザインを、つくる前に歩いて見比べられるシミュレーションを開発 とれまがニュース",
+    "thumbnail_url": null,
+    "published_at": "2026-12-18T17:01:37+09:00",
+    "fetched_at": "2026-12-20T08:15:15.424998+09:00",
+    "matched_keywords": [
+      "空間デザイン"
+    ]
+  },
+  {
     "id": "cd9e82f63d022ade",
     "title": "総合報道に、「design surf seminar 2026」に関する当社社員の取材記事が掲載されました",
     "url": "https://www.tanseisha.co.jp/news/media/2026/post-77865",
@@ -147,8 +164,25 @@
     "summary": "『総合報道』2026年12月16日 2026年11月6日（金）にベルサール芝公園（東京都港区）で開催された「design surf seminar 2026」（主催：株式会社Too）のトークセッションに関する記事が掲載さ […]",
     "thumbnail_url": null,
     "published_at": "2026-12-18T16:53:52+09:00",
-    "fetched_at": "2026-12-19T08:47:44.917034+09:00",
+    "fetched_at": "2026-12-20T08:15:13.677436+09:00",
     "matched_keywords": []
+  },
+  {
+    "id": "79919249a558b298",
+    "title": "商業施設の店舗デザインを、つくる前に歩いて見比べられるシミュレーションを開発 - 株式会社スペースデータ",
+    "url": "https://news.google.com/rss/articles/CBMid0FVX3lxTFBNZjlhUzZTU18wV1htR1FkbV9KSEFYRW1LMXBEbVV0QmtLWVJvVUxYd3ZiRmpmbE9ud1hfdVh5NWVFZURreTUtSl8wQ1QwWDVmMEJMeGV1YnBXMTFuWkRJMDN0ZVdrZkJhMG9jSDZBcFBLZTdPSS1N?oc=5",
+    "source_name": "株式会社スペースデータ",
+    "source_type": "keyword_search",
+    "categories": [
+      "space_design"
+    ],
+    "summary": "商業施設の店舗デザインを、つくる前に歩いて見比べられるシミュレーションを開発 株式会社スペースデータ",
+    "thumbnail_url": null,
+    "published_at": "2026-12-18T16:14:22+09:00",
+    "fetched_at": "2026-12-20T08:15:15.424472+09:00",
+    "matched_keywords": [
+      "空間デザイン"
+    ]
   },
   {
     "id": "df114c43e0fbe3a9",
@@ -163,7 +197,7 @@
     "summary": "元麻布の住宅街に現れた「EPAZABU」。 クリエイターの制作と生活を支える複合スペース 六本木ヒルズからほど近い、元麻布の閑静な住宅街に、複合スペース「EPAZABU」がオープンした。住居、オフィス、アトリエに加え、地 […]",
     "thumbnail_url": null,
     "published_at": "2026-12-18T16:10:00+09:00",
-    "fetched_at": "2026-12-19T08:47:42.540956+09:00",
+    "fetched_at": "2026-12-20T08:15:10.765609+09:00",
     "matched_keywords": []
   },
   {
@@ -178,7 +212,7 @@
     "summary": "丹青社[9743]：組織変更および人事異動に関するお知らせ 2026年12月18日(適時開示) ：日経会社情報DIGITAL 日本経済新聞",
     "thumbnail_url": null,
     "published_at": "2026-12-18T15:30:00+09:00",
-    "fetched_at": "2026-12-19T08:47:45.711183+09:00",
+    "fetched_at": "2026-12-20T08:15:14.847960+09:00",
     "matched_keywords": [
       "丹青社"
     ]
@@ -195,7 +229,7 @@
     "summary": "ブンタウを訪れるMICE（会議、報奨旅行、コンベンション、展示会）観光客は、旅行会社と交流したり、地元の料理を堪能したりする機会をもっと必要としている。 Vietnam.vn",
     "thumbnail_url": null,
     "published_at": "2026-12-18T15:05:40+09:00",
-    "fetched_at": "2026-12-19T08:47:49.251209+09:00",
+    "fetched_at": "2026-12-20T08:15:21.823006+09:00",
     "matched_keywords": [
       "MICE 展示会"
     ]
@@ -212,7 +246,7 @@
     "summary": "ニューズウィーク日本版サステナビリティアワードに参加。アップサイクル資材YASSI-ROLLA（ヤシローラ）でエントリ ニコニコニュース",
     "thumbnail_url": null,
     "published_at": "2026-12-18T15:00:20+09:00",
-    "fetched_at": "2026-12-19T08:47:49.576138+09:00",
+    "fetched_at": "2026-12-20T08:15:22.224997+09:00",
     "matched_keywords": [
       "サステナブル建材"
     ]
@@ -230,7 +264,25 @@
     "summary": "スペースデータ、商業施設のデザインを歩いて比較できるシミュレーション開発 Dellows News",
     "thumbnail_url": null,
     "published_at": "2026-12-18T15:00:02+09:00",
-    "fetched_at": "2026-12-19T08:47:47.032527+09:00",
+    "fetched_at": "2026-12-20T08:15:16.406692+09:00",
+    "matched_keywords": [
+      "商業施設 デザイン"
+    ]
+  },
+  {
+    "id": "48e2baeaa01220c3",
+    "title": "スペースデータ、商業施設の店舗デザインを、つくる前に歩いて見比べられるシミュレーションを開発 - PR TIMES",
+    "url": "https://news.google.com/rss/articles/CBMia0FVX3lxTE10Um5vQjBfVldvazRjSzhZNkUyYXZuOWc0blpRYmZEQUM5a3o5VFRhUU5yYmN6clhOdVBZRm1WYzN6M3BuY3VYT21tSk04UnIzM0VYbzU4Z0NCVkNqaUVubUVmWXQyYjdHWVdz?oc=5",
+    "source_name": "PR TIMES",
+    "source_type": "keyword_search",
+    "categories": [
+      "space_design",
+      "architecture_interior"
+    ],
+    "summary": "スペースデータ、商業施設の店舗デザインを、つくる前に歩いて見比べられるシミュレーションを開発 PR TIMES",
+    "thumbnail_url": null,
+    "published_at": "2026-12-18T15:00:02+09:00",
+    "fetched_at": "2026-12-20T08:15:16.406444+09:00",
     "matched_keywords": [
       "商業施設 デザイン"
     ]
@@ -271,6 +323,42 @@
     ]
   },
   {
+    "id": "06dc729254b27c94",
+    "title": "スペースデータ、商業施設の店舗デザインを、つくる前に歩いて見比べられるシミュレーションを開発 (2026年12月18日掲載) - ライブドアニュース",
+    "url": "https://news.google.com/rss/articles/CBMiYkFVX3lxTE9PS2RaY2p3dkJNekZrSEVJdG9rQ2hjbGFWelFDRzU3WmlxMEdQWkZIQ2NMbXVZYzJFS0RxNlAzNGxNRlZzcEpXWHo3NE1JUVFDM1ZQT0lXZmtvZ2xfS2VjYkpR?oc=5",
+    "source_name": "ライブドアニュース",
+    "source_type": "keyword_search",
+    "categories": [
+      "space_design",
+      "architecture_interior"
+    ],
+    "summary": "スペースデータ、商業施設の店舗デザインを、つくる前に歩いて見比べられるシミュレーションを開発 (2026年12月18日掲載) ライブドアニュース",
+    "thumbnail_url": null,
+    "published_at": "2026-12-18T15:00:00+09:00",
+    "fetched_at": "2026-12-20T08:15:16.406505+09:00",
+    "matched_keywords": [
+      "商業施設 デザイン"
+    ]
+  },
+  {
+    "id": "4716cf6355e61b5c",
+    "title": "【画像】スペースデータ、商業施設の店舗デザインを、つくる前に歩いて見比べられるシミュレーションを開発 1/3 - ライブドアニュース",
+    "url": "https://news.google.com/rss/articles/CBMid0FVX3lxTE81YWVmcU9OSFJKcjR5b3VVVFp5NkZYS2o0bGV5Ql9sNmUxT2hxYTF1TmFVQ2pKLV9pRmtGcG9DQlhxYlM0eUswaGdMbnhzdTQ0LU91ZGdpcTBScHFHdnpZOEtaM29pZi1TTHRKY290M3NILVg0YVRN?oc=5",
+    "source_name": "ライブドアニュース",
+    "source_type": "keyword_search",
+    "categories": [
+      "space_design",
+      "architecture_interior"
+    ],
+    "summary": "【画像】スペースデータ、商業施設の店舗デザインを、つくる前に歩いて見比べられるシミュレーションを開発 1/3 ライブドアニュース",
+    "thumbnail_url": null,
+    "published_at": "2026-12-18T15:00:00+09:00",
+    "fetched_at": "2026-12-20T08:15:16.406713+09:00",
+    "matched_keywords": [
+      "商業施設 デザイン"
+    ]
+  },
+  {
     "id": "935627a5cb70e122",
     "title": "接木としての改修デザイン。成瀬友梨が〈OMO7横浜〉から語る、建築の「残し方」2/4 講演会 / エービーシー商会 - TECTURE MAG",
     "url": "https://news.google.com/rss/articles/CBMiWEFVX3lxTE93SThLWXpiYXRXRFBENHhId0d5RDhHOHNlUE8tZU9hcnUwSlF3eTVJTGxsQ2ZwWV9uS2U4NmxUSzB4VDdCX2VxUWpqVm9NOTdJel9MOGNhOUs?oc=5",
@@ -282,7 +370,7 @@
     "summary": "接木としての改修デザイン。成瀬友梨が〈OMO7横浜〉から語る、建築の「残し方」2/4 講演会 / エービーシー商会 TECTURE MAG",
     "thumbnail_url": null,
     "published_at": "2026-12-18T14:36:22+09:00",
-    "fetched_at": "2026-12-19T08:47:46.190425+09:00",
+    "fetched_at": "2026-12-20T08:15:15.424628+09:00",
     "matched_keywords": [
       "空間デザイン"
     ]
@@ -334,7 +422,7 @@
     "summary": "「REMARE Plastic SUMMIT2026」より、「Tray Block Table」三坂ライト工業（2026）Photo by Shunsuke Watanabe (@uranographia.s) プロダク […]",
     "thumbnail_url": null,
     "published_at": "2026-12-18T13:50:11+09:00",
-    "fetched_at": "2026-12-19T08:47:42.541019+09:00",
+    "fetched_at": "2026-12-20T08:15:10.765681+09:00",
     "matched_keywords": []
   },
   {
@@ -349,7 +437,7 @@
     "summary": "『日経クロステック』2026年12月16日 当社が運営する⽇本最⼤級のミュージアム情報サイト「アイエム」が発表した2026年ミュージアム利用動向調査に関する記事が掲載されました。記事中では、ミュージアム利用動向調査の結果 […]",
     "thumbnail_url": null,
     "published_at": "2026-12-18T13:01:55+09:00",
-    "fetched_at": "2026-12-19T08:47:44.917084+09:00",
+    "fetched_at": "2026-12-20T08:15:13.677492+09:00",
     "matched_keywords": []
   },
   {
@@ -364,7 +452,7 @@
     "summary": "伝統を国際的なMICE市場における競争優位性へと転換する。 Vietnam.vn",
     "thumbnail_url": null,
     "published_at": "2026-12-18T11:41:23+09:00",
-    "fetched_at": "2026-12-19T08:47:49.251381+09:00",
+    "fetched_at": "2026-12-20T08:15:21.823105+09:00",
     "matched_keywords": [
       "MICE 展示会"
     ]
@@ -399,7 +487,7 @@
     "summary": "シンプルなコンセプトとデザイン、という点で注目を集めているだけでなく、画期的なロケーションに店舗を展開しているカプセルホテル「ナインアワーズ」が、この度名古屋の中心地に「ナインアワーズ名古屋栄」をオープンした。全184室 […]",
     "thumbnail_url": null,
     "published_at": "2026-12-18T10:04:37+09:00",
-    "fetched_at": "2026-12-19T08:47:42.541048+09:00",
+    "fetched_at": "2026-12-20T08:15:10.765711+09:00",
     "matched_keywords": []
   },
   {
@@ -414,7 +502,7 @@
     "summary": "当社および当社グループ会社は、以下のとおり年末年始一斉休業をいたします。 年末年始一斉休業期間 2026年12月26日（土）～2027年1月3日（日） ※株式会社丹青TDCは12月25日(金)午後～2027年1月4日（月 […]",
     "thumbnail_url": null,
     "published_at": "2026-12-18T10:00:44+09:00",
-    "fetched_at": "2026-12-19T08:47:44.917107+09:00",
+    "fetched_at": "2026-12-20T08:15:13.677513+09:00",
     "matched_keywords": []
   },
   {
@@ -429,7 +517,7 @@
     "summary": "年末年始一斉休業のお知らせ | 2026年 | お知らせ 株式会社丹青社",
     "thumbnail_url": null,
     "published_at": "2026-12-18T10:00:44+09:00",
-    "fetched_at": "2026-12-19T08:47:45.711131+09:00",
+    "fetched_at": "2026-12-20T08:15:14.847869+09:00",
     "matched_keywords": [
       "丹青社"
     ]
@@ -463,9 +551,26 @@
     "summary": "総合報道【公式】サイン・ディスプレイ業界専門メディア (@sogohodopopeye) on X Howl.Link",
     "thumbnail_url": null,
     "published_at": "2026-12-18T10:00:02+09:00",
-    "fetched_at": "2026-12-19T08:47:46.570030+09:00",
+    "fetched_at": "2026-12-20T08:15:15.874951+09:00",
     "matched_keywords": [
       "ディスプレイ業界 デザイン"
+    ]
+  },
+  {
+    "id": "b6350e31843c65fb",
+    "title": "淺沼組、大阪・関西万博オランダパビリオンの分解・解体工事でリユース・リサイクル率 99.5％の実現へ - AGARA 紀伊民報",
+    "url": "https://news.google.com/rss/articles/CBMiT0FVX3lxTE90RVV2bzVSVGJIam5mTHNndzc5Z1pFYzkwWHhjdm03UTVwVkxwRll2NTJQSi05RUpUNUtJTWc0R2NBMnJrQ3Y0TWFCa09IWWM?oc=5",
+    "source_name": "AGARA 紀伊民報",
+    "source_type": "keyword_search",
+    "categories": [
+      "exhibition_expo"
+    ],
+    "summary": "淺沼組、大阪・関西万博オランダパビリオンの分解・解体工事でリユース・リサイクル率 99.5％の実現へ AGARA 紀伊民報",
+    "thumbnail_url": null,
+    "published_at": "2026-12-18T10:00:00+09:00",
+    "fetched_at": "2026-12-20T08:15:18.584448+09:00",
+    "matched_keywords": [
+      "万博 パビリオン"
     ]
   },
   {
@@ -480,7 +585,7 @@
     "summary": "【居住空間デザイン学科】照明環境や、ものの見やすさについての研究 帝塚山大学",
     "thumbnail_url": null,
     "published_at": "2026-12-18T09:18:07+09:00",
-    "fetched_at": "2026-12-19T08:47:46.190405+09:00",
+    "fetched_at": "2026-12-20T08:15:15.424096+09:00",
     "matched_keywords": [
       "空間デザイン"
     ]
@@ -497,7 +602,7 @@
     "summary": "【居住空間デザイン学科】卒業設計は、いよいよ最後の追い込みです！ 帝塚山大学",
     "thumbnail_url": null,
     "published_at": "2026-12-18T09:18:06+09:00",
-    "fetched_at": "2026-12-19T08:47:46.190111+09:00",
+    "fetched_at": "2026-12-20T08:15:15.423774+09:00",
     "matched_keywords": [
       "空間デザイン"
     ]
