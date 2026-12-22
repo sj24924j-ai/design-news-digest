@@ -1,12 +1,12 @@
-"""台本(script.json)を1行ずつ音声合成し、ナレーション音声とタイムラインを作る。
+"""台本(stories/*.json)を1行ずつ音声合成し、ナレーション音声とタイムラインを作る。
 
 出力:
   public/narration.wav  … 全ナレーションをつないだ1本の音声
   public/timeline.json  … 各シーン・各行の開始秒と長さ（映像側はこれだけを見て動く）
 
 使い方:
-  .venv/bin/python tools/narrate.py              # script.json の voice.engine を使う
-  .venv/bin/python tools/narrate.py --engine voicevox --style 3
+  .venv/bin/python tools/narrate.py --script stories/xxx.json
+  .venv/bin/python tools/narrate.py --script stories/xxx.json --engine voicevox --style 11
 """
 
 from __future__ import annotations
@@ -26,6 +26,8 @@ LINE_GAP = 0.35  # 行と行の間
 SCENE_GAP = 0.9  # シーンとシーンの間
 TAIL = 2.5  # 最後の余韻
 
+VOICEVOX_DIR = ROOT / ".voicevox"
+
 
 def resample(x: np.ndarray, sr: int) -> np.ndarray:
     if sr == SR:
@@ -42,6 +44,7 @@ class OpenJTalk:
 
         self._tts = pyopenjtalk.tts
         self.speed = speed
+        self.credit = "Open JTalk"
 
     def __call__(self, text: str) -> np.ndarray:
         x, sr = self._tts(text, speed=self.speed)
@@ -51,7 +54,7 @@ class OpenJTalk:
 class Voicevox:
     """VOICEVOX コア（Python wheel）を使う。音声モデルの利用規約への同意が必要。
 
-    VOICEVOX_DIR に downloader の出力先（onnxruntime/, dict/, models/ がある所）を指定する。
+    既定では video/.voicevox（onnxruntime/, dict/, models/vvms/ を置く）を使う。導入手順は README を参照。
     """
 
     def __init__(self, speed: float, style: int, vv_dir: Path):
@@ -72,6 +75,15 @@ class Voicevox:
         self.style = style
         self.speed = speed
 
+    @property
+    def credit(self) -> str:
+        """規約で必要なクレジット表記（例: VOICEVOX:四国めたん）。"""
+        metas = self.synth.metas()
+        for c in metas:
+            if any(st.id == self.style for st in c.styles):
+                return f"VOICEVOX:{c.name}"
+        raise ValueError(f"スタイルID {self.style} の声が読み込まれていません")
+
     def __call__(self, text: str) -> np.ndarray:
         import io
 
@@ -84,10 +96,10 @@ class Voicevox:
 
 def main() -> None:
     ap = argparse.ArgumentParser()
-    ap.add_argument("--script", default=str(ROOT / "script.json"))
+    ap.add_argument("--script", required=True, help="台本ファイル（stories/*.json）")
     ap.add_argument("--engine", choices=["openjtalk", "voicevox"])
-    ap.add_argument("--style", type=int, default=3, help="VOICEVOX のスタイルID（3=ずんだもん ノーマル）")
-    ap.add_argument("--voicevox-dir", default=str(Path.home() / "voicevox/vv"))
+    ap.add_argument("--style", type=int, help="VOICEVOX のスタイルID（省略時は script.json の voice.style）")
+    ap.add_argument("--voicevox-dir", default=str(VOICEVOX_DIR))
     args = ap.parse_args()
 
     script = json.loads(Path(args.script).read_text(encoding="utf-8"))
@@ -95,7 +107,7 @@ def main() -> None:
     engine = args.engine or voice.get("engine", "openjtalk")
     speed = float(voice.get("speed", 1.0))
     tts = (
-        Voicevox(speed, args.style, Path(args.voicevox_dir))
+        Voicevox(speed, args.style if args.style is not None else int(voice.get("style", 2)), Path(args.voicevox_dir))
         if engine == "voicevox"
         else OpenJTalk(speed)
     )
@@ -136,8 +148,9 @@ def main() -> None:
     pub = ROOT / "public"
     pub.mkdir(exist_ok=True)
     sf.write(pub / "narration.wav", audio, SR, subtype="PCM_16")
-    timeline = {"title": script["title"], "engine": engine, "duration": round(t, 3), "scenes": scenes_out}
+    timeline = {"title": script["title"], "engine": engine, "voice_credit": tts.credit, "duration": round(t, 3), "scenes": scenes_out}
     (pub / "timeline.json").write_text(json.dumps(timeline, ensure_ascii=False, indent=2), encoding="utf-8")
+    print(f"声: {tts.credit}")
     print(f"ナレーション {t:.1f} 秒 → public/narration.wav, public/timeline.json")
 
 

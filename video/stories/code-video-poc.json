@@ -1,7 +1,8 @@
 {
   "title": "コード動画のしくみ",
   "voice": {
-    "engine": "openjtalk",
+    "engine": "voicevox",
+    "style": 11,
     "speed": 1.05
   },
   "scenes": [
@@ -151,7 +152,7 @@
       "heading": "Made with code",
       "credits": [
         "映像：Remotion（React）",
-        "ナレーション：Open JTalk（音声合成）",
+        "ナレーション：（自動で入る）",
         "BGM：Python で合成",
         "台本・コード：Claude"
       ],

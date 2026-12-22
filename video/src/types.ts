@@ -7,6 +7,12 @@ export type Line = {
   bar?: number;
   flash?: boolean;
   swap?: boolean;
+  /** news: この行で表示する要点の番号 */
+  point?: number;
+  /** news: この行で数字カードを出す */
+  stat?: boolean;
+  /** list: この行で表示する項目（"all" なら全項目を順に） */
+  reveal?: number | "all";
 };
 
 export type Scene = {
@@ -22,6 +28,8 @@ export type Scene = {
 export type Timeline = {
   title: string;
   engine: string;
+  /** ナレーションのクレジット表記（例: VOICEVOX:四国めたん）。規約上、動画内に必ず表示する */
+  voice_credit: string;
   duration: number;
   scenes: Scene[];
 };

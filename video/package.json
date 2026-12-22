@@ -3,13 +3,14 @@
   "version": "1.0.0",
   "description": "コードで描く解説動画（技術検証）",
   "scripts": {
-    "narrate": ".venv/bin/python tools/narrate.py",
+    "narrate": ".venv/bin/python tools/narrate.py --script ${STORY:-stories/ai-news-2026-12-22.json}",
     "bgm": ".venv/bin/python tools/bgm.py",
     "studio": "remotion studio src/index.ts",
-    "render": "remotion render src/index.ts CodeVideo out/video.mp4 --browser-executable=${REMOTION_BROWSER:-/opt/pw-browsers/chromium_headless_shell-1243/chrome-headless-shell-linux64/chrome-headless-shell}",
+    "render": "remotion render src/index.ts CodeVideo out/$(basename ${STORY:-stories/ai-news-2026-12-22.json} .json).mp4 --browser-executable=${REMOTION_BROWSER:-/opt/pw-browsers/chromium_headless_shell-1243/chrome-headless-shell-linux64/chrome-headless-shell}",
     "still": "remotion still src/index.ts CodeVideo --browser-executable=${REMOTION_BROWSER:-/opt/pw-browsers/chromium_headless_shell-1243/chrome-headless-shell-linux64/chrome-headless-shell}",
     "build": "npm run narrate && npm run bgm && npm run render",
-    "typecheck": "tsc -p ."
+    "typecheck": "tsc -p .",
+    "voices": ".venv/bin/python tools/voices.py"
   },
   "keywords": [],
   "author": "",

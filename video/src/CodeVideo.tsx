@@ -13,6 +13,8 @@ import { ChartScene } from "./scenes/ChartScene";
 import { SyncScene } from "./scenes/SyncScene";
 import { EditScene } from "./scenes/EditScene";
 import { OutroScene } from "./scenes/OutroScene";
+import { ListScene } from "./scenes/ListScene";
+import { NewsScene } from "./scenes/NewsScene";
 
 export const FPS = 30;
 const tl = timeline as Timeline;
@@ -26,6 +28,8 @@ const SCENES: Record<string, React.FC<SceneProps>> = {
   sync: SyncScene,
   edit: EditScene,
   outro: OutroScene,
+  list: ListScene,
+  news: NewsScene,
 };
 
 const allLines = tl.scenes.flatMap((s) => s.lines);
@@ -73,7 +77,7 @@ const Chrome: React.FC<{ t: number; scene: Scene | undefined }> = ({ t, scene })
     <div style={{ position: "absolute", top: 0, left: 0, height: 6, width: `${(t / tl.duration) * 100}%`, background: theme.accent }} />
     {scene && scene.type !== "title" && scene.type !== "outro" ? (
       <div style={{ position: "absolute", top: 44, left: 64, color: theme.sub, fontSize: 26, fontWeight: 700, letterSpacing: "0.08em" }}>
-        {tl.title} ／ {tl.scenes.indexOf(scene)}
+        {tl.title}
       </div>
     ) : null}
   </>

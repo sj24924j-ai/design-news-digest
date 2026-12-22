@@ -5,3 +5,4 @@ out/
 public/narration.wav
 public/bgm.wav
 public/timeline.json
+.voicevox/
