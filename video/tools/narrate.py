@@ -1,0 +1,145 @@
+"""台本(script.json)を1行ずつ音声合成し、ナレーション音声とタイムラインを作る。
+
+出力:
+  public/narration.wav  … 全ナレーションをつないだ1本の音声
+  public/timeline.json  … 各シーン・各行の開始秒と長さ（映像側はこれだけを見て動く）
+
+使い方:
+  .venv/bin/python tools/narrate.py              # script.json の voice.engine を使う
+  .venv/bin/python tools/narrate.py --engine voicevox --style 3
+"""
+
+from __future__ import annotations
+
+import argparse
+import json
+from pathlib import Path
+
+import numpy as np
+import soundfile as sf
+
+ROOT = Path(__file__).resolve().parent.parent
+SR = 48000
+
+LEAD_IN = 0.6  # 動画冒頭の無音
+LINE_GAP = 0.35  # 行と行の間
+SCENE_GAP = 0.9  # シーンとシーンの間
+TAIL = 2.5  # 最後の余韻
+
+
+def resample(x: np.ndarray, sr: int) -> np.ndarray:
+    if sr == SR:
+        return x
+    n = int(round(len(x) * SR / sr))
+    return np.interp(np.linspace(0, len(x) - 1, n), np.arange(len(x)), x)
+
+
+class OpenJTalk:
+    """無料・同意不要の音声合成。声は機械的だが、仕組みの検証には十分。"""
+
+    def __init__(self, speed: float):
+        import pyopenjtalk
+
+        self._tts = pyopenjtalk.tts
+        self.speed = speed
+
+    def __call__(self, text: str) -> np.ndarray:
+        x, sr = self._tts(text, speed=self.speed)
+        return resample(x / 32768.0, sr)
+
+
+class Voicevox:
+    """VOICEVOX コア（Python wheel）を使う。音声モデルの利用規約への同意が必要。
+
+    VOICEVOX_DIR に downloader の出力先（onnxruntime/, dict/, models/ がある所）を指定する。
+    """
+
+    def __init__(self, speed: float, style: int, vv_dir: Path):
+        from voicevox_core.blocking import (
+            Onnxruntime,
+            OpenJtalk,
+            Synthesizer,
+            VoiceModelFile,
+        )
+
+        ort = Onnxruntime.load_once(
+            filename=str(vv_dir / "onnxruntime/lib" / Onnxruntime.LIB_RECOMMENDED_VERSIONED_FILENAME)
+        )
+        self.synth = Synthesizer(ort, OpenJtalk(str(vv_dir / "dict/open_jtalk_dic_utf_8-1.11")))
+        for vvm in sorted((vv_dir / "models/vvms").glob("*.vvm")):
+            with VoiceModelFile.open(str(vvm)) as m:
+                self.synth.load_voice_model(m)
+        self.style = style
+        self.speed = speed
+
+    def __call__(self, text: str) -> np.ndarray:
+        import io
+
+        q = self.synth.create_audio_query(text, self.style)
+        q.speed_scale = self.speed
+        wav = self.synth.synthesis(q, self.style)
+        x, sr = sf.read(io.BytesIO(wav), dtype="float32")
+        return resample(x, sr)
+
+
+def main() -> None:
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--script", default=str(ROOT / "script.json"))
+    ap.add_argument("--engine", choices=["openjtalk", "voicevox"])
+    ap.add_argument("--style", type=int, default=3, help="VOICEVOX のスタイルID（3=ずんだもん ノーマル）")
+    ap.add_argument("--voicevox-dir", default=str(Path.home() / "voicevox/vv"))
+    args = ap.parse_args()
+
+    script = json.loads(Path(args.script).read_text(encoding="utf-8"))
+    voice = script.get("voice", {})
+    engine = args.engine or voice.get("engine", "openjtalk")
+    speed = float(voice.get("speed", 1.0))
+    tts = (
+        Voicevox(speed, args.style, Path(args.voicevox_dir))
+        if engine == "voicevox"
+        else OpenJTalk(speed)
+    )
+
+    chunks: list[np.ndarray] = [np.zeros(int(LEAD_IN * SR))]
+    t = LEAD_IN
+    scenes_out = []
+    for si, scene in enumerate(script["scenes"]):
+        if si > 0:
+            chunks.append(np.zeros(int(SCENE_GAP * SR)))
+            t += SCENE_GAP
+        scene_start = t
+        lines_out = []
+        for li, line in enumerate(scene["lines"]):
+            if li > 0:
+                chunks.append(np.zeros(int(LINE_GAP * SR)))
+                t += LINE_GAP
+            audio = tts(line.get("say", line["text"])).astype(np.float32)
+            dur = len(audio) / SR
+            lines_out.append({**line, "start": round(t, 3), "duration": round(dur, 3)})
+            print(f"  [{t:6.2f}s +{dur:4.2f}s] {line['text']}")
+            chunks.append(audio)
+            t += dur
+        scenes_out.append({**scene, "lines": lines_out, "start": round(scene_start, 3)})
+
+    chunks.append(np.zeros(int(TAIL * SR)))
+    t += TAIL
+    # 各シーンの終わり = 次のシーンの始まり（最後は動画の終わり）
+    for a, b in zip(scenes_out, scenes_out[1:]):
+        a["end"] = b["start"]
+    scenes_out[-1]["end"] = round(t, 3)
+
+    audio = np.concatenate(chunks)
+    peak = np.abs(audio).max()
+    if peak > 0:
+        audio = audio / peak * 0.89  # 約 -1 dBFS に正規化
+
+    pub = ROOT / "public"
+    pub.mkdir(exist_ok=True)
+    sf.write(pub / "narration.wav", audio, SR, subtype="PCM_16")
+    timeline = {"title": script["title"], "engine": engine, "duration": round(t, 3), "scenes": scenes_out}
+    (pub / "timeline.json").write_text(json.dumps(timeline, ensure_ascii=False, indent=2), encoding="utf-8")
+    print(f"ナレーション {t:.1f} 秒 → public/narration.wav, public/timeline.json")
+
+
+if __name__ == "__main__":
+    main()

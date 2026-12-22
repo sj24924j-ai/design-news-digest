@@ -1,0 +1,7 @@
+node_modules/
+.venv/
+out/
+# 生成物（npm run narrate / bgm で作り直せる）
+public/narration.wav
+public/bgm.wav
+public/timeline.json
