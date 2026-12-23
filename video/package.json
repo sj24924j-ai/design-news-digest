@@ -11,7 +11,8 @@
     "build": "npm run narrate && npm run bgm && npm run render",
     "typecheck": "tsc -p .",
     "voices": ".venv/bin/python tools/voices.py",
-    "short": "sh tools/make_short.sh"
+    "short": "sh tools/make_short.sh",
+    "brand": "remotion still src/brand/index.tsx Icon out/brand/icon.png --gl=swangle --image-format=png --browser-executable=${REMOTION_BROWSER:-/opt/pw-browsers/chromium_headless_shell-1243/chrome-headless-shell-linux64/chrome-headless-shell} && remotion still src/brand/index.tsx Banner out/brand/banner.png --gl=swangle --image-format=png --browser-executable=${REMOTION_BROWSER:-/opt/pw-browsers/chromium_headless_shell-1243/chrome-headless-shell-linux64/chrome-headless-shell}"
   },
   "keywords": [],
   "author": "",

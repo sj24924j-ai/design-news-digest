@@ -10,7 +10,7 @@ import { cueAt, lerp, rand, smooth, type P } from "../util";
 
 type D = { x: number; y: number; s?: number; w?: number; c?: string; d?: string; flip?: boolean; o?: number };
 /** ティラノサウルス（右向き、足元が原点、高さ約380）。jaw: 口の開き。 */
-const Rex: React.FC<D & { jaw?: number; eye?: string }> = ({ x, y, s = 1, w = 0, c = "#5E7044", d = "#465434", flip, o = 1, jaw = 0, eye = "#F5D14A" }) => {
+export const Rex: React.FC<D & { jaw?: number; eye?: string }> = ({ x, y, s = 1, w = 0, c = "#5E7044", d = "#465434", flip, o = 1, jaw = 0, eye = "#F5D14A" }) => {
   const leg = (ph: number, col: string, dx: number) => { const a = Math.sin(w + ph) * 26; return <path d={`M ${-66 + dx} -190 Q ${-70 + dx} -90 ${-8 + dx + a * 0.4} -84 L ${-34 + dx + a * 0.7} -36 L ${-24 + dx + a} -16 L ${-26 + dx + a} 0 L ${46 + dx + a} 0 Q ${44 + dx + a} -18 ${10 + dx + a} -22 L ${2 + dx + a * 0.7} -40 L ${40 + dx + a * 0.4} -96 Q ${66 + dx} -150 ${40 + dx} -200 Z`} fill={col} />; };
   const b = Math.abs(Math.sin(w)) * -7;
   return (
@@ -30,7 +30,7 @@ const Rex: React.FC<D & { jaw?: number; eye?: string }> = ({ x, y, s = 1, w = 0,
   );
 };
 /** 首の長い恐竜（右向き、高さ約620）。 */
-const Sauro: React.FC<D> = ({ x, y, s = 1, w = 0, c = "#7C8A9A", d = "#5E6B7A", flip, o = 1 }) => {
+export const Sauro: React.FC<D> = ({ x, y, s = 1, w = 0, c = "#7C8A9A", d = "#5E6B7A", flip, o = 1 }) => {
   const leg = (lx: number, ph: number, col: string) => { const a = Math.sin(w + ph) * 16; return <path d={`M ${lx - 34} -190 L ${lx - 26 + a} 0 H ${lx + 26 + a} L ${lx + 36} -190 Z`} fill={col} />; };
   const n = Math.sin(w * 0.5) * 12;
   return <g transform={`translate(${x} ${y}) scale(${flip ? -s : s} ${s})`} opacity={o}>{leg(-94, 3.1, d)}{leg(124, 0, d)}<path d={`M -560 -150 Q -330 -170 -190 -270 Q -60 -340 90 -300 Q 180 -300 230 -430 Q 270 -560 ${330 + n} -606 Q ${360 + n} -634 ${410 + n} -616 Q ${450 + n} -606 ${444 + n} -588 Q ${430 + n} -572 ${372 + n} -572 Q 320 -500 290 -390 Q 256 -230 170 -160 Q 20 -110 -140 -146 Q -300 -190 -560 -150 Z`} fill={c} /><path d="M -300 -176 Q -140 -150 20 -148 Q 120 -150 190 -206 Q 150 -140 20 -126 Q -140 -130 -300 -176 Z" fill={d} opacity={0.6} /><circle cx={382 + n} cy={-602} r={7} fill="#14100C" />{leg(-146, 0, c)}{leg(76, 3.1, c)}</g>;

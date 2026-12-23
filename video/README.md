@@ -110,6 +110,11 @@ npm run short -- sleep    # ずっと眠らなかったら
 - 火星: 気温と空気は [NASA](https://science.nasa.gov/mars/facts/)、26か月は [CSA](https://www.asc-csa.gc.ca/eng/astronomy/solar-system/mars.asp)、通信の遅れは [NASA](https://www.nasa.gov/missions/tech-demonstration/space-communications-7-things-you-need-to-know)、青い夕焼けは [NASA](https://svs.gsfc.nasa.gov/11875)、122gは [NASA](https://www.nasa.gov/missions/mars-2020-perseverance/nasas-oxygen-generating-experiment-moxie-completes-mars-mission/)。「3年近く」（26か月＋7か月）、太陽の大きさ、ジャンプの高さは自前の計算
 - 月: 潮は [Popular Science](https://www.popsci.com/what-would-happen-if-moon-suddenly-disappeared)、地軸は [NASA NTRS](https://ntrs.nasa.gov/citations/20040068133) と Laskar ほか 1993、年3.8cm は [NASA JPL](https://www.jpl.nasa.gov/news/apollo-11-experiment-continues-to-return-valuable-data/)
 
+## YouTube のアイコンとバナー
+
+`npm run brand` で `out/brand/icon.png`（800×800）と `out/brand/banner.png`（2560×1440）を作る。絵と文字は `src/brand/index.tsx`。
+バナーはスマホで中央の 1546×423 だけが見えるので、題と主役はその中に置く。
+
 ## ニュース台本を作るときの注意
 
 - 事実は各社の公式発表（ブログ・プレスリリース・規制当局の発表）で確かめ、`source` に出典を書く。
