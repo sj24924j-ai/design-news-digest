@@ -10,8 +10,8 @@ const base: React.CSSProperties = { fontFamily: FONT, fontWeight: 900, color: "#
 /** 題名。最初は大きく、p=1 で上に小さく残る。 */
 export const TitleBar: React.FC<{ rows: [string, string]; p: number }> = ({ rows, p }) => (
   <>
-    <div style={{ ...base, position: "absolute", left: 0, right: 0, top: 170, textAlign: "center", fontSize: 110, lineHeight: 1.22, opacity: 1 - p, transform: `translateY(${-60 * p}px) scale(${1 - 0.3 * p})` }}>{rich(rows[0])}<br />{rich(rows[1])}</div>
-    <div style={{ ...base, position: "absolute", left: 0, right: 0, top: 128, textAlign: "center", fontSize: 50, opacity: p }}>{rich(rows.join(""))}</div>
+    <div style={{ ...base, position: "absolute", left: 0, right: 0, top: 170, textAlign: "center", fontSize: Math.min(fit(rows[0], 110), fit(rows[1], 110)), lineHeight: 1.22, opacity: 1 - p, transform: `translateY(${-60 * p}px) scale(${1 - 0.3 * p})` }}>{rich(rows[0])}<br />{rich(rows[1])}</div>
+    <div style={{ ...base, position: "absolute", left: 0, right: 0, top: 128, textAlign: "center", fontSize: fit(rows.join(""), 50), opacity: p }}>{rich(rows.join(""))}</div>
   </>
 );
 /** 時計の表示。tag は「スロー ×0.25」など。since: できごとからの秒（直後だけ金色で大きく見せる）。 */

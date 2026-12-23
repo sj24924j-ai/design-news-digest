@@ -1,3 +1,4 @@
+import { Hole3D } from "./hole3d";
 import { Friction3D } from "./friction3d";
 import { Gravity3D } from "./gravity3d";
 import { Oxygen3D } from "./oxygen3d";
@@ -38,8 +39,8 @@ const COMPONENTS: Record<string, React.FC<{ timeline: Timeline | null }>> = Obje
 );
 
 /** 立体版。画面の作りが違うので、共通の枠を使わない。 */
-Object.assign(COMPONENTS, { Oxygen3D, Gravity3D, Friction3D });
-const DIRS: [string, string][] = [...Object.entries(SHORTS).map(([id, { dir }]): [string, string] => [id, dir]), ["Oxygen3D", "oxygen3d"], ["Gravity3D", "gravity3d"], ["Friction3D", "friction3d"]];
+Object.assign(COMPONENTS, { Oxygen3D, Gravity3D, Friction3D, Hole3D });
+const DIRS: [string, string][] = [...Object.entries(SHORTS).map(([id, { dir }]): [string, string] => [id, dir]), ["Oxygen3D", "oxygen3d"], ["Gravity3D", "gravity3d"], ["Friction3D", "friction3d"], ["Hole3D", "hole3d"]];
 
 /** 縦型ショート。タイムラインは書き出し時に public/ から読む。 */
 export const ShortsRoot: React.FC = () => (
