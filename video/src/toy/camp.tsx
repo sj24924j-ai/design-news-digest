@@ -40,7 +40,7 @@ const Flames: React.FC<{ t: number; k: number }> = ({ t, k }) => {
   return <group rotation={[0, ry, 0]}>{[[0, -0.12, 1.15, 1.5], [-0.17, 0.02, 0.75, 0.95], [0.16, 0.1, 0.8, 1.05]].map(([x, z, w, h], i) => <mesh key={i} position={[x, 0.06 + h / 2, z]} material={m[i]} renderOrder={5 + i}><planeGeometry args={[w, h]} /></mesh>)}</group>;
 };
 /** 焚き火。q: 消えてからの秒（負なら燃えている）。 */
-const Fire: React.FC<{ t: number; q: number }> = ({ t, q }) => {
+export const Fire: React.FC<{ t: number; q: number }> = ({ t, q }) => {
   const k = q < 0 ? 1 : clamp01(1 - q / 0.16), fl = 1 + 0.14 * Math.sin(t * 17) + 0.1 * Math.sin(t * 29), em = q < 0 ? 1 : 0.55 * Math.exp(-q * 0.5) + 0.12;
   return (
     <group>
@@ -57,7 +57,7 @@ const Fire: React.FC<{ t: number; q: number }> = ({ t, q }) => {
   );
 };
 /** ガスランタン。 */
-const Lantern: React.FC<{ p: V3; k: number; s?: number }> = ({ p, k, s = 1 }) => (
+export const Lantern: React.FC<{ p: V3; k: number; s?: number }> = ({ p, k, s = 1 }) => (
   <group position={p} scale={s}><mesh position={[0, 0.05, 0]} castShadow><cylinderGeometry args={[0.1, 0.12, 0.1, 20]} /><Mat c="#C8443A" rough={0.4} /></mesh><mesh position={[0, 0.21, 0]}><cylinderGeometry args={[0.08, 0.08, 0.2, 20]} /><meshStandardMaterial color="#FFF2D0" emissive="#FFC870" emissiveIntensity={1.8 * k} transparent opacity={0.5 + 0.4 * k} roughness={0.15} /></mesh><mesh position={[0, 0.35, 0]} castShadow><coneGeometry args={[0.115, 0.09, 20]} /><Mat c="#C8443A" rough={0.4} /></mesh><mesh position={[0, 0.36, 0]}><torusGeometry args={[0.11, 0.009, 8, 24, Math.PI]} /><Mat c="#9AA3B0" metal={0.6} /></mesh><pointLight position={[0, 0.25, 0]} color="#FFC070" intensity={2.6 * k} distance={6} decay={1.8} /><Halo p={[0, 0.22, 0]} s={1.3} c="#FFC070" o={0.5 * k} /></group>
 );
 const Tent: React.FC<{ p: V3; ry: number; k: number }> = ({ p, ry, k }) => {
