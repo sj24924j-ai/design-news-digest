@@ -66,15 +66,30 @@ curl -sSfL https://github.com/r9y9/open_jtalk/releases/download/v1.11.1/open_jta
 
 ## 「もしも○○だったら」縦型ショート
 
-`npm run moon` で「もしも月が突然消えたら？」（1080×1920、約85秒）を `out/whatif-moon.mp4` に書き出します。
+```sh
+npm run short -- spin     # 地球の自転が止まったら → out/whatif-spin.mp4
+npm run short -- human    # 人類が消えたら
+npm run short -- sun      # 太陽が消えたら
+npm run short -- moon     # 月が消えたら
+```
 
-- 台本: `stories/whatif-moon.json`。`text` の `*…*` は字幕で金色になり、`stamp` は「○○後」の見出し、`cue` は映像と効果音を合わせる目印です
-- 映像: `src/shorts/moon/`（宇宙は three.js、地上と海は SVG）。題材ごとに場面を描き起こします
+どれも 1080×1920、80〜85秒です。書き出しは1本10分前後かかります。Python の `scipy` と `pillow` も必要です（`.venv/bin/pip install scipy pillow`）。
+
+- 台本: `stories/whatif-*.json`。`text` の `*…*` は字幕で金色になり、`stamp` は「○○後」の見出し、`cue` は映像を合わせる目印です。`chord`・`pulse`・`melody`・`amb` は場面のBGM、行の `sfx` は `[効果音, ずれ秒, 音量]` です
+- 映像: `src/shorts/<名前>/`。共通の枠は `Short.tsx`、部品（街・木・人・草など）は `kit.tsx`、3Dの地球・月・太陽は `moon/globe.tsx`
 - 素材: `tools/space_textures.py` が月面と天の川を生成します。地球は npm の three-globe に入っている NASA の画像です
-- 音: `tools/moon_sound.py` がBGMと効果音を生成し、声と混ぜます。声がBGMより何dB大きいかも表示します
-- Python の `scipy` と `pillow` も必要です（`.venv/bin/pip install scipy pillow`）
+- 音: `tools/short_sound.py`（月だけ `tools/moon_sound.py`）。声がまわりの音に埋もれないよう、自動で下げます
+- 新しい題材を足すとき: 台本と `src/shorts/<名前>/scenes.tsx` を作り、`src/shorts/Root.tsx` と `tools/make_short.sh` に追加します
+- **3Dの設定値は `<shaderMaterial uniforms>` で渡さない**。値がコピーされ、連続の書き出しで更新されなくなります。1枚ずつの静止画では気づけないので、`--every-nth-frame` を付けた通し書き出しで確認してください
 
-根拠にした数字: 潮はおよそ3分の1（[Popular Science](https://www.popsci.com/what-would-happen-if-moon-suddenly-disappeared)）、地軸の揺れ幅12〜38度（[NASA NTRS](https://ntrs.nasa.gov/citations/20040068133)）と最大約85度（Laskar ほか 1993）、年3.8cm（[NASA JPL](https://www.jpl.nasa.gov/news/apollo-11-experiment-continues-to-return-valuable-data/)）。
+**クレジット:** 動画内には表示していません。VOICEVOX の規約でクレジットが必要なので、投稿の説明欄に必ず `VOICEVOX:玄野武宏` と書いてください。
+
+### 根拠にした情報
+
+- 自転: 赤道の速さと海の移動は [Esri ArcUser](https://www.esri.com/about/newsroom/arcuser/what-would-happen-if-earth-stopped-spinning)、暴風と津波は [Space.com](https://www.space.com/what-if-earth-stopped-spinning.html)、1日が延びる速さは [CORDIS](https://cordis.europa.eu/article/id/120604-trending-science-earths-days-are-getting-longer-by-two-milliseconds-a-century)。東京の速さは緯度からの計算
+- 人類: 地下鉄と原発は A. ワイズマン『人類が消えた世界』の紹介記事（[Popular Science](https://www.popsci.com/science/earth-without-humans/) ほか）、道路と家は [Scientific American](https://www.scientificamerican.com/article/an-earth-without-people/)、オオカミは [Nature](https://www.nature.com/articles/526166a)。橋の「数百年後」は記憶にもとづく目安で、出典を確認できていません
+- 太陽: [Popular Science](https://www.popsci.com/science/article/2013-07/if-sun-went-out-how-long-could-life-earth-survive/)、[Live Science](https://www.livescience.com/planet-earth/what-would-happen-to-earth-if-the-sun-suddenly-vanished)。1年後の気温は資料により幅があり、共通して言える「マイナス70度以下」とした
+- 月: 潮は [Popular Science](https://www.popsci.com/what-would-happen-if-moon-suddenly-disappeared)、地軸は [NASA NTRS](https://ntrs.nasa.gov/citations/20040068133) と Laskar ほか 1993、年3.8cm は [NASA JPL](https://www.jpl.nasa.gov/news/apollo-11-experiment-continues-to-return-valuable-data/)
 
 ## ニュース台本を作るときの注意
 

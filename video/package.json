@@ -11,10 +11,7 @@
     "build": "npm run narrate && npm run bgm && npm run render",
     "typecheck": "tsc -p .",
     "voices": ".venv/bin/python tools/voices.py",
-    "moon:assets": ".venv/bin/python tools/space_textures.py public/moon",
-    "moon:sound": ".venv/bin/python tools/narrate.py --script stories/whatif-moon.json --out public/moon && .venv/bin/python tools/moon_sound.py public/moon",
-    "moon:render": "remotion render src/shorts/index.ts WhatIfMoon out/whatif-moon.mp4 --gl=swangle --crf=20 --browser-executable=${REMOTION_BROWSER:-/opt/pw-browsers/chromium_headless_shell-1243/chrome-headless-shell-linux64/chrome-headless-shell}",
-    "moon": "npm run moon:assets && npm run moon:sound && npm run moon:render"
+    "short": "sh tools/make_short.sh"
   },
   "keywords": [],
   "author": "",

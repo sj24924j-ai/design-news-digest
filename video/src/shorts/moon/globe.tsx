@@ -46,7 +46,7 @@ void main(){
 }`;
 
 const EARTH_FRAG = `
-uniform sampler2D day, night, topo, water, cloud; uniform vec3 sun; uniform float drift, hot, cold, bright;
+uniform sampler2D day, night, topo, water, cloud; uniform vec3 sun; uniform float drift, hot, cold, bright, split, seaMove, sunI;
 varying vec2 vUv; varying vec3 vN; varying vec3 vP; varying vec3 vE; varying vec3 vT;
 void main(){
   vec3 N = normalize(vN), V = normalize(cameraPosition - vP), L = normalize(sun);
@@ -54,41 +54,52 @@ void main(){
   float hx = texture2D(topo, vUv+vec2(px,0.)).r - texture2D(topo, vUv-vec2(px,0.)).r;
   float hy = texture2D(topo, vUv+vec2(0.,2.*px)).r - texture2D(topo, vUv-vec2(0.,2.*px)).r;
   vec3 Nb = normalize(N - (vE*hx + vT*hy) * 2.2);
-  float ndl = dot(N, L), lit = smoothstep(-.12, .55, dot(Nb, L)*.7 + ndl*.3);
+  float ndl = dot(N, L);
+  float H0 = hot * mix(1., smoothstep(-.02,.4,ndl), split), C0 = cold * mix(1., smoothstep(.1,-.2,ndl), split);
+  float lit = smoothstep(-.12, .55, dot(Nb, L)*.7 + ndl*.3) * sunI;
+  lit += split * C0 * .62 * (.6 + .4*dot(Nb, V));
   vec3 d = pow(texture2D(day, vUv).rgb, vec3(.86)) * 1.25;
-  float sea = texture2D(water, vUv).r;
+  float wet = texture2D(water, vUv).r;
   float lat = abs(vUv.y - .5) * 2.;
-  float grain = texture2D(topo, vUv*vec2(3.,2.)).r;
+  float grain = texture2D(topo, vUv*vec2(3.,2.)).r, grain0 = texture2D(topo, vUv).r;
+  // 自転停止：水が極へ集まり、赤道の海底があらわれる（境目は雑音で崩す）
+  float edge = (texture2D(cloud, vUv*vec2(2.,1.)).a - .4) * .16 + (texture2D(cloud, vUv*vec2(5.,3.)).a - .4) * .07;
+  float bare = smoothstep(.03, -.03, lat + edge - seaMove*.44) * step(.001, seaMove) * wet;
+  float bed = texture2D(cloud, vUv*vec2(4.,3.) + .37).a * .6 + dot(d, vec3(.5));
+  d = mix(d, mix(vec3(.34,.25,.17), vec3(.78,.64,.44), clamp(bed,0.,1.)), bare);
+  float flood = smoothstep(-.03, .03, lat + edge - 1. + seaMove*.40) * step(.001, seaMove) * (1. - wet) * smoothstep(.42,.25,grain0);
+  d = mix(d, vec3(.02,.09,.24), flood);
+  wet = max(wet * (1. - bare), flood);
   // 灼熱：陸は砂の色、海は濁る ／ 極寒：氷が低緯度まで広がる
   vec3 dry = mix(vec3(.78,.42,.17), vec3(.95,.63,.30), dot(d, vec3(.45)));
-  d = mix(d, mix(dry, vec3(.30,.16,.13), sea), hot*.86);
-  float ice = smoothstep(1. - cold*1.02, 1.12 - cold*.95, lat + grain*.25);
-  d = mix(d, vec3(.86,.93,1.) * (.82 + .3*grain), ice * step(.001, cold));
+  d = mix(d, mix(dry, vec3(.30,.16,.13), wet), H0*.86);
+  float ice = smoothstep(1. - C0*1.02, 1.12 - C0*.95, lat + grain*.25);
+  d = mix(d, vec3(.86,.93,1.) * (.82 + .3*grain), ice * step(.001, C0));
   float c = texture2D(cloud, vUv + vec2(drift, 0.)).a;
   float cs = texture2D(cloud, vUv + vec2(drift + .004, .003)).a;
-  float cl = c * (1. - hot*.75);
-  vec3 col = d * (1. - .45*cs*(1.-hot)) * lit;
+  float cl = c * (1. - H0*.75);
+  vec3 col = d * (1. - .45*cs*(1.-H0)) * lit;
   vec3 H = normalize(L + V);
-  col += vec3(1.,.93,.8) * pow(max(dot(N,H),0.), 60.) * sea * .55 * step(0., ndl) * (1.-cl) * (1.-cold*.8);
-  col = mix(col, vec3(1.) * smoothstep(-.15,.5,ndl) * (.98), cl*.88);
+  col += vec3(1.,.93,.8) * pow(max(dot(N,H),0.), 60.) * wet * .55 * sunI * step(0., ndl) * (1.-cl) * (1.-C0*.8);
+  col = mix(col, vec3(1.) * (smoothstep(-.15,.5,ndl)*sunI + split*C0*.55), cl*.88);
   vec3 n = texture2D(night, vUv).rgb; 
-  col += n * n * vec3(2.2,1.6,.9) * smoothstep(.12,-.16, ndl) * (1.-cl*.7);
+  col += n * n * vec3(2.2,1.6,.9) * max(smoothstep(.12,-.16, ndl), 1. - sunI) * (1.-cl*.7) * (1. - split);
   float rim = pow(1. - max(dot(N,V),0.), 2.6);
-  vec3 air = mix(mix(vec3(.28,.58,1.), vec3(1.,.45,.16), hot), vec3(.72,.9,1.), cold*.6);
-  col += air * rim * (smoothstep(-.35,.6,ndl)) * 1.05;
+  vec3 air = mix(mix(vec3(.28,.58,1.), vec3(1.,.45,.16), H0), vec3(.72,.9,1.), C0*.6);
+  col += air * rim * (smoothstep(-.35,.6,ndl)) * 1.05 * sunI;
   gl_FragColor = vec4(col * bright, 1.);
 }`;
 
 const AIR_FRAG = `
-uniform vec3 sun; uniform float hot, cold, bright;
+uniform vec3 sun; uniform float hot, cold, bright, split, sunI;
 varying vec3 vN; varying vec3 vP;
 void main(){
   vec3 V = normalize(cameraPosition - vP);
   float k = max(dot(-normalize(vN), V), 0.);
   float a = pow(smoothstep(0., .42, k), 2.4) * .95;
   float s = smoothstep(-.45,.6, dot(normalize(vN), normalize(sun)));
-  vec3 air = mix(mix(vec3(.30,.60,1.), vec3(1.,.42,.12), hot), vec3(.75,.92,1.), cold*.6);
-  vec3 g = air * a * s * bright;
+  vec3 air = mix(mix(vec3(.30,.60,1.), vec3(1.,.42,.12), hot), vec3(.75,.92,1.), cold*.6*(1.-split));
+  vec3 g = air * a * s * bright * sunI;
   gl_FragColor = vec4(g, max(g.r, max(g.g, g.b)) * .6);
 }`;
 
@@ -118,20 +129,23 @@ const ADD: THREE.ShaderMaterialParameters = { transparent: true, premultipliedAl
 
 type V3 = [number, number, number];
 
-export type EarthProps = { pos: V3; r: number; spin: number; tilt?: number; sun: V3; hot?: number; cold?: number; bright?: number; axis?: number };
+export type EarthProps = { pos: V3; r: number; spin: number; tilt?: number; sun: V3; hot?: number; cold?: number; bright?: number; axis?: number; drift?: number; split?: number; sea?: number; sunI?: number };
 export type MoonProps = { pos: V3; r: number; spin?: number; sun: V3; glow?: number; fade?: number };
 
-const Earth: React.FC<EarthProps & { tex: THREE.Texture[] }> = ({ tex, pos, r, spin, tilt = 23.4, sun, hot = 0, cold = 0, bright = 1, axis = 0 }) => {
+const Earth: React.FC<EarthProps & { tex: THREE.Texture[] }> = ({ tex, pos, r, spin, tilt = 23.4, sun, hot = 0, cold = 0, bright = 1, axis = 0, drift, split = 0, sea = 0, sunI = 1 }) => {
   const u = useMemo(
     () => ({
       day: { value: tex[0] }, night: { value: tex[1] }, topo: { value: tex[2] }, water: { value: tex[3] }, cloud: { value: tex[4] },
-      sun: { value: new THREE.Vector3() }, drift: { value: 0 }, hot: { value: 0 }, cold: { value: 0 }, bright: { value: 1 },
+      sun: { value: new THREE.Vector3() }, drift: { value: 0 }, hot: { value: 0 }, cold: { value: 0 }, bright: { value: 1 }, split: { value: 0 }, seaMove: { value: 0 }, sunI: { value: 1 },
     }),
     [tex],
   );
   const { ground, air } = useMemo(() => ({ ground: shader(u, VERT, EARTH_FRAG), air: shader(u, VERT, AIR_FRAG, { ...ADD, side: THREE.BackSide }) }), [u]);
   u.sun.value.set(...sun);
-  u.drift.value = spin * 0.02;
+  u.drift.value = drift ?? spin * 0.02;
+  u.split.value = split;
+  u.seaMove.value = sea;
+  u.sunI.value = sunI;
   u.hot.value = hot;
   u.cold.value = cold;
   u.bright.value = bright;
@@ -215,13 +229,47 @@ const Dust: React.FC<{ pos: V3; r: number; p: number }> = ({ pos, r, p }) => {
   );
 };
 
+const SUN_FRAG = `
+uniform float t, bright; varying vec3 vN; varying vec3 vP; varying vec2 vUv;
+float h(vec3 p){ return fract(sin(dot(p, vec3(127.1,311.7,74.7))) * 43758.5453); }
+float n(vec3 p){ vec3 i=floor(p), f=fract(p); f=f*f*(3.-2.*f);
+  return mix(mix(mix(h(i),h(i+vec3(1,0,0)),f.x),mix(h(i+vec3(0,1,0)),h(i+vec3(1,1,0)),f.x),f.y),mix(mix(h(i+vec3(0,0,1)),h(i+vec3(1,0,1)),f.x),mix(h(i+vec3(0,1,1)),h(i+vec3(1,1,1)),f.x),f.y),f.z); }
+float fbm(vec3 p){ float a=.5, s=0.; for(int i=0;i<5;i++){ s+=a*n(p); p=p*2.1+3.7; a*=.5; } return s; }
+void main(){
+  vec3 N = normalize(vN), V = normalize(cameraPosition - vP);
+  float k = max(dot(N,V),0.);
+  vec3 q = N*3.2 + vec3(0., t*.08, 0.);
+  float f = fbm(q + fbm(q*1.7 + t*.12)*1.6);
+  float g = fbm(N*11. + t*.2);
+  vec3 c = mix(vec3(.95,.25,.02), vec3(1.,.72,.18), smoothstep(.25,.6,f));
+  c = mix(c, vec3(1.,.97,.75), smoothstep(.5,.85,f*.7+g*.4));
+  c *= .72 + .55*pow(k,.6);
+  c += vec3(1.,.45,.08) * pow(1.-k, 2.5) * .9;
+  gl_FragColor = vec4(c * bright, 1.);
+}`;
+export type SunProps = { pos: V3; r: number; t: number; bright?: number };
+const Sun: React.FC<SunProps> = ({ pos, r, t, bright = 1 }) => {
+  const { u, mat } = useMemo(() => {
+    const un = { t: { value: 0 }, bright: { value: 1 } };
+    return { u: un, mat: shader(un, VERT, SUN_FRAG) };
+  }, []);
+  u.t.value = t;
+  u.bright.value = bright;
+  return (
+    <mesh position={pos} scale={r} material={mat}>
+      <sphereGeometry args={[1, 96, 64]} />
+    </mesh>
+  );
+};
+
 /** 3Dの地球と月。カメラは原点の手前 z=10 から見る（画面の縦が約10単位）。 */
-export const Space: React.FC<{ earth?: EarthProps; moon?: MoonProps; dust?: { pos: V3; r: number; p: number } }> = ({ earth, moon, dust }) => {
+export const Space: React.FC<{ earth?: EarthProps; moon?: MoonProps; dust?: { pos: V3; r: number; p: number }; star?: SunProps }> = ({ earth, moon, dust, star }) => {
   const tex = useTextures(["earth-blue-marble.jpg", "earth-night.jpg", "earth-topology.png", "earth-water.png", "clouds.png", "moon_color.jpg", "moon_bump.jpg"]);
   return (
     <ThreeCanvas width={1080} height={1920} flat linear camera={{ fov: 53.13, position: [0, 0, 10], near: 0.1, far: 100 }} gl={{ antialias: true, alpha: true }} style={{ position: "absolute", inset: 0 }}>
       {tex && earth ? <Earth tex={tex} {...earth} /> : null}
       {tex && moon && moon.r > 0.001 ? <Moon tex={tex} {...moon} /> : null}
+      {star && star.r > 0.001 ? <Sun {...star} /> : null}
       {dust && dust.p > 0 && dust.p < 1 ? <Dust {...dust} /> : null}
     </ThreeCanvas>
   );

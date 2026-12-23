@@ -5,6 +5,9 @@ out/
 public/narration.wav
 public/bgm.wav
 public/timeline.json
-# 「もしも」動画の素材（npm run moon で作り直せる）
+# 「もしも」動画の素材（npm run short で作り直せる）
 public/moon/
+public/spin/
+public/human/
+public/sun/
 .voicevox/

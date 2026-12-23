@@ -3,10 +3,10 @@ import { AbsoluteFill, Img, staticFile } from "remotion";
 import { cueAt, ease, lerp, rand, smooth, type P } from "../util";
 import { GOLD, Label } from "./hud";
 
-const HORIZON = 1120;
+export const HORIZON = 1120;
 
 /** 山の稜線（中点変位）。 */
-const ridge = (seed: number, base: number, amp: number, rough: number) => {
+export const ridge = (seed: number, base: number, amp: number, rough: number) => {
   const R = rand(seed);
   let pts = [R() * amp, R() * amp];
   let a = amp;
@@ -23,7 +23,7 @@ const ridge = (seed: number, base: number, amp: number, rough: number) => {
   return `M -50 ${HORIZON} ` + pts.map((p, i) => `L ${-50 + i * step} ${base - p}`).join(" ") + ` L 1130 ${HORIZON} Z`;
 };
 
-const pine = (x: number, y: number, h: number, R: () => number) => {
+export const pine = (x: number, y: number, h: number, R: () => number) => {
   let d = `M ${x - h * 0.02} ${y} L ${x - h * 0.02} ${y - h * 0.1} `;
   const n = 9;
   const l: string[] = [], r: string[] = [];
@@ -217,8 +217,8 @@ export const Tide: React.FC<P> = ({ scene, t }) => {
   );
 };
 
-type Seg = [number, number, number, number, number];
-const branch = (x: number, y: number, a: number, len: number, w: number, d: number, R: () => number, out: Seg[], tips: [number, number][]) => {
+export type Seg = [number, number, number, number, number];
+export const branch = (x: number, y: number, a: number, len: number, w: number, d: number, R: () => number, out: Seg[], tips: [number, number][]) => {
   const x2 = x + Math.cos(a) * len, y2 = y + Math.sin(a) * len;
   out.push([x, y, x2, y2, w]);
   if (d === 0) { tips.push([x2, y2]); return; }
