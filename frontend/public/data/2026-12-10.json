@@ -117,7 +117,7 @@
     "summary": "乃村工藝社が空間デザインに携わったプロジェクトが 「第34回 Asia Pacific Interior Design Awards」にて「Gold」ほか多数受賞 Digital PR Platform",
     "thumbnail_url": null,
     "published_at": "2026-12-10T17:03:19+09:00",
-    "fetched_at": "2026-12-22T11:16:33.032532+09:00",
+    "fetched_at": "2026-12-23T09:36:27.615965+09:00",
     "matched_keywords": [
       "空間デザイン"
     ]
@@ -219,7 +219,7 @@
     "summary": "【居住空間デザイン学科】「人々が築いてきた住まいと都市のかたちを考える」 帝塚山大学",
     "thumbnail_url": null,
     "published_at": "2026-12-10T17:00:00+09:00",
-    "fetched_at": "2026-12-22T11:16:33.033236+09:00",
+    "fetched_at": "2026-12-23T09:36:27.616422+09:00",
     "matched_keywords": [
       "空間デザイン"
     ]
@@ -236,7 +236,7 @@
     "summary": "写真：乃村工藝社が空間デザインに携わったプロジェクトが 「第34回 Asia Pacific Interior Design Awards」にて「Gold」ほか多数受賞 沖縄タイムス社",
     "thumbnail_url": null,
     "published_at": "2026-12-10T17:00:00+09:00",
-    "fetched_at": "2026-12-22T11:16:32.075452+09:00",
+    "fetched_at": "2026-12-23T09:36:26.634224+09:00",
     "matched_keywords": [
       "乃村工藝社"
     ]
@@ -287,7 +287,7 @@
     "summary": "乃村工藝社が空間デザインに携わったプロジェクトが 「第34回 Asia Pacific Interior Design Awards」にて「Gold」ほか多数受賞 CNET Japan",
     "thumbnail_url": null,
     "published_at": "2026-12-10T17:00:00+09:00",
-    "fetched_at": "2026-12-22T11:16:32.076019+09:00",
+    "fetched_at": "2026-12-23T09:36:26.634622+09:00",
     "matched_keywords": [
       "乃村工藝社"
     ]
@@ -304,7 +304,7 @@
     "summary": "【画像】乃村工藝社が空間デザインに携わったプロジェクトが 「第34回 Asia Pacific Interior Design Awards」にて「Gold」ほか多数受賞 1/6 - ライブドアニュース ライブドアニュース",
     "thumbnail_url": null,
     "published_at": "2026-12-10T17:00:00+09:00",
-    "fetched_at": "2026-12-22T11:16:32.076723+09:00",
+    "fetched_at": "2026-12-23T09:36:26.635215+09:00",
     "matched_keywords": [
       "乃村工藝社"
     ]
@@ -321,7 +321,7 @@
     "summary": "乃村工藝社が空間デザインに携わったプロジェクトが「SKY DESIGN AWARDS 2026」にて「GOLD」ほか多数受賞 AGARA 紀伊民報",
     "thumbnail_url": null,
     "published_at": "2026-12-10T17:00:00+09:00",
-    "fetched_at": "2026-12-22T11:16:32.075848+09:00",
+    "fetched_at": "2026-12-23T09:36:26.634499+09:00",
     "matched_keywords": [
       "乃村工藝社"
     ]
@@ -338,9 +338,60 @@
     "summary": "プレスリリース：乃村工藝社が空間デザインに携わったプロジェクトが 「第34回 Asia Pacific Interior Design Awards」にて「Gold」ほか多数受賞（Digital PR Platform） 毎日新聞",
     "thumbnail_url": null,
     "published_at": "2026-12-10T17:00:00+09:00",
-    "fetched_at": "2026-12-22T11:16:33.034184+09:00",
+    "fetched_at": "2026-12-23T09:36:27.617098+09:00",
     "matched_keywords": [
       "空間デザイン"
+    ]
+  },
+  {
+    "id": "584dc65a418fb29c",
+    "title": "乃村工藝社が空間デザインに携わったプロジェクトが「SKY DESIGN AWARDS 2026」にて「GOLD」ほか多数受賞 - 沖縄タイムス社",
+    "url": "https://news.google.com/rss/articles/CBMiXkFVX3lxTE9aY0I2ZjZRcFVGSW1zSGFoQTF4THUtY1liMkxTT3Z2TkUwS2U2QTYyUXUzOW95cm96dVdaM0ozRVNRckdPTWVualhaV01iU1BqbzRid0Rmd1laWnNVQmc?oc=5",
+    "source_name": "沖縄タイムス社",
+    "source_type": "keyword_search",
+    "categories": [
+      "space_design"
+    ],
+    "summary": "乃村工藝社が空間デザインに携わったプロジェクトが「SKY DESIGN AWARDS 2026」にて「GOLD」ほか多数受賞 沖縄タイムス社",
+    "thumbnail_url": null,
+    "published_at": "2026-12-10T17:00:00+09:00",
+    "fetched_at": "2026-12-23T09:36:27.616646+09:00",
+    "matched_keywords": [
+      "空間デザイン"
+    ]
+  },
+  {
+    "id": "feb8a73b9307edb4",
+    "title": "乃村工藝社が空間デザインに携わったプロジェクトが「SKY DESIGN AWARDS 2026」にて「GOLD」ほか多数受賞 - AGARA 紀伊民報",
+    "url": "https://news.google.com/rss/articles/CBMiT0FVX3lxTE5CTGJkM0F3MWUwS1dHZnNFdDA3VUJ6bWdJd0J1MTBJUTNab3NkcDEtcWVHTlJGWUdvRjRUUDVJZExBTDlobnVKc1VhTzVIeTg?oc=5",
+    "source_name": "AGARA 紀伊民報",
+    "source_type": "keyword_search",
+    "categories": [
+      "space_design"
+    ],
+    "summary": "乃村工藝社が空間デザインに携わったプロジェクトが「SKY DESIGN AWARDS 2026」にて「GOLD」ほか多数受賞 AGARA 紀伊民報",
+    "thumbnail_url": null,
+    "published_at": "2026-12-10T17:00:00+09:00",
+    "fetched_at": "2026-12-23T09:36:27.617015+09:00",
+    "matched_keywords": [
+      "空間デザイン"
+    ]
+  },
+  {
+    "id": "9b14cee1d698af33",
+    "title": "乃村工藝社が空間デザインに携わったプロジェクトが「SKY DESIGN AWARDS 2026」にて「GOLD」ほか多数受賞 - ZDNET Japan",
+    "url": "https://news.google.com/rss/articles/CBMiU0FVX3lxTFBvTjlMSG1nT1ZvaGdVVzdiWm5fcmJvSTVzNHQ1WnpPMG91MnRZNlhZNWxVVDNjbUxRRVhfUzYzRldOc2otU3d1V0xyaWNuWk9hOUdv?oc=5",
+    "source_name": "ZDNET Japan",
+    "source_type": "keyword_search",
+    "categories": [
+      "space_design"
+    ],
+    "summary": "乃村工藝社が空間デザインに携わったプロジェクトが「SKY DESIGN AWARDS 2026」にて「GOLD」ほか多数受賞 ZDNET Japan",
+    "thumbnail_url": null,
+    "published_at": "2026-12-10T17:00:00+09:00",
+    "fetched_at": "2026-12-23T09:36:26.634246+09:00",
+    "matched_keywords": [
+      "乃村工藝社"
     ]
   },
   {
@@ -372,7 +423,7 @@
     "summary": "丹青社が運営するミュージアム情報サイト『アイエム［インターネットミュージアム］』（以下「アイエム」）において、『干支コレクション アワード 2027 羊』の投票を12月9日（水）15:00より開始しました。 【干支コレク […]",
     "thumbnail_url": null,
     "published_at": "2026-12-10T15:44:31+09:00",
-    "fetched_at": "2026-12-22T11:16:31.639068+09:00",
+    "fetched_at": "2026-12-23T09:36:26.117126+09:00",
     "matched_keywords": []
   },
   {
@@ -388,25 +439,8 @@
     "summary": "旧逓信省下関電信局電話課庁舎 関門文化ツーリズム推進協議会は、山口県下関市の唐戸エリアと福岡県北九州市の門司港エリアを舞台に、「関門海峡建築祭」を12月12日（土）から2027年1月24日（日）まで開催。普段は立ち入るこ […]",
     "thumbnail_url": null,
     "published_at": "2026-12-10T14:20:00+09:00",
-    "fetched_at": "2026-12-22T11:16:28.731958+09:00",
+    "fetched_at": "2026-12-23T09:36:23.404497+09:00",
     "matched_keywords": []
-  },
-  {
-    "id": "584dc65a418fb29c",
-    "title": "乃村工藝社が空間デザインに携わったプロジェクトが「SKY DESIGN AWARDS 2026」にて「GOLD」ほか多数受賞 - 沖縄タイムス社",
-    "url": "https://news.google.com/rss/articles/CBMiXkFVX3lxTE9aY0I2ZjZRcFVGSW1zSGFoQTF4THUtY1liMkxTT3Z2TkUwS2U2QTYyUXUzOW95cm96dVdaM0ozRVNRckdPTWVualhaV01iU1BqbzRid0Rmd1laWnNVQmc?oc=5",
-    "source_name": "沖縄タイムス社",
-    "source_type": "keyword_search",
-    "categories": [
-      "space_design"
-    ],
-    "summary": "乃村工藝社が空間デザインに携わったプロジェクトが「SKY DESIGN AWARDS 2026」にて「GOLD」ほか多数受賞 沖縄タイムス社",
-    "thumbnail_url": null,
-    "published_at": "2026-12-10T12:08:54+09:00",
-    "fetched_at": "2026-12-22T11:16:33.033526+09:00",
-    "matched_keywords": [
-      "空間デザイン"
-    ]
   },
   {
     "id": "3661f958dcc4bc75",
@@ -605,7 +639,7 @@
     "summary": "写真：乃村工藝社が空間デザインに携わったプロジェクトが「SKY DESIGN AWARDS 2026」にて「GOLD」ほか多数受賞 沖縄タイムス社",
     "thumbnail_url": null,
     "published_at": "2026-12-10T10:07:46+09:00",
-    "fetched_at": "2026-12-22T11:16:32.075796+09:00",
+    "fetched_at": "2026-12-23T09:36:26.634479+09:00",
     "matched_keywords": [
       "乃村工藝社"
     ]
@@ -622,7 +656,7 @@
     "summary": "プレスリリース：乃村工藝社が空間デザインに携わったプロジェクトが「SKY DESIGN AWARDS 2026」にて「GOLD」ほか多数受賞（Digital PR Platform） 毎日新聞",
     "thumbnail_url": null,
     "published_at": "2026-12-10T10:07:46+09:00",
-    "fetched_at": "2026-12-22T11:16:32.075565+09:00",
+    "fetched_at": "2026-12-23T09:36:26.634285+09:00",
     "matched_keywords": [
       "乃村工藝社"
     ]
@@ -679,40 +713,6 @@
     ]
   },
   {
-    "id": "feb8a73b9307edb4",
-    "title": "乃村工藝社が空間デザインに携わったプロジェクトが「SKY DESIGN AWARDS 2026」にて「GOLD」ほか多数受賞 - AGARA 紀伊民報",
-    "url": "https://news.google.com/rss/articles/CBMiT0FVX3lxTE5CTGJkM0F3MWUwS1dHZnNFdDA3VUJ6bWdJd0J1MTBJUTNab3NkcDEtcWVHTlJGWUdvRjRUUDVJZExBTDlobnVKc1VhTzVIeTg?oc=5",
-    "source_name": "AGARA 紀伊民報",
-    "source_type": "keyword_search",
-    "categories": [
-      "space_design"
-    ],
-    "summary": "乃村工藝社が空間デザインに携わったプロジェクトが「SKY DESIGN AWARDS 2026」にて「GOLD」ほか多数受賞 AGARA 紀伊民報",
-    "thumbnail_url": null,
-    "published_at": "2026-12-10T10:07:00+09:00",
-    "fetched_at": "2026-12-22T11:16:33.034122+09:00",
-    "matched_keywords": [
-      "空間デザイン"
-    ]
-  },
-  {
-    "id": "9b14cee1d698af33",
-    "title": "乃村工藝社が空間デザインに携わったプロジェクトが「SKY DESIGN AWARDS 2026」にて「GOLD」ほか多数受賞 - ZDNET Japan",
-    "url": "https://news.google.com/rss/articles/CBMiU0FVX3lxTFBvTjlMSG1nT1ZvaGdVVzdiWm5fcmJvSTVzNHQ1WnpPMG91MnRZNlhZNWxVVDNjbUxRRVhfUzYzRldOc2otU3d1V0xyaWNuWk9hOUdv?oc=5",
-    "source_name": "ZDNET Japan",
-    "source_type": "keyword_search",
-    "categories": [
-      "space_design"
-    ],
-    "summary": "乃村工藝社が空間デザインに携わったプロジェクトが「SKY DESIGN AWARDS 2026」にて「GOLD」ほか多数受賞 ZDNET Japan",
-    "thumbnail_url": null,
-    "published_at": "2026-12-10T10:07:00+09:00",
-    "fetched_at": "2026-12-22T11:16:32.075509+09:00",
-    "matched_keywords": [
-      "乃村工藝社"
-    ]
-  },
-  {
     "id": "6b6dbd137a4b17e8",
     "title": "府中市美術館で企画展「郵便と／の美術」開催。切手やポスター、ポストからひもとく郵便と美術の関係",
     "url": "https://www.axismag.jp/posts/2026/12/732709.html",
@@ -725,7 +725,7 @@
     "summary": "原画：逓信博物館《ポスター「速達郵便」》1937年 郵政博物館蔵 東京・府中市美術館で、企画展「郵便と／の美術」が、12月12日（土）から2027年2月21日（日）まで開催される。美術を通して郵便事業の発達をたどるととも […]",
     "thumbnail_url": null,
     "published_at": "2026-12-10T10:00:00+09:00",
-    "fetched_at": "2026-12-22T11:16:28.731995+09:00",
+    "fetched_at": "2026-12-23T09:36:23.404514+09:00",
     "matched_keywords": []
   },
   {
