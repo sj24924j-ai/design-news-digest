@@ -71,6 +71,11 @@ npm run short -- spin     # 地球の自転が止まったら → out/whatif-spi
 npm run short -- human    # 人類が消えたら
 npm run short -- sun      # 太陽が消えたら
 npm run short -- moon     # 月が消えたら
+npm run short -- oxygen   # 酸素が5秒だけ消えたら
+npm run short -- tiny     # 体が1センチに縮んだら
+npm run short -- insect   # 虫が全部消えたら
+npm run short -- dino     # 恐竜が絶滅しなかったら
+npm run short -- mars     # 火星に取り残されたら
 npm run short -- hole     # ブラックホールに落ちたら
 npm run short -- ocean    # 海の水が全部消えたら
 npm run short -- sleep    # ずっと眠らなかったら
@@ -95,6 +100,14 @@ npm run short -- sleep    # ずっと眠らなかったら
 - ブラックホール: 430万倍と12.8秒は [NASA の可視化](https://science.nasa.gov/supermassive-black-holes/new-nasa-black-hole-visualization-takes-viewers-beyond-the-brink/)（天の川の中心と同じ規模の想定）、時間の遅れと小さいほど危険な理由は [NASA](https://science.nasa.gov/universe/what-happens-when-something-gets-too-close-to-a-black-hole/)、最寄りの Gaia BH1 は [ESA](https://www.esa.int/Science_Exploration/Space_Science/Gaia/Gaia_discovers_a_new_family_of_black_holes)。赤く暗くなる説明は一般的な物理の知識
 - 海: 約67度と微生物は [HowStuffWorks](https://science.howstuffworks.com/science-vs-myth/what-if/what-if-oceans-disappeared.htm)、86%と97%は [NASA](https://gpm.nasa.gov/education/node/111)、塩の厚さは [USGS](https://www.usgs.gov/faqs/why-ocean-salty-0)、10億年は [ScienceDaily](https://www.sciencedaily.com/releases/2013/12/131216142310.htm)（最大18億年とする新しい試算もある）。マウナケア山の高さと山火事は一般的な知識で、出典は未確認
 - 睡眠: 17時間・24時間は [CDC/NIOSH](https://archive.cdc.gov/www_cdc_gov/niosh/emres/longhourstraining/impaired.html)、幻覚は [Frontiers in Psychiatry](https://www.frontiersin.org/article/10.3389/fpsyt.2018.00303/full)、264時間の記録は [NPR](https://www.npr.org/2024/01/28/1227217274/sleep-deprivation-record)、脳の掃除は [NIH](https://www.nih.gov/news-events/news-releases/brain-may-flush-out-toxins-during-sleep)（主にマウスの研究）、日本の7時間22分は [nippon.com](https://www.nippon.com/ja/japan-data/h00424/)
+
+次の5本は、検索結果の要約で確かめたもの（リンク先の本文は未読）。
+
+- 酸素: 窒素も空を青くする話は [UCAR](https://scied.ucar.edu/learning-zone/atmosphere/appearance-sky) と [Met Office](https://metoffice.gov.uk/learning/optics/why-is-the-sky-blue)、酸素のない空気の危険は [CSB](https://www.csb.gov/assets/1/20/sb-nitrogen-6-11-03.pdf)、24億年は [ASM](https://asm.org/articles/2022/february/the-great-oxidation-event-how-cyanobacteria-change)。耳がツンとする・飛行機が滑空できる・数秒では大やけどにならない、は一般的な知識と自前の見積もり。「空が真っ暗になる」「建物が崩れる」などネットで有名な説は採用していない
+- 1センチ: 落下と力の考え方は [Haldane の随筆](https://www.cs.utexas.edu/~witchel/380L/papers/right-size.html)、熱と声は [レスター大学の学生論文](https://journals.le.ac.uk/index.php/jist/article/download/813/765/1657)、トガリネズミは [PMC](https://pmc.ncbi.nlm.nih.gov/articles/PMC9633763/)、赤血球は [フロリダ大学](https://archive.news.ufl.edu/articles/2007/03/location-location-location-cell-sizes-lives-influenced-by-host-size.html)。170倍・アリや雨粒やネコの大きさは、身長170cmとした自前の計算
+- 虫: 作物の約75%は [Our World in Data](https://ourworldindata.org/pollinator-dependence)（種類の割合。生産量への影響はずっと小さい）、約9割は [PMC](https://www.ncbi.nlm.nih.gov/pmc/articles/PMC10517183/)、鳥のヒナは [ABC](https://abcbirds.org/blog/insect-freefall)、オーストラリアのフンは [CSIRO](https://www.csiro.au/en/research/animals/livestock/dung-beetles)、年1〜2%は [PNAS](https://pmc.ncbi.nlm.nih.gov/articles/PMC7812858)（地域や種類で差があり、増えている虫もいる）
+- 恐竜: 4分の3と鳥1万種は [National Geographic](https://www.nationalgeographic.com/magazine/article/dinosaurs-survivors-birds-fossils) と [コーネル大学](https://news.cornell.edu/stories/2018/05/asteroid-impact-grounded-bird-ancestors)、数分の差は [Universe Today](https://www.universetoday.com/articles/dinosaur-killing-asteroid-hit-exactly-wrong-place)、人類がいなかっただろうという見方は [Live Science](https://www.livescience.com/animals/dinosaurs/what-if-a-giant-asteroid-had-not-wiped-out-the-dinosaurs)。絶滅しなかった場合の話は推測
+- 火星: 気温と空気は [NASA](https://science.nasa.gov/mars/facts/)、26か月は [CSA](https://www.asc-csa.gc.ca/eng/astronomy/solar-system/mars.asp)、通信の遅れは [NASA](https://www.nasa.gov/missions/tech-demonstration/space-communications-7-things-you-need-to-know)、青い夕焼けは [NASA](https://svs.gsfc.nasa.gov/11875)、122gは [NASA](https://www.nasa.gov/missions/mars-2020-perseverance/nasas-oxygen-generating-experiment-moxie-completes-mars-mission/)。「3年近く」（26か月＋7か月）、太陽の大きさ、ジャンプの高さは自前の計算
 - 月: 潮は [Popular Science](https://www.popsci.com/what-would-happen-if-moon-suddenly-disappeared)、地軸は [NASA NTRS](https://ntrs.nasa.gov/citations/20040068133) と Laskar ほか 1993、年3.8cm は [NASA JPL](https://www.jpl.nasa.gov/news/apollo-11-experiment-continues-to-return-valuable-data/)
 
 ## ニュース台本を作るときの注意

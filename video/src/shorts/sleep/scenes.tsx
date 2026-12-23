@@ -6,7 +6,7 @@ import { GOLD, Label } from "../moon/hud";
 import { cueAt, ease, lerp, rand, smooth, type P } from "../util";
 
 /** 顔。open: 目の開き、red: 充血と隈、look: 視線。 */
-const Face: React.FC<{ x: number; y: number; s?: number; open: number; red?: number; look?: number; tilt?: number; smile?: number; shade?: number }> = ({ x, y, s = 1, open, red = 0, look = 0, tilt = 0, smile = 0, shade = 0 }) => {
+export const Face: React.FC<{ x: number; y: number; s?: number; open: number; red?: number; look?: number; tilt?: number; smile?: number; shade?: number }> = ({ x, y, s = 1, open, red = 0, look = 0, tilt = 0, smile = 0, shade = 0 }) => {
   const skin = mix([244, 202, 168], [206, 196, 186], red * 0.75);
   const eye = (ex: number) => (
     <g transform={`translate(${ex} 4)`}>
@@ -37,7 +37,7 @@ const Face: React.FC<{ x: number; y: number; s?: number; open: number; red?: num
   );
 };
 
-const Zzz: React.FC<{ x: number; y: number; t: number; o: number }> = ({ x, y, t, o }) => (
+export const Zzz: React.FC<{ x: number; y: number; t: number; o: number }> = ({ x, y, t, o }) => (
   <>{[0, 1, 2].map((i) => { const q = (t * 0.38 + i / 3) % 1; return <Label key={i} x={x + q * 150 + Math.sin(q * 6) * 14} y={y - q * 210} o={o * Math.sin(q * Math.PI)} size={52 + q * 50} color="#BFD6FF">Z</Label>; })}</>
 );
 

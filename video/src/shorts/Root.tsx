@@ -1,13 +1,18 @@
 import { Composition, staticFile } from "remotion";
 import type { Timeline } from "../types";
+import { dinoViews } from "./dino/scenes";
 import { holeViews } from "./hole/scenes";
 import { humanViews } from "./human/scenes";
+import { insectViews } from "./insect/scenes";
+import { marsViews } from "./mars/scenes";
 import { moonViews } from "./moon";
 import { oceanViews } from "./ocean/scenes";
+import { oxygenViews } from "./oxygen/scenes";
 import { Short, type Views } from "./Short";
 import { sleepViews } from "./sleep/scenes";
 import { spinViews } from "./spin/scenes";
 import { sunViews } from "./sun/scenes";
+import { tinyViews } from "./tiny/scenes";
 
 const FPS = 30;
 /** 動画ID → 素材フォルダ（public/ の下）と場面の絵。 */
@@ -18,6 +23,11 @@ const SHORTS: Record<string, { dir: string; views: Views }> = {
   WhatIfHole: { dir: "hole", views: holeViews },
   WhatIfOcean: { dir: "ocean", views: oceanViews },
   WhatIfSleep: { dir: "sleep", views: sleepViews },
+  WhatIfDino: { dir: "dino", views: dinoViews },
+  WhatIfInsect: { dir: "insect", views: insectViews },
+  WhatIfMars: { dir: "mars", views: marsViews },
+  WhatIfOxygen: { dir: "oxygen", views: oxygenViews },
+  WhatIfTiny: { dir: "tiny", views: tinyViews },
   WhatIfSun: { dir: "sun", views: sunViews },
 };
 const COMPONENTS = Object.fromEntries(

@@ -8,7 +8,7 @@ import { cueAt, lerp, rand, smooth, type P } from "../util";
 import { BlackHole, shadowPx } from "./blackhole";
 
 /** 宇宙飛行士。st: 縦の伸び（足ほど強く伸びる）。原点は胸。 */
-const Astro: React.FC<{ x: number; y: number; s?: number; rot?: number; st?: number; o?: number; w?: number; filter?: string }> = ({ x, y, s = 1, rot = 0, st = 0, o = 1, w = 0, filter }) => {
+export const Astro: React.FC<{ x: number; y: number; s?: number; rot?: number; st?: number; o?: number; w?: number; filter?: string }> = ({ x, y, s = 1, rot = 0, st = 0, o = 1, w = 0, filter }) => {
   const thin = 1 / (1 + st * 0.42);
   // 高さ v の点を、下へ行くほど強く引き伸ばす
   const Y = (v: number) => (v < 0 ? v * (1 + st * 0.28) : v * (1 + st * 1.5) + v * v * 0.012 * st);

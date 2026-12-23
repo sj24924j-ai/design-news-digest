@@ -34,7 +34,7 @@ const Hook: React.FC<P> = ({ scene, t }) => {
   );
 };
 
-const Car: React.FC<{ x: number; y: number; c: string; rot?: number }> = ({ x, y, c, rot = 0 }) => (
+export const Car: React.FC<{ x: number; y: number; c: string; rot?: number }> = ({ x, y, c, rot = 0 }) => (
   <g transform={`translate(${x} ${y}) rotate(${rot} 0 -30)`}>
     <path d="M -86 -14 L -84 -44 Q -60 -50 -48 -52 L -26 -80 L 34 -80 L 58 -50 Q 84 -46 88 -36 L 88 -14 Z" fill={c} />
     <path d="M -38 -52 L -20 -73 L 2 -73 L 2 -52 Z M 10 -52 L 10 -73 L 30 -73 L 46 -52 Z" fill="#BFE0EE" />

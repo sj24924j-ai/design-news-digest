@@ -105,6 +105,11 @@ FX = {
     "slowclock": lambda: slowing(np.cumsum(0.16 * 1.32 ** np.arange(9))),
     "tickfast": lambda: slowing(np.arange(18) * 0.09),
     "alarm": lambda: np.concatenate([np.sin(2 * np.pi * 1950 * tt(0.07)) * env(int(0.07 * SR), 0.005, 0.02), np.zeros(int(0.05 * SR))] * 5),
+    "pop": lambda: glide(1500, 260, 0.12, 30) * np.exp(-tt(0.12) * 26) + filt(noise(0.12), "band", [900, 5000]) * np.exp(-tt(0.12) * 60) * 0.5,
+    "drip": lambda: glide(420, 1500, 0.16, 12) * np.exp(-tt(0.16) * 18),
+    "beep": lambda: np.concatenate([np.sin(2 * np.pi * 1200 * tt(0.12)) * env(int(0.12 * SR), 0.01, 0.03), np.zeros(int(0.1 * SR)), np.sin(2 * np.pi * 1600 * tt(0.16)) * env(int(0.16 * SR), 0.01, 0.05)]),
+    "shrink": lambda: glide(320, 2300, 0.8, 2.2) * env(int(0.8 * SR), 0.03, 0.35) * 0.7,
+    "roar": lambda: filt(np.sign(np.sin(2 * np.pi * np.cumsum(72 + 46 * np.sin(np.pi * tt(1.9) / 1.9) + 9 * np.sin(2 * np.pi * 23 * tt(1.9))) / SR)) * 0.6 + noise(1.9) * 0.5, "band", [90, 1300]) * env(int(1.9 * SR), 0.18, 0.9),
     "howl": lambda: (lambda t: np.sin(2 * np.pi * np.cumsum(330 + 210 * np.sin(np.pi * np.clip(t / 2.4, 0, 1)) ** 0.6 + 5 * np.sin(2 * np.pi * 5 * t)) / SR) * env(len(t), 0.4, 1.0))(tt(2.8)),
 }
 
