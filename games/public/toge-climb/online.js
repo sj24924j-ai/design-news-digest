@@ -3,28 +3,32 @@
 import { joinRoom } from '../shared/room.js';
 import { RULES, cleanName, decodeTaps, encodeTaps } from './replay.js';
 
+export const MAX_TRAPS = 60;       // 1試合で受ける妨害の上限
 export const LIMIT = 120 * 60;     // 1試合の長さ（刻み） = 60秒
-export const MAX_TAPS = 1400;      // 1回に送れる量（4KB）を超えないための上限
+export const MAX_TAPS = 1300;      // 1回に送れる量（4KB）を超えないための上限
 const SILENCE = 8000;              // これだけ記録が届かなければ離脱とみなす（ミリ秒）
 
 export class Match {
   /** onChange(): 顔ぶれや準備状態が変わった / onStart({ seed, rivals }): 試合開始 / onLost(): 部屋に戻れなくなった */
-  static async join(code, name, handlers, server) {
-    return new Match(await joinRoom({ app: 'toge-climb', code, server }), name, handlers);
+  static async join(code, { name, skin }, handlers, server) {
+    return new Match(await joinRoom({ app: 'toge-climb', code, server }), { name, skin }, handlers);
   }
 
-  constructor(room, name, { onChange, onStart, onLost }) {
+  constructor(room, { name, skin }, { onChange, onStart, onLost }) {
     Object.assign(this, { room, code: room.code, onChange, onStart });
     this.ready = false;
     this.seen = 0;                 // 見たことのある最大の試合番号
     this.match = null;
     this.heard = new Map();        // peer → 最後に記録が進んだ時刻
-    room.set({ v: RULES, name: cleanName(name), since: Date.now(), ready: false, match: null, tape: null });
+    room.set({ v: RULES, name: cleanName(name), skin, since: Date.now(), ready: false, match: null, tape: null });
     room.onChange(() => this.update());
     room.onEnd = onLost;
   }
 
   get connected() { return this.room.connected; }
+
+  /** 古い（または新しい）版のゲームを開いている人がいる。 */
+  get mismatched() { return this.room.people().some((p) => !p.me && !p.away && p.state.v && p.state.v !== RULES); }
 
   members() {
     return this.room.people()
@@ -34,6 +38,7 @@ export class Match {
         me,
         away,
         name: cleanName(state.name),
+        skin: String(state.skin ?? ''),
         since: Number(state.since) || 0,
         ready: state.ready === true && !away,
         playing: !!state.tape && state.tape.o !== true,
@@ -75,13 +80,13 @@ export class Match {
     this.match = match;
     const rivals = all.filter((m) => !m.me && match.players.includes(m.peer));
     this.heard = new Map(rivals.map((m) => [m.peer, Date.now()]));
-    this.room.set({ ready: false, match: publish, tape: { n: match.n, t: '', s: 0, o: false } });
-    this.onStart({ seed: match.seed, rivals: rivals.map(({ peer, name }) => ({ peer, name })) });
+    this.room.set({ ready: false, match: publish, tape: { n: match.n, t: '', x: '', s: 0, o: false } });
+    this.onStart({ seed: match.seed, rivals: rivals.map(({ peer, name, skin }) => ({ peer, name, skin })) });
   }
 
   /** 自分の記録を公開する。毎回、最初からの全体を送るので途中が欠けても困らない。 */
-  sendTape(taps, step, over) {
-    this.room.set({ tape: { n: this.match.n, t: encodeTaps(taps), s: step, o: over } });
+  sendTape({ taps, traps, step }, over) {
+    this.room.set({ tape: { n: this.match.n, t: encodeTaps(taps), x: encodeTaps(traps), s: step, o: over } });
   }
 
   /** 届いている相手の記録を Rival に反映する。 */
@@ -91,9 +96,11 @@ export class Match {
     const tape = member?.tape;
     if (tape && tape.n === this.match.n && Number.isInteger(tape.s) && tape.s >= rival.known && tape.s <= LIMIT) {
       const taps = decodeTaps(tape.t);
-      if (taps && taps.length <= MAX_TAPS) {
+      const traps = decodeTaps(tape.x);
+      if (taps && traps && taps.length <= MAX_TAPS && traps.length <= MAX_TRAPS) {
         if (tape.s > rival.known) this.heard.set(peer, Date.now());
         rival.taps = taps;
+        rival.traps = traps;
         rival.known = tape.s;
         rival.over = tape.o === true;
       }

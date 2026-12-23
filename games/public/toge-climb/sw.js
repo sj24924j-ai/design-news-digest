@@ -3,7 +3,7 @@ const CACHE = 'toge-climb';
 self.addEventListener('install', () => self.skipWaiting());
 self.addEventListener('activate', (e) => e.waitUntil(self.clients.claim()));
 self.addEventListener('fetch', (e) => {
-  if (e.request.method !== 'GET') return;
+  if (e.request.method !== 'GET' || new URL(e.request.url).pathname.startsWith('/scores/')) return;
   e.respondWith((async () => {
     const cache = await caches.open(CACHE);
     try {

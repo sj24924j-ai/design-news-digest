@@ -1,12 +1,15 @@
-import { Course, Player, STEP, formatHeight } from './core.js';
+import { Course, Player, STEP, SHIELD, formatHeight } from './core.js';
 import { Rival, fromCode, toCode } from './replay.js';
-import { Match, LIMIT, MAX_TAPS } from './online.js';
+import { Match, LIMIT, MAX_TAPS, MAX_TRAPS } from './online.js';
+import { SKINS, paintBall, skinOf } from './skins.js';
+import * as ranking from '../shared/ranking.js';
 import { newCode, readCode } from '../shared/room.js';
 import * as view from './view.js';
 import * as sound from './sound.js';
 import * as records from './records.js';
 
 const TITLE = 'TOGE CLIMB';
+const APP = 'toge-climb';
 const RIVAL_COLORS = ['#00e5ff', '#ffd400', '#ff8a00', '#b9a2ff'];
 const DELAY = 30;                  // オンラインの相手は0.25秒遅らせて再生し、通信の揺れを隠す
 const WIN_MARGIN = 0.1;            // オンラインで最後の1人が、この差（m）をつけたら決着
@@ -30,21 +33,23 @@ function show(name) {
   stage.dataset.screen = name;
 }
 
-/** rivals: [{ name, taps, known, over, peer, height }] */
-function newRun({ seed = Math.floor(Math.random() * 2 ** 32), rivals = [], online = false } = {}) {
-  const course = new Course(seed);
+/** battle: 妨害アイテムのあるコース / rivals: [{ name, skin, taps, traps, known, over, peer, height }] */
+function newRun({ seed = Math.floor(Math.random() * 2 ** 32), battle = false, rivals = [], online = false } = {}) {
+  const course = new Course(seed, battle);
   const player = new Player(course);
   run = {
-    seed, course, player, online,
+    seed, battle, player, online,
     before: { ...player },
     taps: [],
+    traps: [],
+    attacked: 0,                   // まだトゲになっていない、受けた妨害の数
     step: 0,                       // 自分が進めた刻み
     time: 0,                       // 試合が始まってからの刻み（自分が終わっても進む）
     over: false,
     camera: 0,
     rivals: rivals.map((r, i) => {
       const color = RIVAL_COLORS[i % RIVAL_COLORS.length];
-      return Object.assign(new Rival(course, { ...r, color }), { peer: r.peer, goal: r.height });
+      return Object.assign(new Rival(course, { ...r, color }), { peer: r.peer, goal: r.height, attacks: 0 });
     }),
   };
   view.clear();
@@ -60,7 +65,7 @@ function newRun({ seed = Math.floor(Math.random() * 2 ** 32), rivals = [], onlin
 
 /** タイトル画面。ゴースト対戦を選んでいれば、その相手と同じコースを用意する。 */
 function toTitle() {
-  newRun(ghost ? { seed: ghost.seed, rivals: [{ ...ghost, known: ghost.end, over: true }] } : {});
+  newRun(ghost ? { seed: ghost.seed, battle: ghost.battle, rivals: [{ ...ghost, known: ghost.end, over: true }] } : {});
   $('versus').textContent = ghost ? `VS ${ghost.name}\n${formatHeight(ghost.height)}` : '';
   show('title');
 }
@@ -79,14 +84,18 @@ function advance() {
     const p = run.player;
     if (tap && run.online && run.taps.length >= MAX_TAPS) tap = false;
     if (tap) run.taps.push(run.step);
+    const trap = run.attacked > 0 && run.traps.length < MAX_TRAPS;
+    run.attacked = Math.max(0, run.attacked - 1);
+    if (trap) run.traps.push(run.step);
     run.before = { ...p };
-    const event = p.step(tap);
+    const event = p.step(tap, trap);
     run.step++;
     if (event.jump) sound.jump();
     if (event.bounce) sound.bounce();
+    if (event.item) pickedUp(event.item);
     if (event.dead) die();
     else if (run.online && (run.step >= LIMIT || hasWon())) finish();
-    if (run.online && !run.over && (tap || run.step % SEND_EVERY === 0)) room?.sendTape(run.taps, run.step, false);
+    if (run.online && !run.over && (tap || trap || run.step % SEND_EVERY === 0)) room?.sendTape(run, false);
     tap = false;
   }
   for (const r of run.rivals) {
@@ -94,7 +103,28 @@ function advance() {
     if (run.online) r.advance(run.time - DELAY, r.over || run.over ? 8 : 2);
     else r.advance(run.time);
     if (!r.player.alive) view.explode(r.player, r.color);
+    if (r.player.attacks > r.attacks) {        // 相手の記録に妨害が出てきたら、自分のコースにトゲを足す
+      if (screen === 'play') {
+        run.attacked += r.player.attacks - r.attacks;
+        notice(`${r.name} の妨害！`);
+        sound.warn();
+      }
+      r.attacks = r.player.attacks;
+    }
   }
+}
+
+function pickedUp(type) {
+  notice({ shield: 'シールド！', jet: 'ジェット！', attack: 'トゲ攻撃！' }[type]);
+  if (type === 'jet') sound.jet();
+  else sound.pick();
+}
+
+let noticing;
+function notice(text) {
+  $('notice').textContent = text;
+  noticing?.cancel();
+  noticing = $('notice').animate([{ opacity: 1 }, { opacity: 1, offset: 0.7 }, { opacity: 0 }], 1100);
 }
 
 /** ほかの全員が終わっていて、自分がその全員をはっきり追い越した。 */
@@ -104,7 +134,7 @@ function die() {
   show('dying');
   sound.crash();
   navigator.vibrate?.(60);
-  view.explode(run.player, view.BALL);
+  view.explode(run.player, mySkin().color);
   settle();
   if (!run.online) setTimeout(fadeToResult, 950);
   else setTimeout(() => screen === 'dying' && show('waiting'), 950);
@@ -118,7 +148,7 @@ function finish() {
 
 function settle() {
   run.over = true;
-  if (run.online) room?.sendTape(run.taps, run.step, true);
+  if (run.online) room?.sendTape(run, true);
 }
 
 function fadeToResult() {
@@ -133,7 +163,10 @@ function fadeToResult() {
 
 function showResult() {
   const height = run.player.best;
-  const isBest = records.add(height, { seed: run.seed, taps: run.taps, end: run.step });
+  const before = records.best();
+  const isBest = records.add(height, { ...run, end: run.step });
+  const unlocked = SKINS.filter((s) => s.height > before && s.height <= height).at(-1);
+  if (records.ranked() && records.soloReplay()?.height === height) submitBest().catch(() => {});   // 失敗しても、次にランキングを開いたときに送る
   lastReplay = { ...records.lastReplay() };
   const others = run.rivals.map((r) => ({ name: r.name, height: r.goal ?? r.player.best }));
   const top = Math.max(...others.map((o) => o.height));
@@ -151,6 +184,7 @@ function showResult() {
   } else {
     $('best').textContent = bestLine;
   }
+  if (unlocked) $('best').textContent += `\n\n新しいボール「${unlocked.name}」`;
   newRun();
   show('result');
 }
@@ -159,7 +193,7 @@ let countdown = 0;
 function startMatch({ seed, rivals }) {
   ghost = null;
   $('lobby').close();
-  newRun({ seed, rivals, online: true });
+  newRun({ seed, battle: true, rivals, online: true });
   countdown = 3;
   $('count').textContent = '3';
   $('fade').classList.remove('on');
@@ -207,15 +241,16 @@ function render(elapsed) {
   const target = mix(leader || run, 'camera');
   run.camera = screen === 'waiting' ? run.camera + (target - run.camera) * Math.min(1, elapsed * 8) : target;
 
+  const looks = (o) => ({ x: mix(o, 'x'), y: mix(o, 'y'), shield: o.player.shield / SHIELD, jet: o.player.jet > 0 });
   const balls = run.rivals.filter((r) => r.player.alive)
-    .map((r) => ({ x: mix(r, 'x'), y: mix(r, 'y'), color: r.color, faded: true }));
+    .map((r) => ({ ...looks(r), skin: skinOf(r.skin), color: r.color, ring: r.color }));
   const showsMe = run.player.alive && screen !== 'result';
-  if (showsMe) balls.push({ x: mix(run, 'x'), y: mix(run, 'y'), color: view.BALL });
+  if (showsMe) balls.push({ ...looks(run), skin: mySkin(), color: mySkin().color });
   const marks = run.rivals.filter((r) => r.goal || r.done)
     .map((r) => ({ y: r.goal ?? r.player.best, color: r.color }));
 
   if (screen !== 'paused') view.animate(elapsed, (leader || run).player.best);
-  view.draw({ course: run.course, camera: run.camera, balls, marks });
+  view.draw({ player: (leader || run).player, camera: run.camera, balls, marks });
 
   $('score').textContent = formatHeight(run.player.best);
   run.rivals.forEach((r, i) => {
@@ -299,21 +334,149 @@ function openPanel(title, nodes) {
 $('close').addEventListener('click', () => { sound.bell(); $('panel').close(); });
 
 $('info').addEventListener('click', () => {
+  const line = (text) => el('p', { textContent: text });
+  const item = (type) => picture((ctx) => view.drawItem(type, 48, 48, 48, ctx));
   openPanel('遊び方', [
-    '画面のどこでもタップすると、ボールが跳ねます。',
-    'ボールは左右の壁で自動的に跳ね返ります。トゲに触れるとおしまいです。',
-    'GHOST：過去のプレイと同じコースで競争します。結果画面の共有ボタンで、友達に自分のゴーストを送れます。',
-    'ONLINE：招待リンクを送った友達と60秒の対戦。落ちた高さ、または時間切れの高さで勝敗が決まります。',
-  ].map((text) => el('p', { textContent: text })));
+    line('画面のどこでもタップすると、ボールが跳ねます。左右の壁では自動で跳ね返ります。トゲに触れるとおしまいです。'),
+    el('div', { className: 'items' },
+      item('shield'), line('シールド：5秒間、トゲに触れても平気'),
+      item('jet'), line('ジェット：一気に上へ飛ぶ'),
+      item('attack'), line('トゲ攻撃：対戦だけに出る。相手の行く先に赤いトゲを増やす')),
+    line('GHOST：過去のプレイと同じコースで競争します。結果画面の共有ボタンで、友達に自分のゴーストを送れます。'),
+    line('ONLINE：招待リンクを送った友達と60秒の対戦。落ちた高さ、または時間切れの高さで勝敗が決まります。'),
+  ]);
 });
 
-$('ranking').addEventListener('click', () => {
-  openPanel('この端末のランキング', [el('ol', {}, ...records.top().map((r, i) => {
+// ---- 着せ替え ----
+
+const mySkin = () => skinOf(records.skin());
+
+/** 96×96 の小さな絵。 */
+function picture(paint) {
+  const canvas = el('canvas', { width: 96, height: 96, ariaHidden: 'true' });
+  paint(canvas.getContext('2d'));
+  return canvas;
+}
+
+function applySkin() {
+  const ctx = $('skins').firstElementChild.getContext('2d');
+  ctx.clearRect(0, 0, 96, 96);
+  paintBall(ctx, 48, 48, 48, mySkin());
+}
+
+$('skins').addEventListener('click', openSkins);
+function openSkins() {
+  openPanel('ボールの着せ替え', [
+    el('p', { textContent: `登った高さに応じて増えます。自己ベスト ${formatHeight(records.best())}` }),
+    el('div', { className: 'balls' }, ...SKINS.map((skin) => {
+      const locked = records.best() < skin.height;
+      const button = el('button', {
+        disabled: locked,
+        onclick() { records.setSkin(skin.id); applySkin(); openSkins(); },
+      }, picture((ctx) => paintBall(ctx, 48, 48, 48, skin)), locked ? `${skin.height}m で解放` : skin.name);
+      button.setAttribute('aria-pressed', skin === mySkin());
+      return button;
+    })),
+  ]);
+}
+
+// ---- ランキング ----
+
+$('ranking').addEventListener('click', openRanking);
+$('title-ranking').addEventListener('click', openRanking);
+
+const rankingTabs = (everyone) => el('div', { className: 'row' }, ...[['みんな', openRanking], ['この端末', openOwnRanking]].map(([text, onclick], i) => {
+  const button = el('button', { textContent: text, onclick, className: everyone === (i === 0) ? '' : 'plain' });
+  button.setAttribute('aria-pressed', everyone === (i === 0));
+  return button;
+}));
+
+/** 自己ベストを今の名前で送る。 */
+async function submitBest(key = records.ranked().key) {
+  const code = toCode({ ...records.soloReplay(), name: records.name() });
+  const id = await ranking.submitScore(APP, key, code);
+  records.setRanked({ key, id });
+}
+
+async function openRanking() {
+  const list = el('div', {}, el('p', { textContent: '読み込んでいます…' }));
+  openPanel('ランキング', [rankingTabs(true), list]);
+  let scores;
+  try {
+    if (records.ranked() && records.soloReplay()) await submitBest();   // 名前の変更や、送れなかった記録を反映する
+    scores = await ranking.topScores(APP);
+  } catch {
+    list.replaceChildren(el('p', { textContent: '読み込めませんでした。通信状態を確かめて、もう一度開いてください。' }));
+    return;
+  }
+  const mine = records.ranked()?.id;
+  list.replaceChildren(
+    el('p', { textContent: scores.length ? '名前を押すと、その人のゴーストに挑戦できます。' : 'まだ誰も登録していません。' }),
+    ...scores.map((s) => el('div', { className: 'row' }, el('button', {
+      className: s.id === mine ? 'pick mine' : 'pick',
+      onclick: () => challenge(s),
+    }, el('span', { textContent: `${scores.findIndex((x) => x.score === s.score) + 1}. ${s.name}` }), el('span', { textContent: formatHeight(s.score) })))),
+    ...rankingEntry(),
+  );
+}
+
+function rankingEntry() {
+  const act = (text, className, work) => el('button', {
+    textContent: text, className,
+    async onclick(e) {
+      e.currentTarget.disabled = true;
+      try {
+        await work();
+      } catch {
+        toast('通信できませんでした。もう一度お試しください');
+      }
+      openRanking();
+    },
+  });
+  if (records.ranked()) {
+    return [
+      el('p', { textContent: '登録済みです。自己ベストを更新すると自動で反映されます。' }),
+      act('ランキングから消す', 'plain', async () => {
+        await ranking.removeScore(APP, records.ranked().key);
+        records.setRanked(null);
+      }),
+    ];
+  }
+  if (!records.soloReplay()) return [el('p', { textContent: 'ひとりで遊ぶと、自己ベストを登録できるようになります。' })];
+  return [
+    nameField(),
+    el('p', { textContent: '登録すると、名前・高さ・プレイの動きが、このゲームを開いた全員に見えます。本名は避けてください。' }),
+    act(`${formatHeight(records.soloReplay().height)} を登録する`, '', () => submitBest(ranking.newKey())),
+  ];
+}
+
+async function challenge({ id }) {
+  let replay;
+  try {
+    replay = fromCode(await ranking.replayOf(APP, id));
+  } catch {
+    return toast('通信できませんでした。もう一度お試しください');
+  }
+  if (!replay) return toast('前のバージョンの記録なので挑戦できません');
+  if (room) leaveLobby();
+  race(replay);
+}
+
+/** 相手を決めて、ゴースト対戦のタイトル画面へ。 */
+function race(replay) {
+  ghost = replay;
+  $('panel').close();
+  sound.bell();
+  toTitle();
+}
+
+function openOwnRanking() {
+  openPanel('ランキング', [rankingTabs(false), el('ol', {}, ...records.top().map((r, i) => {
     const date = new Date(r.at);
     return el('li', {}, ...[i + 1, formatHeight(r.height), `${date.getMonth() + 1}/${date.getDate()}`]
       .map((text) => el('span', { textContent: text })));
   }))]);
-});
+}
 
 $('share').addEventListener('click', () => shareGhost(lastReplay));
 
@@ -370,12 +533,7 @@ function openGhosts() {
   const row = (label, replay, ...extra) => el('div', { className: 'row' },
     el('button', {
       className: 'pick',
-      onclick() {
-        ghost = { ...replay, name: label };
-        $('panel').close();
-        sound.bell();
-        toTitle();
-      },
+      onclick: () => race({ ...replay, name: label }),
     }, el('span', { textContent: label }), el('span', { textContent: formatHeight(replay.height) })), ...extra);
 
   const send = (replay) => el('button', { className: 'side', textContent: '送る', onclick: () => shareGhost(replay) });
@@ -450,11 +608,12 @@ let drawn = '';
 function drawRoom() {
   const members = room.members();
   // 相手のプレイ中は通知が毎秒何十回も届く。表示が変わるときだけ作り直す（ボタンを押せなくしないため）
-  const state = JSON.stringify([room.code, room.ready, room.connected, members.map((m) => [m.peer, m.name, m.ready, m.playing, m.away])]);
+  const state = JSON.stringify([room.code, room.ready, room.connected, room.mismatched, members.map((m) => [m.peer, m.name, m.ready, m.playing, m.away])]);
   if (state === drawn && $('lobby-body').querySelector('ol')) return;
   drawn = state;
   const alone = members.length < 2;
   const text = !room.connected ? '通信が切れました。つなぎ直しています…'
+    : room.mismatched ? '相手のゲームが別のバージョンです。両方の画面を読み込み直してください。'
     : alone ? '招待リンクを友達に送ってください。開くだけで参加できます。'
     : room.ready ? '全員の準備ができると始まります。' : '準備ができたら押してください。';
   const status = (m) => (m.away ? '接続待ち' : m.playing ? '対戦中' : m.ready ? '準備OK' : '待機中');
@@ -497,7 +656,7 @@ async function enter(code) {
   let joined = null;
   let failure = '';
   try {
-    joined = await Match.join(code, records.name(), {
+    joined = await Match.join(code, { name: records.name(), skin: mySkin().id }, {
       onChange: () => { if (room && $('lobby').open) drawRoom(); },
       onStart: startMatch,
       onLost: () => { setRoom(null); toast('部屋に戻れませんでした'); if ($('lobby').open) drawLobby(); },
@@ -546,6 +705,7 @@ function openLink() {
 window.addEventListener('hashchange', openLink);
 
 applySound();
+applySkin();
 toTitle();
 openLink();
 requestAnimationFrame((now) => { last = now; frame(now); });
