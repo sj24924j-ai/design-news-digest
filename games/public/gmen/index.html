@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<title>お客様の中に</title>
+<meta name="description" content="普通の客に紛れて盗む客と、普通の客に紛れて見張る万引きGメン。2〜8人のオンライン対戦。">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#0b1210">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='6' fill='%23ffe100'/><path d='M6 13h20l-3 12H9z' fill='%23d3121a'/><path d='M10 13a6 7 0 0 1 12 0' fill='none' stroke='%231b1b1b' stroke-width='2.5'/></svg>">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=M+PLUS+1p:wght@500;800&display=swap">
+<link rel="stylesheet" href="style.css">
+</head>
+<body data-screen="loading">
+<canvas id="view" aria-label="店内"></canvas>
+
+<div id="cctv" aria-hidden="true"><b id="cam-name"></b><span id="cam-time"></span><i>録画中</i></div>
+
+<main id="title" class="screen">
+  <h1><small>万引きGメンと、まぎれる客</small><span>お客様の</span><span>中に</span></h1>
+  <div class="menu">
+    <button id="solo-thief" class="buy red"><b>盗む客で練習</b><small>ひとり・3分</small></button>
+    <button id="solo-gmen" class="buy green"><b>Gメンで練習</b><small>ひとり・3分</small></button>
+    <button id="online" class="buy yellow"><b>友達と対戦</b><small>2〜8人・リンクを送るだけ</small></button>
+    <div class="row"><button id="help" class="plain">遊び方</button><button id="sound" class="plain" aria-pressed="true">音 あり</button></div>
+  </div>
+</main>
+
+<div id="hud">
+  <div id="clock" role="timer"></div>
+  <div id="wallet"><b id="money"></b><span id="role"></span></div>
+  <ol id="coat" aria-label="服の中"></ol>
+  <p id="pa" role="status"></p>
+  <p id="alert" role="alert"></p>
+  <p id="hint"></p>
+  <div id="aim"></div>
+</div>
+<div id="touch">
+  <div id="stick"><i></i></div>
+  <button id="act" class="key main"></button>
+  <button id="hold" class="key">押さえる</button>
+  <button id="run" class="key" aria-pressed="false">走る</button>
+  <button id="quit" aria-label="やめる">×</button>
+</div>
+
+<section id="brief" class="screen" aria-live="polite"><p id="brief-role"></p><p id="brief-text"></p><p id="brief-count"></p></section>
+<section id="away" class="screen"><p id="away-text"></p></section>
+
+<section id="result" class="screen">
+  <p id="caption"></p>
+  <div class="receipt">
+    <h2 id="result-title"></h2>
+    <ol id="ranking"></ol>
+    <div class="row"><button id="again" class="buy red"><b>もう一度</b></button><button id="home" class="plain dark">タイトルへ</button></div>
+  </div>
+</section>
+
+<dialog id="lobby" aria-labelledby="lobby-title">
+  <h2 id="lobby-title">友達と対戦</h2>
+  <label>名前<input id="name" maxlength="10" autocomplete="off" placeholder="ななし"></label>
+  <div id="entry">
+    <button id="create" class="buy yellow"><b>部屋を作る</b></button>
+    <form id="join"><input id="code" autocomplete="off" autocapitalize="characters" placeholder="部屋番号" aria-label="部屋番号"><button class="plain dark">入る</button></form>
+  </div>
+  <div id="room">
+    <p>部屋番号 <b id="room-code"></b></p>
+    <button id="invite" class="buy yellow"><b>招待リンクを送る</b></button>
+    <ul id="members"></ul>
+    <button id="ready" class="buy red"><b>準備OK</b></button>
+    <p class="note" id="room-note"></p>
+  </div>
+  <button id="lobby-close" class="plain dark">とじる</button>
+</dialog>
+
+<dialog id="rules" aria-labelledby="rules-title">
+  <h2 id="rules-title">遊び方</h2>
+  <p>店内のほとんどは、ただの買い物客です。人間が動かしているのは、盗む客とGメンだけ。<b>どちらも見た目では区別できません。</b></p>
+  <h3>盗む客</h3>
+  <p>赤い値札の商品を服に隠し、入口から出れば稼ぎになります。まとめて3つ隠すと1.5倍。ただし商品によっては服の中で暴れます。予告が出たら「押さえる」。</p>
+  <ul id="goods"></ul>
+  <h3>Gメン</h3>
+  <p>怪しい客に近づいて「声をかける」。盗品を隠し持っていれば没収できます。何も持っていない客なら、5秒間謝ったうえに慰謝料¥3,000。顔が割れたら、左奥の従業員口で着替えられます。</p>
+  <h3>パソコンの操作</h3>
+  <p>WASDで移動、マウスで見回す、クリックかEで盗む・声をかける、スペースで押さえる、Shiftで走る、Fで買うフリ（Gメン）。</p>
+  <button id="rules-close" class="plain dark">とじる</button>
+</dialog>
+<p id="toast" role="status"></p>
+<script type="module" src="game.js"></script>
+</body>
+</html>
