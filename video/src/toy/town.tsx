@@ -58,7 +58,7 @@ export const Home: React.FC<{ p: V3; ry?: number; wall?: string; roof?: string; 
   );
 };
 /** ベランダのあるマンション。1階3m。lit: 部屋の明かり(0〜1)。 */
-export const Tower: React.FC<{ p: V3; ry?: number; floors?: number; cols?: number; wall?: string; lit?: number; seed?: number }> = ({ p, ry = 0, floors = 10, cols = 4, wall = "#F1E3CF", lit = 0, seed = 1 }) => {
+export const Tower: React.FC<{ p: V3; ry?: number; floors?: number; cols?: number; wall?: string; lit?: number; seed?: number; glass?: string }> = ({ p, ry = 0, floors = 10, cols = 4, wall = "#F1E3CF", lit = 0, seed = 1, glass = "#7FB2D6" }) => {
   const W = cols * 3.2, H = floors * 3;
   const on = useMemo(() => { const R = rand(seed * 31 + 5); return Array.from({ length: floors * cols }, () => R()); }, [floors, cols, seed]);
   return (
@@ -66,7 +66,7 @@ export const Tower: React.FC<{ p: V3; ry?: number; floors?: number; cols?: numbe
       <Box p={[0, H / 2, -3.5]} a={[W + 0.6, H + 0.6, 7]} k={0.12} c={wall} /><Box p={[0, H + 0.55, -3.5]} a={[W + 1, 0.5, 7.4]} k={0.12} c="#C9B79C" />
       {Array.from({ length: floors }, (_, f) => (
         <group key={f} position={[0, f * 3, 0]}>
-          {Array.from({ length: cols }, (_, c) => { const g = on[f * cols + c] < lit; return <mesh key={c} position={[(c - (cols - 1) / 2) * 3.2, 1.35, 0.03]}><boxGeometry args={[2.3, 2.1, 0.06]} /><Mat c={g ? "#FFE6A8" : "#7FB2D6"} rough={0.2} glow={g ? "#FFC860" : undefined} gi={1.2} /></mesh>; })}
+          {Array.from({ length: cols }, (_, c) => { const g = on[f * cols + c] < lit; return <mesh key={c} position={[(c - (cols - 1) / 2) * 3.2, 1.35, 0.03]}><boxGeometry args={[2.3, 2.1, 0.06]} /><Mat c={g ? "#FFE6A8" : glass} rough={0.2} glow={g ? "#FFC860" : undefined} gi={1.2} /></mesh>; })}
           <Box p={[0, 0.02, 0.65]} a={[W + 0.4, 0.16, 1.3]} k={0.04} c="#E2D2BA" /><Box p={[0, 0.62, 1.25]} a={[W + 0.4, 0.95, 0.1]} k={0.04} c="#FFFDF7" />
         </group>
       ))}

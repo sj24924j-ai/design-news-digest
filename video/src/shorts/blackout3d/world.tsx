@@ -12,27 +12,29 @@ import { lerp, rand, smooth } from "../util";
 export const Night: React.FC<{ glow: number; area?: number; at?: V3; milky?: THREE.Texture | null; k?: number }> = ({ glow, area = 14, at = [0, 0, 0], milky, k = 1 }) => {
   const target = useMemo(() => new THREE.Object3D(), []);
   target.position.set(...at); target.updateMatrixWorld();
+  const sky = useMemo(() => { if (!milky) return null; const m = milky.clone(); m.colorSpace = THREE.SRGBColorSpace; m.needsUpdate = true; return m; }, [milky]);
   const g = glow > 0.5;
   return (
     <>
       <SkyDome top={g ? "#141E48" : "#060B22"} mid={g ? "#33386E" : "#0E1840"} low={g ? "#7A5C80" : "#1B2A58"} />
       <Stars n={2600} size={4} o={0.12 + 0.88 * (1 - glow)} seed={5} />
-      {milky ? <mesh rotation={[0.35, 0.9, 1.0]} renderOrder={-9}><sphereGeometry args={[570, 48, 32]} /><meshBasicMaterial map={milky} side={THREE.BackSide} transparent opacity={0.85 * (1 - glow)} depthWrite={false} blending={THREE.AdditiveBlending} toneMapped={false} fog={false} /></mesh> : null}
-      <hemisphereLight args={["#8FA6E8", "#3A3F66", (0.75 + 0.55 * glow) * k]} /><primitive object={target} />
-      <directionalLight target={target} position={[at[0] - 8, at[1] + 16, at[2] + 11]} color="#A9C0FF" intensity={1.25 * k} castShadow shadow-mapSize={[2048, 2048]} shadow-camera-left={-area} shadow-camera-right={area} shadow-camera-top={area} shadow-camera-bottom={-area} shadow-camera-near={1} shadow-camera-far={70} shadow-bias={-0.0006} shadow-normalBias={0.03} />
+      {sky ? <mesh position={[10, 215, -470]} rotation={[0.42, 0, 0]} renderOrder={-9}><planeGeometry args={[430, 695]} /><meshBasicMaterial map={sky} color={new THREE.Color(1.15, 1.15, 1.3)} transparent opacity={1 - glow} depthWrite={false} blending={THREE.AdditiveBlending} toneMapped={false} fog={false} /></mesh> : null}
+      <hemisphereLight args={["#8FA6E8", "#3A3F66", (0.5 + 0.8 * glow) * k]} /><primitive object={target} />
+      <directionalLight target={target} position={[at[0] - 8, at[1] + 16, at[2] + 11]} color="#A9C0FF" intensity={(0.85 + 0.4 * glow) * k} castShadow shadow-mapSize={[2048, 2048]} shadow-camera-left={-area} shadow-camera-right={area} shadow-camera-top={area} shadow-camera-bottom={-area} shadow-camera-near={1} shadow-camera-far={70} shadow-bias={-0.0006} shadow-normalBias={0.03} />
     </>
   );
 };
-const TOWERS = (() => { const R = rand(19); return Array.from({ length: 24 }, (_, i) => { const row = Math.floor(i / 6), c = i % 6; return { x: (c - 2.5) * 13 + (R() - 0.5) * 4 + (row % 2 ? 5 : 0), z: -20 - row * 19 - R() * 5, f: 5 + Math.floor(R() * 7) + row * 2, cols: 2 + Math.floor(R() * 2), w: ["#F1E3CF", "#DDE7EE", "#E9D8D0", "#D9E3D3"][i % 4], s: i }; }); })();
+const BASE = -19;
+const TOWERS = (() => { const R = rand(19); return Array.from({ length: 24 }, (_, i) => { const row = Math.floor(i / 6), c = i % 6; return { x: (c - 2.5) * 13 + (R() - 0.5) * 4 + (row % 2 ? 5 : 0), z: -30 - row * 20 - R() * 6, f: 4 + Math.floor(R() * 6) + row * 2, cols: 2 + Math.floor(R() * 2), w: ["#F1E3CF", "#DDE7EE", "#E9D8D0", "#D9E3D3"][i % 4], s: i }; }); })();
 /** 屋上から見る町。off: 明かりが消えてからの秒（負なら点いている）。 */
 export const City: React.FC<{ t: number; off: number; milky?: THREE.Texture | null; girl: Pose; papa: Pose; face?: number }> = ({ t, off, milky, girl, papa, face = 0 }) => {
   const lit = (d: number) => (off < d ? 1 : 0), glow = 1 - smooth(off, 0.35, 1.3);
   return (
     <>
       <Night glow={glow} area={9} milky={milky} />
-      {TOWERS.map((b, i) => { const on = lit(0.75 - (-b.z - 20) / 110); return <group key={i}><Tower p={[b.x, -14, b.z]} floors={b.f} cols={b.cols} wall={b.w} lit={0.72 * on} seed={b.s} />{on ? <Halo p={[b.x, -14 + b.f * 1.6, b.z + 2]} s={b.f * 3.4} c="#FFC878" o={0.2} /> : null}</group>; })}
-      {[-9, -3, 3, 9].map((x, i) => <group key={x}><Lamp p={[x * 1.6, -14, -13]} h={5} k={lit(0.62 + i * 0.03)} /></group>)}
-      <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, -14, -60]}><planeGeometry args={[400, 240]} /><Mat c="#3C4660" rough={1} /></mesh>
+      {TOWERS.map((b, i) => { const on = lit(0.75 - (-b.z - 30) / 110); return <group key={i}><Tower glass="#1B2542" p={[b.x, BASE, b.z]} floors={b.f} cols={b.cols} wall={b.w} lit={0.72 * on} seed={b.s} />{on ? <Halo p={[b.x, BASE + b.f * 1.6, b.z + 2]} s={b.f * 3.4} c="#FFC878" o={0.2} /> : null}</group>; })}
+      {[-9, -3, 3, 9].map((x, i) => <group key={x}><Lamp p={[x * 1.6, -9, -20]} h={7} k={lit(0.62 + i * 0.03)} /></group>)}
+      <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, BASE, -60]}><planeGeometry args={[400, 240]} /><Mat c="#3C4660" rough={1} /></mesh>
       {/* 屋上 */}
       <Box p={[0, -0.25, 1.5]} a={[11, 0.5, 9]} k={0.06} c="#C9BFAE" />{Array.from({ length: 9 }, (_, i) => <Box key={i} p={[(i - 4) * 1.2, 0.006, 1.5]} a={[0.03, 0.01, 8.6]} k={0.003} c="#A79C8A" />)}
       <Box p={[0, 1.02, -2.6]} a={[10.6, 0.09, 0.12]} k={0.03} c="#F3F0EA" />{Array.from({ length: 27 }, (_, i) => <Rod key={i} a={[(i - 13) * 0.4, 0, -2.6]} b={[(i - 13) * 0.4, 1, -2.6]} r={0.018} c="#F3F0EA" />)}
@@ -104,8 +106,8 @@ export const Kitchen: React.FC<{ t: number; mode: "tap" | "fridge" | "check"; k:
         <Lantern p={[0.12, 0.83, 1.75]} k={1} s={1.15} /><group position={[0.6, 0.93, 1.85]} rotation={[0, 0, Math.PI / 2]}><mesh castShadow><cylinderGeometry args={[0.06, 0.06, 0.34, 18]} /><Mat c="#E8604A" /></mesh><mesh position={[0, -0.22, 0]}><cylinderGeometry args={[0.06, 0.1, 0.12, 18]} /><Mat c="#F2C23E" /></mesh></group>
         <Doll p={[-0.62, 0, 0.85]} ry={0.15} s={0.92} look={GIRL} t={t} pose={{ ...stand(t), lh: [0.2, 1.16, 0.36], rh: [-0.42, 1.55 + 0.05 * Math.sin(t * 5), 0.25], nod: 0.12 }} /><Doll p={[0.68, 0, 0.8]} ry={-0.2} look={PAPA} t={t + 1} pose={{ ...stand(t, 2), lh: [0.3, 1.02, 0.4], rh: [-0.25, 1.02, 0.42], nod: 0.18 }} />
       </> : mode === "tap" ? <>
-        <Doll p={[-0.25, 0.0, 0.95]} ry={-2.45} s={0.9} look={GIRL} t={t} pose={{ ...stand(t), rh: [-0.1, 1.42, 0.55], lh: [0.35, 1.2, 0.3], turn: 0.9, mouth: "open", eyes: 1.3, brow: 1.5 }} /><Lantern p={[-1.95, 0.97, 0.05]} k={1} s={1.2} /><pointLight position={[-1.9, 1.35, 0.5]} intensity={5} distance={5} color="#FFC070" />
-      </> : <><Doll p={[-0.15, 0, 1.15]} ry={1.75} look={PAPA} t={t} pose={{ ...stand(t), lh: [0.34, 0.95, 0.2], rh: [-0.2, 1.52, 0.3], turn: -0.5, mouth: "flat", brow: 1.6, eyes: 1.2, nod: 0.1 }} /><Lantern p={[-0.75, 0.97, 0.1]} k={1} s={1.3} /><pointLight position={[0.3, 1.9, 1.5]} intensity={7} distance={5} color="#FFC070" /></>}
+        <Doll p={[-0.35, 0.0, 0.85]} ry={-2.45} s={0.9} look={GIRL} t={t} pose={{ ...stand(t), rh: [-0.1, 1.42, 0.55], lh: [0.35, 1.2, 0.3], turn: 0.9, mouth: "open", eyes: 1.3, brow: 1.5 }} /><Lantern p={[-1.95, 0.97, 0.05]} k={1} s={1.2} /><pointLight position={[-1.9, 1.35, 0.5]} intensity={5} distance={5} color="#FFC070" />
+      </> : <><Doll p={[-0.15, 0, 1.15]} ry={1.75} look={PAPA} t={t} pose={{ ...stand(t), lh: [0.34, 0.95, 0.2], rh: [-0.2, 1.52, 0.3], turn: -0.5, mouth: "flat", brow: 1.6, eyes: 1.2, nod: 0.1 }} /><Lantern p={[-0.75, 0.97, 0.1]} k={1} s={1.3} /><pointLight position={[0.6, 2.2, 1.9]} intensity={3.5} distance={5} color="#FFC070" /></>}
     </>
   );
 };
@@ -114,7 +116,7 @@ export const Kitchen: React.FC<{ t: number; mode: "tap" | "fridge" | "check"; k:
 export const Signalless: React.FC<{ t: number; k: number }> = ({ t, k }) => (
   <>
     <Daylight area={9} /><Clouds t={t} seed={21} /><Lawn clear={2} tuft={700} seed={5} />
-    <group position={[2.9, 0, -9]}>{[-1, 1].map((d) => <group key={d}><Rod a={[d * 0.9, 0, 0]} b={[d * 0.12, 9.6, 0]} r={0.07} c="#E8604A" />{[1, 2.6, 4.2, 5.8, 7.4].map((y, i) => <Rod key={i} a={[d * (0.9 - y * 0.081), y, 0]} b={[-d * (0.9 - (y + 1.6) * 0.081), y + 1.6, 0]} r={0.045} c={i % 2 ? "#E8604A" : "#F3F0EA"} />)}</group>)}{[-0.4, 0, 0.4].map((x) => <Box key={x} p={[x, 9.4, 0.15]} a={[0.24, 1.3, 0.18]} k={0.05} c="#F3F5FA" />)}<Ball p={[0, 10.4, 0]} a={0.18} c="#FF5A4A" glow={k < 1 ? "#FF3A2A" : undefined} gi={2} />{k < 1 ? [0, 1, 2].map((i) => { const q = (i / 3 + t * 0.8) % 1; return <mesh key={i} position={[0, 9.6, 0.3]}><ringGeometry args={[0.6 + q * 2, 0.7 + q * 2, 40]} /><meshBasicMaterial color="#7FE9FF" transparent opacity={0.8 * (1 - q) * (1 - k)} toneMapped={false} side={THREE.DoubleSide} /></mesh>; }) : null}</group>
+    <group position={[2.6, 0, -12]} scale={0.62}>{[-1, 1].map((d) => <group key={d}><Rod a={[d * 0.9, 0, 0]} b={[d * 0.12, 9.6, 0]} r={0.07} c="#E8604A" />{[1, 2.6, 4.2, 5.8, 7.4].map((y, i) => <Rod key={i} a={[d * (0.9 - y * 0.081), y, 0]} b={[-d * (0.9 - (y + 1.6) * 0.081), y + 1.6, 0]} r={0.045} c={i % 2 ? "#E8604A" : "#F3F0EA"} />)}</group>)}{[-0.4, 0, 0.4].map((x) => <Box key={x} p={[x, 9.4, 0.15]} a={[0.24, 1.3, 0.18]} k={0.05} c="#F3F5FA" />)}<Ball p={[0, 10.4, 0]} a={0.18} c="#FF5A4A" glow={k < 1 ? "#FF3A2A" : undefined} gi={2} />{k < 1 ? [0, 1, 2].map((i) => { const q = (i / 3 + t * 0.8) % 1; return <mesh key={i} position={[0, 9.6, 0.3]}><ringGeometry args={[0.6 + q * 2, 0.7 + q * 2, 40]} /><meshBasicMaterial color="#7FE9FF" transparent opacity={0.8 * (1 - q) * (1 - k)} toneMapped={false} side={THREE.DoubleSide} /></mesh>; }) : null}</group>
     <RoundTree p={[-4, 0, -7]} h={4} /><RoundTree p={[6.4, 0, -11]} h={4.6} />
     <Doll p={[-0.3, 0, 0.4]} ry={0.35} s={0.9} look={GIRL} t={t} pose={{ ...stand(t), rh: [-0.34 + 0.12 * Math.sin(t * 2.2), 1.98, 0.22], lh: [0.42, 1.0, 0.25], nod: -0.22, turn: -0.15, mouth: "open", eyes: 1.3, brow: 1.5 }} />
     <Phone p={[-0.52 + 0.1 * Math.sin(t * 2.2), 1.95, 0.76]} r={[0.05, 0.1, 0]} s={1.5} />
@@ -145,7 +147,7 @@ export const DryTap: React.FC<{ t: number; u: number }> = ({ t, u }) => {
       <Daylight area={9} /><Clouds t={t} seed={23} /><Lawn clear={3} tuft={600} seed={13} /><Tower p={[-9, 0, -20]} floors={6} cols={3} /><Tower p={[7, 0, -24]} floors={8} cols={3} wall="#DDE7EE" seed={5} /><RoundTree p={[4, 0, -6]} h={4} /><RoundTree p={[-4.6, 0, -7]} h={3.6} c="#73BE55" />
       <Box p={[-0.95, 0.55, 0.6]} a={[0.42, 1.1, 0.42]} k={0.06} c="#C9BFAE" /><Rod a={[-0.75, 0.9, 0.6]} b={[-0.4, 0.9, 0.6]} r={0.06} c="#D9A83E" rough={0.3} /><Rod a={[-0.4, 0.9, 0.6]} b={[-0.4, 0.78, 0.6]} r={0.065} c="#D9A83E" rough={0.3} /><Box p={[-0.58, 1.03, 0.6]} r={[0, t * 0.6, 0]} a={[0.28, 0.05, 0.06]} k={0.02} c="#E8604A" /><Rod a={[-0.58, 0.9, 0.6]} b={[-0.58, 1.02, 0.6]} r={0.025} c="#D9A83E" />
       {flow > 0.02 ? <Rod a={[-0.4, 0.72, 0.6]} b={[-0.4, 0.3, 0.6]} r={0.045 * flow} c="#7CD0FF" rough={0.15} /> : drop < 0.3 ? <Ball p={[-0.4, 0.72 - 4.9 * drop * drop, 0.6]} s={[1, 1.4, 1]} a={0.04} c="#7CD0FF" /> : null}
-      {looks.map((l, i) => { const x = 0.25 + i * 0.12, z = 0.3 - i * 1.15; return <group key={i}><Doll p={[x + (i ? 0.25 : 0.08), 0, z]} ry={i ? 0.1 - (i % 2) * 0.3 : -0.9} s={i === 0 || i === 2 ? 0.8 : 1} look={l} t={t + i} pose={{ ...stand(t, i), mouth: "flat", brow: 1.5, eyes: 1.2, turn: i ? -0.35 : -0.1, nod: i ? 0.05 : 0.25, ...(i ? { rh: [-0.3, 0.78, 0.2] as V3 } : { rh: [-0.1, 0.95, 0.4] as V3, lh: [0.35, 1.3, 0.25] as V3 }) }} /><group position={i ? [x - 0.12, 0.42, z + 0.25] : [-0.4, 0, 0.6]} scale={i ? 0.8 : 1}><mesh position={[0, 0.17, 0]} castShadow><cylinderGeometry args={[0.2, 0.15, 0.34, 24]} /><meshStandardMaterial color={["#3E9BE0", "#F2C23E", "#E07AA6", "#5DB04E", "#F59A3C"][i]} side={THREE.DoubleSide} /></mesh></group></group>; })}
+      {looks.map((l, i) => { const x = 0.25 + i * 0.4, z = 0.3 - i * 1.15; return <group key={i}><Doll p={[x + (i ? 0.25 : 0.08), 0, z]} ry={i ? 0.1 - (i % 2) * 0.3 : -0.9} s={i === 0 || i === 2 ? 0.8 : 1} look={l} t={t + i} pose={{ ...stand(t, i), mouth: "flat", brow: 1.5, eyes: 1.2, turn: i ? -0.35 : -0.1, nod: i ? 0.05 : 0.25, ...(i ? { rh: [-0.3, 0.78, 0.2] as V3 } : { rh: [-0.1, 0.95, 0.4] as V3, lh: [0.35, 1.3, 0.25] as V3 }) }} /><group position={i ? [x - 0.12, 0.42, z + 0.25] : [-0.4, 0, 0.6]} scale={i ? 0.8 : 1}><mesh position={[0, 0.17, 0]} castShadow><cylinderGeometry args={[0.2, 0.15, 0.34, 24]} /><meshStandardMaterial color={["#3E9BE0", "#F2C23E", "#E07AA6", "#5DB04E", "#F59A3C"][i]} side={THREE.DoubleSide} /></mesh></group></group>; })}
     </>
   );
 };
@@ -155,7 +157,7 @@ export const Hospital: React.FC<{ t: number; fuel: number }> = ({ t, fuel }) => 
   const on = fuel > 0.01, fl = on && fuel < 0.18 ? (Math.sin(t * 40) > 0 ? 1 : 0.25) : on ? 1 : 0;
   return (
     <>
-      <Night glow={0} area={13} k={1.7} /><mesh rotation={[-Math.PI / 2, 0, 0]} receiveShadow><planeGeometry args={[200, 200]} /><Mat c="#6E7C74" rough={1} /></mesh>
+      <Night glow={0} area={13} k={1.35} /><mesh rotation={[-Math.PI / 2, 0, 0]} receiveShadow><planeGeometry args={[200, 200]} /><Mat c="#6E7C74" rough={1} /></mesh>
       <Box p={[0, 4.5, -8]} a={[11, 9, 6]} k={0.12} c="#F3F5FA" /><Box p={[0, 9.2, -8]} a={[11.4, 0.5, 6.4]} k={0.1} c="#C9D2DE" />
       {[0, 1, 2].map((f) => [-2, -1, 0, 1, 2].map((c) => <mesh key={`${f}${c}`} position={[c * 2, 1.7 + f * 2.7, -4.96]}><boxGeometry args={[1.35, 1.35, 0.06]} /><meshStandardMaterial color={fl ? "#FFF0C4" : "#46557A"} emissive="#FFD67A" emissiveIntensity={1.3 * fl} /></mesh>))}
       {fl ? <Halo p={[0, 4.6, -4]} s={15} c="#FFD68A" o={0.3 * fl} /> : null}

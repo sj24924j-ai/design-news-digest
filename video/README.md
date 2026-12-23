@@ -73,6 +73,10 @@ npm run short -- sun      # 太陽が消えたら
 npm run short -- moon     # 月が消えたら
 npm run short -- oxygen   # 酸素が5秒だけ消えたら
 npm run short -- oxygen3d # 同じ題材の立体版（冒頭23秒の試作）
+npm run short -- gravity3d  # 立体版（重力が10秒だけ消えたら）。1本の書き出しに20分ほどかかる
+npm run short -- friction3d # 立体版（摩擦が全部消えたら）
+npm run short -- hole3d     # 立体版（地球の裏まで落ちたら）
+npm run short -- blackout3d # 立体版（世界中の電気が止まったら）
 npm run short -- tiny     # 体が1センチに縮んだら
 npm run short -- insect   # 虫が全部消えたら
 npm run short -- dino     # 恐竜が絶滅しなかったら
@@ -87,6 +91,7 @@ npm run short -- sleep    # ずっと眠らなかったら
 - 台本: `stories/whatif-*.json`。`text` の `*…*` は字幕で金色になり、`stamp` は「○○後」の見出し、`cue` は映像を合わせる目印です。`chord`・`pulse`・`melody`・`amb` は場面のBGM、行の `sfx` は `[効果音, ずれ秒, 音量]` です
 - 映像: `src/shorts/<名前>/`。共通の枠は `Short.tsx`、部品（街・木・人・草など）は `kit.tsx`、3Dの地球・月・太陽は `moon/globe.tsx`、ブラックホールは `hole/blackhole.tsx`（光の曲がりを1画素ずつ計算）
 - 立体版: `src/shorts/oxygen3d/` がカット割り、`src/toy/` が部品（`kit.tsx` 人形・犬・木・空・カメラ、`camp.tsx` 湖のキャンプ場、`sky.tsx` 旅客機・雲・オゾン層、`hud.tsx` 時計・場所・二段の字幕・名札）。行の `sub` は理由をそえる小さな字幕です
+- 立体版の新しい動画は `src/toy/Toy.tsx` に「カットの一覧・時計・題名を縮める秒」を渡して作る。各動画の `index.tsx` がカット割り、`world.tsx` が舞台。町の部品（車・家・店・ビル・木・街灯・空）は `src/toy/town.tsx` にある。小さな字幕は台本の `sub` に書く
 - 素材: `tools/space_textures.py` が月面と天の川を生成します。地球は npm の three-globe に入っている NASA の画像です
 - 音: `tools/short_sound.py`（月だけ `tools/moon_sound.py`）。声がまわりの音に埋もれないよう、自動で下げます
 - 新しい題材を足すとき: 台本と `src/shorts/<名前>/scenes.tsx` を作り、`src/shorts/Root.tsx` と `tools/make_short.sh` に追加します
@@ -111,6 +116,10 @@ npm run short -- sleep    # ずっと眠らなかったら
 - 恐竜: 4分の3と鳥1万種は [National Geographic](https://www.nationalgeographic.com/magazine/article/dinosaurs-survivors-birds-fossils) と [コーネル大学](https://news.cornell.edu/stories/2018/05/asteroid-impact-grounded-bird-ancestors)、数分の差は [Universe Today](https://www.universetoday.com/articles/dinosaur-killing-asteroid-hit-exactly-wrong-place)、人類がいなかっただろうという見方は [Live Science](https://www.livescience.com/animals/dinosaurs/what-if-a-giant-asteroid-had-not-wiped-out-the-dinosaurs)。絶滅しなかった場合の話は推測
 - 火星: 気温と空気は [NASA](https://science.nasa.gov/mars/facts/)、26か月は [CSA](https://www.asc-csa.gc.ca/eng/astronomy/solar-system/mars.asp)、通信の遅れは [NASA](https://www.nasa.gov/missions/tech-demonstration/space-communications-7-things-you-need-to-know)、青い夕焼けは [NASA](https://svs.gsfc.nasa.gov/11875)、122gは [NASA](https://www.nasa.gov/missions/mars-2020-perseverance/nasas-oxygen-generating-experiment-moxie-completes-mars-mission/)。「3年近く」（26か月＋7か月）、太陽の大きさ、ジャンプの高さは自前の計算
 - 月: 潮は [Popular Science](https://www.popsci.com/what-would-happen-if-moon-suddenly-disappeared)、地軸は [NASA NTRS](https://ntrs.nasa.gov/citations/20040068133) と Laskar ほか 1993、年3.8cm は [NASA JPL](https://www.jpl.nasa.gov/news/apollo-11-experiment-continues-to-return-valuable-data/)
+- 立体・重力: 空気が数秒では逃げ切らないことは [ScienceABC](https://www.scienceabc.com/pure-sciences/switching-off-earths-gravity-for-5-seconds-what-would-it-be-like.html)、海の盛り上がりは [FOX Weather](https://www.foxweather.com/earth-space/world-zero-without-gravity-disappear-apocalypse)。1.45m・30m・時速約90km・気圧約3割減・月のずれ14cmは「地面は動かない」と置いた自前の概算
+- 立体・摩擦: 布と摩擦は [Physical Review Letters 2018](https://ui.adsabs.harvard.edu/abs/2018PhRvL.120o8001W)、砂山の角度は [DoITPoMS](https://doitpoms.ac.uk/tlplib/granular_materials/repose_angle.php)。時計の進み方（何分後に何が起きるか）は演出で、計算ではない
+- 立体・地球の穴: 38分11秒は [Klotz 2013](https://arxiv.org/abs/1308.1342) の値で、`fall.ts` の計算（地球の密度分布 PREM の近似式）とも一致。空気があると真ん中で止まることは [イリノイ大学](https://van.physics.illinois.edu/ask/listing/21617)、12kmの穴と180℃は [Wikipedia](https://en.wikipedia.org/wiki/Kola_Superdeep_Borehole)、東京の裏側は [Geodatos](https://www.geodatos.net/en/antipodes/japan/tokyo)。途中の温度はおおよその推定
+- 立体・停電: 295万戸は [経済産業省](https://www.meti.go.jp/shingikai/sankoshin/hoan_shohi/denryoku_anzen/pdf/018_s02_00.pdf)、基地局の24時間は [総務省](https://www.soumu.go.jp/main_content/000665002.pdf)、病院の3日分は [厚生労働省](https://www.mhlw.go.jp/content/10802000/000511801.pdf)、マンションの断水と水の備えは [札幌市](https://www.city.sapporo.jp/suido/riyosya/info/teiden.html)、冷蔵庫の約4時間は農林水産省の目安を引いた二次情報
 
 ## YouTube のアイコンとバナー
 
