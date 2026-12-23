@@ -1,6 +1,7 @@
 import { Course, Player, STEP, formatHeight } from './core.js';
 import { Rival, fromCode, toCode } from './replay.js';
-import { Room, LIMIT, MAX_TAPS, randomCode } from './online.js';
+import { Match, LIMIT, MAX_TAPS } from './online.js';
+import { newCode, readCode } from '../shared/room.js';
 import * as view from './view.js';
 import * as sound from './sound.js';
 import * as records from './records.js';
@@ -9,7 +10,7 @@ const TITLE = 'TOGE CLIMB';
 const RIVAL_COLORS = ['#00e5ff', '#ffd400', '#ff8a00', '#b9a2ff'];
 const DELAY = 30;                  // オンラインの相手は0.25秒遅らせて再生し、通信の揺れを隠す
 const WIN_MARGIN = 0.1;            // オンラインで最後の1人が、この差（m）をつけたら決着
-const SEND_EVERY = 6;              // オンラインで記録を送る間隔（刻み）
+const SEND_EVERY = 12;             // オンラインで、タップがなくても記録を送る間隔（刻み）
 
 const $ = (id) => document.getElementById(id);
 const stage = $('stage');
@@ -17,7 +18,7 @@ const stage = $('stage');
 // title | countdown | play | dying | waiting | result | paused
 let screen = 'title';
 let ghost = null;                  // ゴースト対戦中ならその記録
-let room = null;                   // オンラインの部屋に入っていればその Room
+let room = null;                   // オンラインの部屋に入っていればその Match
 let run;                           // 今のプレイ
 let tap = false;
 let clock = 0;                     // まだ物理に渡していない時間
@@ -302,7 +303,7 @@ $('info').addEventListener('click', () => {
     '画面のどこでもタップすると、ボールが跳ねます。',
     'ボールは左右の壁で自動的に跳ね返ります。トゲに触れるとおしまいです。',
     'GHOST：過去のプレイと同じコースで競争します。結果画面の共有ボタンで、友達に自分のゴーストを送れます。',
-    'ONLINE：同じ部屋番号の人と60秒の対戦。落ちた高さ、または時間切れの高さで勝敗が決まります。',
+    'ONLINE：招待リンクを送った友達と60秒の対戦。落ちた高さ、または時間切れの高さで勝敗が決まります。',
   ].map((text) => el('p', { textContent: text })));
 });
 
@@ -316,9 +317,14 @@ $('ranking').addEventListener('click', () => {
 
 $('share').addEventListener('click', () => shareGhost(lastReplay));
 
-async function shareGhost(replay) {
+const link = (hash) => `${location.origin}${location.pathname}#${hash}`;
+
+function shareGhost(replay) {
   const code = toCode({ ...replay, name: records.name() });
-  const text = `${TITLE} で ${formatHeight(replay.height)} 登りました！\nGHOST にこのメッセージを貼り付けると対戦できます\n${code}`;
+  return share(`${TITLE} で ${formatHeight(replay.height)} 登りました！このゴーストに挑戦してください\n${link(`g=${code}`)}`);
+}
+
+async function share(text) {
   try {
     await navigator.share({ text });
     return;
@@ -408,48 +414,64 @@ $('solo').addEventListener('click', () => { sound.bell(); ghost = null; toTitle(
 
 $('online').addEventListener('click', () => { sound.bell(); openLobby(); });
 
+let invited = null;                // 招待リンクで開いたときの部屋番号
+
 function openLobby() {
   drawLobby();
   if (!$('lobby').open) $('lobby').showModal();
 }
 
 function drawLobby(status = '') {
-  $('lobby-title').textContent = room ? `部屋 ${room.code}` : 'オンライン対戦';
+  $('lobby-title').textContent = room ? `部屋 ${room.code}` : invited ? '対戦に招待されています' : 'オンライン対戦';
   if (room) return drawRoom();
-  const code = el('input', { id: 'room-code', inputMode: 'numeric', maxLength: 4, placeholder: '4桁の番号', autocomplete: 'off', ariaLabel: '部屋番号' });
+  const note = el('p', { className: 'status', textContent: status });
+  $('lobby-leave').textContent = 'とじる';
+  if (invited) {
+    $('lobby-body').replaceChildren(nameField(), el('button', { textContent: '参加する', onclick: () => enter(invited) }), note);
+    return;
+  }
+  const code = el('input', { id: 'room-code', maxLength: 9, placeholder: '部屋番号', autocomplete: 'off', autocapitalize: 'characters', ariaLabel: '部屋番号' });
   $('lobby-body').replaceChildren(
     nameField(),
-    el('button', { textContent: '部屋をつくる', onclick: () => enter(randomCode()) }),
+    el('button', { textContent: '部屋をつくる', onclick: () => enter(newCode()) }),
     el('div', { className: 'row' }, code, el('button', {
       className: 'side', textContent: '入る',
       onclick() {
-        const value = code.value.normalize('NFKC').trim();
-        if (/^\d{4}$/.test(value)) enter(value);
-        else toast('4桁の番号を入れてください');
+        const value = readCode(code.value);
+        if (value) enter(value);
+        else toast('6文字の部屋番号を入れてください');
       },
     })),
-    el('p', { className: 'status', textContent: status }),
+    note,
   );
-  $('lobby-leave').textContent = 'とじる';
 }
 
 let drawn = '';
 function drawRoom() {
   const members = room.members();
   // 相手のプレイ中は通知が毎秒何十回も届く。表示が変わるときだけ作り直す（ボタンを押せなくしないため）
-  const state = JSON.stringify([room.code, room.ready, members.map((m) => [m.peer, m.name, m.ready, m.playing])]);
+  const state = JSON.stringify([room.code, room.ready, room.connected, members.map((m) => [m.peer, m.name, m.ready, m.playing, m.away])]);
   if (state === drawn && $('lobby-body').querySelector('ol')) return;
   drawn = state;
-  const text = members.length < 2
-    ? `友達に部屋番号 ${room.code} を伝えて、このゲームの ONLINE から入ってもらってください。`
+  const alone = members.length < 2;
+  const text = !room.connected ? '通信が切れました。つなぎ直しています…'
+    : alone ? '招待リンクを友達に送ってください。開くだけで参加できます。'
     : room.ready ? '全員の準備ができると始まります。' : '準備ができたら押してください。';
+  const status = (m) => (m.away ? '接続待ち' : m.playing ? '対戦中' : m.ready ? '準備OK' : '待機中');
   $('lobby-body').replaceChildren(
     el('ol', {}, ...members.map((m) => el('li', {},
       el('span', { textContent: m.ready ? '●' : '○' }),
       el('span', { textContent: m.me ? `${m.name}（あなた）` : m.name }),
-      el('span', { textContent: m.playing ? '対戦中' : m.ready ? '準備OK' : '待機中' })))),
+      el('span', { textContent: status(m) })))),
     el('p', { textContent: text }),
-    el('button', { textContent: room.ready ? '準備をやめる' : '準備OK', onclick() { sound.bell(); room.setReady(!room.ready); } }),
+    el('button', {
+      textContent: '招待リンクを送る', className: alone ? '' : 'plain',
+      onclick: () => share(`${TITLE} で対戦しよう！リンクを開くと参加できます\n${link(room.code)}`),
+    }),
+    el('button', {
+      textContent: room.ready ? '準備をやめる' : '準備OK', className: alone ? 'plain' : '',
+      onclick() { sound.bell(); room.setReady(!room.ready); },
+    }),
   );
   $('lobby-leave').textContent = '部屋を出る';
 }
@@ -457,7 +479,14 @@ function drawRoom() {
 function setRoom(value) {
   room = value;
   stage.toggleAttribute('data-room', !!room);
+  // 部屋にいる間は、画面を読み込み直しても戻れるように番号を残す
+  history.replaceState(null, '', room ? `#${room.code}` : location.pathname);
 }
+
+const FAILURES = {
+  full: 'この部屋は満員です。',
+  offline: '接続できませんでした。通信状態を確かめて、もう一度お試しください。',
+};
 
 let entering = false;
 async function enter(code) {
@@ -466,25 +495,29 @@ async function enter(code) {
   sound.bell();
   drawLobby('接続しています…');
   let joined = null;
-  let failure = 'ここではオンライン対戦を使えません。Claude にログインして、このゲームのページを開いてください。';
+  let failure = '';
   try {
-    joined = await Room.join(code, records.name(), {
+    joined = await Match.join(code, records.name(), {
       onChange: () => { if (room && $('lobby').open) drawRoom(); },
       onStart: startMatch,
-      onLost: () => { setRoom(null); toast('接続が切れました'); if ($('lobby').open) drawLobby(); },
+      onLost: () => { setRoom(null); toast('部屋に戻れませんでした'); if ($('lobby').open) drawLobby(); },
     });
-  } catch {
-    failure = '接続できませんでした。少し待ってからもう一度お試しください。';
+  } catch (error) {
+    failure = FAILURES[error.message] ?? FAILURES.offline;
   }
   entering = false;
   if (joined && !$('lobby').open) return joined.leave();   // 接続を待つ間に閉じられた
-  setRoom(joined);
-  drawLobby(room ? '' : failure);
+  if (joined) {
+    invited = null;
+    setRoom(joined);
+  }
+  drawLobby(failure);
 }
 
 function leaveLobby() {
   sound.bell();
   room?.leave();
+  invited = null;
   setRoom(null);
   $('lobby').close();
 }
@@ -494,7 +527,26 @@ $('exit').addEventListener('click', () => { leaveLobby(); toTitle(); });
 
 // ---- 起動 ----
 
+/** 友達から届いたリンク。#部屋番号 なら対戦への招待、#g=コード ならゴーストへの挑戦。 */
+function openLink() {
+  const hash = location.hash.slice(1);
+  const code = readCode(hash);
+  if (room || !['title', 'result'].includes(screen)) return;
+  if (code) {
+    invited = code;
+    openLobby();
+  } else if (hash.startsWith('g=')) {
+    ghost = fromCode(hash);
+    history.replaceState(null, '', location.pathname);
+    if (ghost) records.addFriend(ghost);
+    else toast('ゴーストを読み取れませんでした');
+    toTitle();
+  }
+}
+window.addEventListener('hashchange', openLink);
+
 applySound();
 toTitle();
+openLink();
 requestAnimationFrame((now) => { last = now; frame(now); });
 navigator.serviceWorker?.register('sw.js').catch(() => {});   // オフライン用。使えない環境では何もしない

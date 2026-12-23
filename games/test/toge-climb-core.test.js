@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { Course, Player, FLOOR } from '../core.js';
+import { Course, Player, FLOOR } from '../public/toge-climb/core.js';
 
 test('1回のジャンプは参考動画と同じ 0.45m', () => {
   const p = new Player(new Course(1));

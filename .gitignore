@@ -5,3 +5,5 @@ scripts/__pycache__/
 *.pyc
 .DS_Store
 .env
+games/node_modules/
+games/.wrangler/
