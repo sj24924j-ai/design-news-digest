@@ -6,7 +6,7 @@ import { Space, toPx } from "../moon/globe";
 import { GOLD, Label } from "../moon/hud";
 import { cueAt, lerp, rand, smooth, type P } from "../util";
 
-const Glow: React.FC<{ x: number; y: number; r: number; o: number }> = ({ x, y, r, o }) => (
+export const Glow: React.FC<{ x: number; y: number; r: number; o: number }> = ({ x, y, r, o }) => (
   <AbsoluteFill style={{ opacity: o, background: `radial-gradient(circle at ${x}px ${y}px, rgba(255,235,180,.95) 0, rgba(255,170,60,.55) ${r * 0.5}px, rgba(255,100,20,.2) ${r}px, transparent ${r * 1.9}px)` }} />
 );
 
@@ -108,7 +108,7 @@ const Orbit: React.FC<P> = ({ scene, t }) => {
   );
 };
 
-const Thermo: React.FC<{ x: number; y: number; v: number; o: number }> = ({ x, y, v, o }) => {
+export const Thermo: React.FC<{ x: number; y: number; v: number; o: number }> = ({ x, y, v, o }) => {
   const k = clamp01((v + 80) / 100);
   return (
     <>

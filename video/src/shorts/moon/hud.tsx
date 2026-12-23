@@ -20,7 +20,7 @@ export const Caption: React.FC<{ line: Line | undefined; t: number; hook?: boole
       <div
         style={{
           fontFamily: FONT, fontWeight: 900, fontSize: 70, lineHeight: 1.32, color: "#fff", textAlign: "center",
-          textShadow: SHADOW, letterSpacing: "0.01em", textWrap: "balance", wordBreak: "auto-phrase",
+          textShadow: SHADOW, letterSpacing: "0.01em", textWrap: "balance", wordBreak: "auto-phrase", whiteSpace: "pre-line",
           opacity: p, transform: `scale(${0.9 + 0.1 * p})`,
         } as React.CSSProperties}
       >

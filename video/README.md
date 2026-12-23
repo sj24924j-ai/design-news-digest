@@ -71,12 +71,15 @@ npm run short -- spin     # 地球の自転が止まったら → out/whatif-spi
 npm run short -- human    # 人類が消えたら
 npm run short -- sun      # 太陽が消えたら
 npm run short -- moon     # 月が消えたら
+npm run short -- hole     # ブラックホールに落ちたら
+npm run short -- ocean    # 海の水が全部消えたら
+npm run short -- sleep    # ずっと眠らなかったら
 ```
 
-どれも 1080×1920、80〜85秒です。書き出しは1本10分前後かかります。Python の `scipy` と `pillow` も必要です（`.venv/bin/pip install scipy pillow`）。
+どれも 1080×1920、73〜85秒です。書き出しは1本10分前後かかります。Python の `scipy` と `pillow` も必要です（`.venv/bin/pip install scipy pillow`）。
 
 - 台本: `stories/whatif-*.json`。`text` の `*…*` は字幕で金色になり、`stamp` は「○○後」の見出し、`cue` は映像を合わせる目印です。`chord`・`pulse`・`melody`・`amb` は場面のBGM、行の `sfx` は `[効果音, ずれ秒, 音量]` です
-- 映像: `src/shorts/<名前>/`。共通の枠は `Short.tsx`、部品（街・木・人・草など）は `kit.tsx`、3Dの地球・月・太陽は `moon/globe.tsx`
+- 映像: `src/shorts/<名前>/`。共通の枠は `Short.tsx`、部品（街・木・人・草など）は `kit.tsx`、3Dの地球・月・太陽は `moon/globe.tsx`、ブラックホールは `hole/blackhole.tsx`（光の曲がりを1画素ずつ計算）
 - 素材: `tools/space_textures.py` が月面と天の川を生成します。地球は npm の three-globe に入っている NASA の画像です
 - 音: `tools/short_sound.py`（月だけ `tools/moon_sound.py`）。声がまわりの音に埋もれないよう、自動で下げます
 - 新しい題材を足すとき: 台本と `src/shorts/<名前>/scenes.tsx` を作り、`src/shorts/Root.tsx` と `tools/make_short.sh` に追加します
@@ -89,6 +92,9 @@ npm run short -- moon     # 月が消えたら
 - 自転: 赤道の速さと海の移動は [Esri ArcUser](https://www.esri.com/about/newsroom/arcuser/what-would-happen-if-earth-stopped-spinning)、暴風と津波は [Space.com](https://www.space.com/what-if-earth-stopped-spinning.html)、1日が延びる速さは [CORDIS](https://cordis.europa.eu/article/id/120604-trending-science-earths-days-are-getting-longer-by-two-milliseconds-a-century)。東京の速さは緯度からの計算
 - 人類: 地下鉄と原発は A. ワイズマン『人類が消えた世界』の紹介記事（[Popular Science](https://www.popsci.com/science/earth-without-humans/) ほか）、道路と家は [Scientific American](https://www.scientificamerican.com/article/an-earth-without-people/)、オオカミは [Nature](https://www.nature.com/articles/526166a)。橋の「数百年後」は記憶にもとづく目安で、出典を確認できていません
 - 太陽: [Popular Science](https://www.popsci.com/science/article/2013-07/if-sun-went-out-how-long-could-life-earth-survive/)、[Live Science](https://www.livescience.com/planet-earth/what-would-happen-to-earth-if-the-sun-suddenly-vanished)。1年後の気温は資料により幅があり、共通して言える「マイナス70度以下」とした
+- ブラックホール: 430万倍と12.8秒は [NASA の可視化](https://science.nasa.gov/supermassive-black-holes/new-nasa-black-hole-visualization-takes-viewers-beyond-the-brink/)（天の川の中心と同じ規模の想定）、時間の遅れと小さいほど危険な理由は [NASA](https://science.nasa.gov/universe/what-happens-when-something-gets-too-close-to-a-black-hole/)、最寄りの Gaia BH1 は [ESA](https://www.esa.int/Science_Exploration/Space_Science/Gaia/Gaia_discovers_a_new_family_of_black_holes)。赤く暗くなる説明は一般的な物理の知識
+- 海: 約67度と微生物は [HowStuffWorks](https://science.howstuffworks.com/science-vs-myth/what-if/what-if-oceans-disappeared.htm)、86%と97%は [NASA](https://gpm.nasa.gov/education/node/111)、塩の厚さは [USGS](https://www.usgs.gov/faqs/why-ocean-salty-0)、10億年は [ScienceDaily](https://www.sciencedaily.com/releases/2013/12/131216142310.htm)（最大18億年とする新しい試算もある）。マウナケア山の高さと山火事は一般的な知識で、出典は未確認
+- 睡眠: 17時間・24時間は [CDC/NIOSH](https://archive.cdc.gov/www_cdc_gov/niosh/emres/longhourstraining/impaired.html)、幻覚は [Frontiers in Psychiatry](https://www.frontiersin.org/article/10.3389/fpsyt.2018.00303/full)、264時間の記録は [NPR](https://www.npr.org/2024/01/28/1227217274/sleep-deprivation-record)、脳の掃除は [NIH](https://www.nih.gov/news-events/news-releases/brain-may-flush-out-toxins-during-sleep)（主にマウスの研究）、日本の7時間22分は [nippon.com](https://www.nippon.com/ja/japan-data/h00424/)
 - 月: 潮は [Popular Science](https://www.popsci.com/what-would-happen-if-moon-suddenly-disappeared)、地軸は [NASA NTRS](https://ntrs.nasa.gov/citations/20040068133) と Laskar ほか 1993、年3.8cm は [NASA JPL](https://www.jpl.nasa.gov/news/apollo-11-experiment-continues-to-return-valuable-data/)
 
 ## ニュース台本を作るときの注意

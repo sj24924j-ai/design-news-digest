@@ -1,8 +1,11 @@
 import { Composition, staticFile } from "remotion";
 import type { Timeline } from "../types";
+import { holeViews } from "./hole/scenes";
 import { humanViews } from "./human/scenes";
 import { moonViews } from "./moon";
+import { oceanViews } from "./ocean/scenes";
 import { Short, type Views } from "./Short";
+import { sleepViews } from "./sleep/scenes";
 import { spinViews } from "./spin/scenes";
 import { sunViews } from "./sun/scenes";
 
@@ -12,6 +15,9 @@ const SHORTS: Record<string, { dir: string; views: Views }> = {
   WhatIfMoon: { dir: "moon", views: moonViews },
   WhatIfSpin: { dir: "spin", views: spinViews },
   WhatIfHuman: { dir: "human", views: humanViews },
+  WhatIfHole: { dir: "hole", views: holeViews },
+  WhatIfOcean: { dir: "ocean", views: oceanViews },
+  WhatIfSleep: { dir: "sleep", views: sleepViews },
   WhatIfSun: { dir: "sun", views: sunViews },
 };
 const COMPONENTS = Object.fromEntries(

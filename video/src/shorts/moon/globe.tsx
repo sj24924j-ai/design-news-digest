@@ -46,7 +46,7 @@ void main(){
 }`;
 
 const EARTH_FRAG = `
-uniform sampler2D day, night, topo, water, cloud; uniform vec3 sun; uniform float drift, hot, cold, bright, split, seaMove, sunI;
+uniform sampler2D day, night, topo, water, cloud; uniform vec3 sun; uniform float drift, hot, cold, bright, split, seaMove, sunI, arid;
 varying vec2 vUv; varying vec3 vN; varying vec3 vP; varying vec3 vE; varying vec3 vT;
 void main(){
   vec3 N = normalize(vN), V = normalize(cameraPosition - vP), L = normalize(sun);
@@ -65,6 +65,9 @@ void main(){
   // 自転停止：水が極へ集まり、赤道の海底があらわれる（境目は雑音で崩す）
   float edge = (texture2D(cloud, vUv*vec2(2.,1.)).a - .4) * .16 + (texture2D(cloud, vUv*vec2(5.,3.)).a - .4) * .07;
   float bare = smoothstep(.03, -.03, lat + edge - seaMove*.44) * step(.001, seaMove) * wet;
+  // 海が干上がる：浅い所から先に底が見える
+  float deep = texture2D(cloud, vUv*vec2(3.,2.) + .21).a * .7 + texture2D(cloud, vUv*vec2(9.,6.) + .5).a * .3;
+  bare = max(bare, smoothstep(deep - .08, deep + .02, arid*1.2 - .08) * step(.001, arid) * wet);
   float bed = texture2D(cloud, vUv*vec2(4.,3.) + .37).a * .6 + dot(d, vec3(.5));
   d = mix(d, mix(vec3(.34,.25,.17), vec3(.78,.64,.44), clamp(bed,0.,1.)), bare);
   float flood = smoothstep(-.03, .03, lat + edge - 1. + seaMove*.40) * step(.001, seaMove) * (1. - wet) * smoothstep(.42,.25,grain0);
@@ -77,7 +80,7 @@ void main(){
   d = mix(d, vec3(.86,.93,1.) * (.82 + .3*grain), ice * step(.001, C0));
   float c = texture2D(cloud, vUv + vec2(drift, 0.)).a;
   float cs = texture2D(cloud, vUv + vec2(drift + .004, .003)).a;
-  float cl = c * (1. - H0*.75);
+  float cl = c * (1. - H0*.75) * (1. - arid*.92);
   vec3 col = d * (1. - .45*cs*(1.-H0)) * lit;
   vec3 H = normalize(L + V);
   col += vec3(1.,.93,.8) * pow(max(dot(N,H),0.), 60.) * wet * .55 * sunI * step(0., ndl) * (1.-cl) * (1.-C0*.8);
@@ -129,14 +132,14 @@ const ADD: THREE.ShaderMaterialParameters = { transparent: true, premultipliedAl
 
 type V3 = [number, number, number];
 
-export type EarthProps = { pos: V3; r: number; spin: number; tilt?: number; sun: V3; hot?: number; cold?: number; bright?: number; axis?: number; drift?: number; split?: number; sea?: number; sunI?: number };
+export type EarthProps = { pos: V3; r: number; spin: number; tilt?: number; sun: V3; hot?: number; cold?: number; bright?: number; axis?: number; drift?: number; split?: number; sea?: number; sunI?: number; dry?: number };
 export type MoonProps = { pos: V3; r: number; spin?: number; sun: V3; glow?: number; fade?: number };
 
-const Earth: React.FC<EarthProps & { tex: THREE.Texture[] }> = ({ tex, pos, r, spin, tilt = 23.4, sun, hot = 0, cold = 0, bright = 1, axis = 0, drift, split = 0, sea = 0, sunI = 1 }) => {
+const Earth: React.FC<EarthProps & { tex: THREE.Texture[] }> = ({ tex, pos, r, spin, tilt = 23.4, sun, hot = 0, cold = 0, bright = 1, axis = 0, drift, split = 0, sea = 0, sunI = 1, dry = 0 }) => {
   const u = useMemo(
     () => ({
       day: { value: tex[0] }, night: { value: tex[1] }, topo: { value: tex[2] }, water: { value: tex[3] }, cloud: { value: tex[4] },
-      sun: { value: new THREE.Vector3() }, drift: { value: 0 }, hot: { value: 0 }, cold: { value: 0 }, bright: { value: 1 }, split: { value: 0 }, seaMove: { value: 0 }, sunI: { value: 1 },
+      sun: { value: new THREE.Vector3() }, drift: { value: 0 }, hot: { value: 0 }, cold: { value: 0 }, bright: { value: 1 }, split: { value: 0 }, seaMove: { value: 0 }, sunI: { value: 1 }, arid: { value: 0 },
     }),
     [tex],
   );
@@ -146,6 +149,7 @@ const Earth: React.FC<EarthProps & { tex: THREE.Texture[] }> = ({ tex, pos, r, s
   u.split.value = split;
   u.seaMove.value = sea;
   u.sunI.value = sunI;
+  u.arid.value = dry;
   u.hot.value = hot;
   u.cold.value = cold;
   u.bright.value = bright;

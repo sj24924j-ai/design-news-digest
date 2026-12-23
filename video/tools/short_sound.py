@@ -59,6 +59,19 @@ def glide(f0, f1, d, k=2.0):
     return np.sin(2 * np.pi * np.cumsum(f) / SR)
 
 
+def tick(f=2100.0):
+    return (np.sin(2 * np.pi * f * tt(0.05)) + noise(0.05) * 0.3) * np.exp(-tt(0.05) * 110)
+
+
+def slowing(times):
+    """times 秒の位置で鳴る時計の音。"""
+    out = np.zeros(int((times[-1] + 0.2) * SR))
+    for i, a in enumerate(times):
+        x = tick(2100 if i % 2 else 1700)
+        out[int(a * SR) : int(a * SR) + len(x)] += x
+    return out
+
+
 def fx_wind(d=3.4):
     x = filt(noise(d), "band", [350, 1500])
     t = np.arange(len(x)) / SR
@@ -86,6 +99,12 @@ FX = {
     "dust": lambda: filt(noise(2.4), "high", 3500) * np.exp(-tt(2.4) * 2.2),
     "ding": lambda: bell(1318),
     "bells": lambda: sum(np.pad(bell(hz(m)), (int(i * 0.1 * SR), int((3 - i) * 0.1 * SR))) for i, m in enumerate([72, 76, 79, 84])),
+    "warp": lambda: (glide(70, 210, 2.2, 0.7) + 0.6 * glide(74, 223, 2.2, 0.7)) * env(int(2.2 * SR), 0.6, 1.1) * (1 + 0.4 * np.sin(2 * np.pi * 6 * tt(2.2))) * 0.6,
+    "stretch": lambda: filt(np.sign(glide(120, 900, 2.6, 0.5)) * 0.4 + glide(120, 900, 2.6, 0.5), "low", 2200) * env(int(2.6 * SR), 0.3, 0.6) * 0.6,
+    "drain": lambda: filt(noise(2.4), "band", [200, 1800]) * env(int(2.4 * SR), 0.1, 1.6) + scatter(1.9, 30, bubble) * 0.4,
+    "slowclock": lambda: slowing(np.cumsum(0.16 * 1.32 ** np.arange(9))),
+    "tickfast": lambda: slowing(np.arange(18) * 0.09),
+    "alarm": lambda: np.concatenate([np.sin(2 * np.pi * 1950 * tt(0.07)) * env(int(0.07 * SR), 0.005, 0.02), np.zeros(int(0.05 * SR))] * 5),
     "howl": lambda: (lambda t: np.sin(2 * np.pi * np.cumsum(330 + 210 * np.sin(np.pi * np.clip(t / 2.4, 0, 1)) ** 0.6 + 5 * np.sin(2 * np.pi * 5 * t)) / SR) * env(len(t), 0.4, 1.0))(tt(2.8)),
 }
 
@@ -97,6 +116,8 @@ def ambience(kind, d):
         x = np.sin(2 * np.pi * 4300 * t) * (np.sin(2 * np.pi * 26 * t) > 0) * (np.sin(2 * np.pi * 0.9 * t) > 0.2)
     elif kind == "birds":
         x = scatter(d, int(d * 3), chirp)[:n]
+    elif kind == "tick":
+        x = np.resize(np.pad(slowing(np.array([0, 0.5])), (0, SR))[:SR], n)
     elif kind == "rain":
         x = filt(noise(d + 0.01), "band", [900, 7000])[:n]
     else:
@@ -162,7 +183,8 @@ def main() -> None:
     for l in (l for s in scenes for l in s["lines"]):
         i, j = int(l["start"] * SR), int((l["start"] + l["duration"]) * SR)
         gap = 20 * np.log10(np.std(voice[i:j]) / (np.std(bed[i:j].mean(1)) + 1e-9))
-        gain[max(0, i - int(0.05 * SR)) : j] = 10 ** (min(-4.0, gap - VOICE_OVER_BED_DB) / 20)
+        w = slice(max(0, i - int(0.13 * SR)), j + int(0.13 * SR))
+        gain[w] = np.minimum(gain[w], 10 ** (min(-4.0, gap - VOICE_OVER_BED_DB) / 20))
     k = int(0.12 * SR)
     c = np.cumsum(np.pad(gain, (k, k), mode="edge"))
     gain = (c[2 * k :] - c[: -2 * k]) / (2 * k)
