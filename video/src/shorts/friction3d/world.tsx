@@ -32,7 +32,7 @@ export const Family: React.FC<{ t: number; z: number; girl: Pose; papa: Pose; tu
 );
 /** 積んだ段ボール。q: ぶつかってからの秒。 */
 export const Cartons: React.FC<{ p: V3; q: number }> = ({ p, q }) => {
-  const list = useMemo(() => { const R = rand(4), out: { x: number; y: number; z: number; v: V3; w: number }[] = []; for (let r = 0; r < 4; r++) for (let c = 0; c < 4 - r; c++) for (let d = 0; d < 2; d++) out.push({ x: (c - (3 - r) / 2) * 0.82, y: 0.4 + r * 0.78, z: d * 0.8, v: [(c - (3 - r) / 2) * 1.8 + (R() - 0.5) * 2, 2.6 + r * 1.2 + R() * 1.5, 6 + R() * 4], w: (R() - 0.5) * 9 }); return out; }, []);
+  const list = useMemo(() => { const R = rand(4), out: { x: number; y: number; z: number; v: V3; w: number }[] = []; for (let r = 0; r < 4; r++) for (let c = 0; c < 4 - r; c++) for (let d = 0; d < 2; d++) out.push({ x: (c - (3 - r) / 2) * 0.82, y: 0.4 + r * 0.78, z: d * 0.8, v: [(c - (3 - r) / 2) * 1.8 + (R() - 0.5) * 2, 2.6 + r * 1.2 + R() * 1.5, 2.2 + R() * 2.6], w: (R() - 0.5) * 9 }); return out; }, []);
   return <group position={p}>{list.map((b, i) => { const s = Math.max(0, q), y = Math.max(0.4, b.y + b.v[1] * s - 4.9 * s * s); return <group key={i} position={[b.x + b.v[0] * s, y, b.z + b.v[2] * s]} rotation={[b.w * s, b.w * 0.6 * s, 0]}><Box a={[0.78, 0.76, 0.76]} k={0.03} c="#D7A566" /><Box a={[0.16, 0.77, 0.77]} k={0.01} c="#F1D9A8" /></group>; })}</group>;
 };
 
@@ -79,7 +79,7 @@ export const Yard: React.FC<{ t: number; k: number }> = ({ t, k }) => (
     <Rod a={[-2.6, 0, 0]} b={[-2.6, 2.9, 0]} r={0.06} c="#8A9099" /><Rod a={[2.6, 0, 0]} b={[2.6, 2.9, 0]} r={0.06} c="#8A9099" /><Rod a={[-2.9, 2.75, 0]} b={[2.9, 2.75, 0]} r={0.035} c="#C9D2DC" />
     <Shirt p={[0, 2.62, 0.02]} k={k} t={t} c="#E8503E" c2="#FFFDF7" />
     {[-0.36, 0.36].map((x) => <Box key={x} p={[x, 2.72, 0.02]} a={[0.07, 0.2, 0.09]} k={0.02} c="#FFC23A" />)}
-    <Doll p={[-1.55, 0, 0.9]} ry={0.75} s={0.78} look={GIRL} pose={k > 0.18 ? { ...stand(t), lh: [0.4, 1.3, 0.3], rh: [-0.4, 1.3, 0.3], mouth: "open", eyes: 1.45, brow: 1.5, turn: 0.4, nod: -0.15 } : { ...stand(t), turn: 0.3 }} t={t} />
+    <Doll p={[-1.5, 0, 0.7]} ry={0.75} s={0.78} look={GIRL} pose={k > 0.18 ? { ...stand(t), lh: [0.4, 1.3, 0.3], rh: [-0.4, 1.3, 0.3], mouth: "open", eyes: 1.45, brow: 1.5, turn: 0.4, nod: -0.15 } : { ...stand(t), turn: 0.3 }} t={t} />
     {k > 0.6 ? Array.from({ length: 16 }, (_, i) => tube([0, 1, 2, 3, 4].map((j): V3 => [Math.sin(i * 3.1 + j) * 0.75, 0.05 + ((i * 3 + j) % 5) * 0.035 * clamp01((k - 0.6) * 4), Math.cos(i * 1.7 + j * 1.3) * 0.38]), 0.022, i % 3 ? "#E8503E" : "#FFFDF7", `p${i}`)) : null}
   </>
 );
@@ -104,7 +104,7 @@ export const ShelfRoom: React.FC<{ t: number; q: number }> = ({ t, q }) => {
       {(() => { const f = Math.max(0, s - 0.25), y = Math.max(0.24, 2.14 - 4.9 * f * f); return <group position={[0.75 + f * 0.4, y, 0.32 + Math.min(1.4, f * 2.2)]} rotation={[Math.min(1.3, f * 3), 0, f * 1.4]}><mesh rotation={[Math.PI / 2, 0, 0]} castShadow><cylinderGeometry args={[0.24, 0.24, 0.12, 32]} /><Mat c="#F2C23E" /></mesh><mesh position={[0, 0, 0.065]}><circleGeometry args={[0.2, 32]} /><Mat c="#fff" /></mesh><Box p={[0, 0.06, 0.075]} a={[0.02, 0.13, 0.01]} k={0.003} c="#222" /><Box p={[0.04, 0, 0.075]} a={[0.1, 0.02, 0.01]} k={0.003} c="#222" /></group>; })()}
       {s > 0.6 ? Array.from({ length: 12 }, (_, i) => { const a = clamp01((s - 0.6) * 1.2); return <Puff key={i} p={[(i - 5.5) * 0.28, 0.12 + a * 0.3, 1.0 + (i % 3) * 0.2]} s={0.4 + a * 0.6} c="#FFF4DE" o={0.7 * (1 - a)} />; }) : null}
       {/* 直そうとしている父 */}
-      <Doll p={[1.75, 0, 1.35]} ry={-2.2 + (s > 0 ? 1.1 : 0) * smooth(s, 0, 0.3)} look={PAPA} pose={{ ...stand(t), lh: [0.3, 1.45, 0.45], rh: [-0.35, 1.5, 0.45], turn: 0.3, mouth: s > 0 ? "open" : "flat", eyes: s > 0 ? 1.45 : 1.2, brow: 1.4 }} t={t} />
+      <Doll p={[1.55, 0, 1.1]} ry={-2.2 + (s > 0 ? 1.1 : 0) * smooth(s, 0, 0.3)} look={PAPA} pose={{ ...stand(t), lh: [0.3, 1.45, 0.45], rh: [-0.35, 1.5, 0.45], turn: 0.3, mouth: s > 0 ? "open" : "flat", eyes: s > 0 ? 1.45 : 1.2, brow: 1.4 }} t={t} />
     </>
   );
 };
@@ -151,7 +151,7 @@ export const Landslide: React.FC<{ t: number; q: number }> = ({ t, q }) => {
 /** 地面の断面。q: すべり出してからの秒、shake: ゆれの強さ。 */
 export const Fault: React.FC<{ t: number; q: number; shake: number }> = ({ t, q, shake }) => {
   const s = 1.7 * smooth(q, 0, 2.6), jit = (k: number) => Math.sin(t * 47 + k) * 0.05 * shake;
-  const layers: [number, number, string][] = [[0, 0.5, "#7CC25A"], [-0.5, 1.1, "#B98A55"], [-1.6, 1.3, "#9A6E45"], [-2.9, 1.5, "#7C5638"], [-4.4, 1.8, "#5E4230"]];
+  const layers: [number, number, string][] = [[0, 0.5, "#7CC25A"], [-0.5, 1.1, "#B98A55"], [-1.6, 1.3, "#9A6E45"], [-2.9, 1.5, "#7C5638"], [-4.4, 6, "#5E4230"]];
   const side = (d: 1 | -1) => layers.map(([y, h, c], i) => { const sh = new THREE.Shape(), f = (yy: number) => (yy + 3) * 0.62; const x1 = d * 9; sh.moveTo(f(y), y); sh.lineTo(x1, y); sh.lineTo(x1, y - h); sh.lineTo(f(y - h), y - h); sh.lineTo(f(y), y); return <mesh key={i} position={[0, 0, -7]} castShadow receiveShadow><extrudeGeometry args={[sh, { depth: 7, bevelEnabled: false }]} /><Mat c={c} rough={1} /></mesh>; });
   return (
     <>
@@ -160,7 +160,7 @@ export const Fault: React.FC<{ t: number; q: number; shake: number }> = ({ t, q,
       <group position={[-0.62 * s * 0.8 + jit(4), -s * 0.8 + jit(5), 0]}>{side(-1)}<Home p={[-1.9, 0, -4]} s={0.52} /><RoundTree p={[-4.3, 0, -2]} h={2.5} sway={jit(6) * 3} /><Car p={[-1.4, 0, -1.4]} r={[0, 1.57, 0]} c="#F2C23E" /></group>
       {/* すべる面の光と矢印 */}
       {[0, 1, 2, 3, 4, 5, 6, 7].map((i) => { const y = -0.4 - i * 0.72; return <Rod key={i} a={[(y + 3) * 0.62, y, 0.05]} b={[(y - 0.44 + 3) * 0.62, y - 0.44, 0.05]} r={0.07} c="#FFD04D" glow="#FFB020" gi={1.3} />; })}
-      {([[3.4, -2.3, 1], [-2.0, -2.6, -1]] as const).map(([x, y, d]) => <group key={d} position={[x + 0.3 * d * smooth(q, 0, 1), y + 0.5 * d * smooth(q, 0, 1), 0.25]} rotation={[0, 0, -0.55 + (d < 0 ? Math.PI : 0)]} scale={0.9 + 0.1 * Math.sin(t * 6)}><Box a={[0.4, 1.3, 0.2]} k={0.05} c="#fff" /><mesh position={[0, 1.0, 0]} rotation={[0, Math.PI / 4, 0]} castShadow><coneGeometry args={[0.62, 0.8, 4]} /><Mat c="#fff" /></mesh></group>)}
+      {([[2.2, -2.3, 1], [-1.4, -2.7, -1]] as const).map(([x, y, d]) => <group key={d} position={[x + 0.3 * d * smooth(q, 0, 1), y + 0.5 * d * smooth(q, 0, 1), 0.25]} rotation={[0, 0, -0.55 + (d < 0 ? Math.PI : 0)]} scale={0.9 + 0.1 * Math.sin(t * 6)}><Box a={[0.4, 1.3, 0.2]} k={0.05} c="#fff" /><mesh position={[0, 1.0, 0]} rotation={[0, Math.PI / 4, 0]} castShadow><coneGeometry args={[0.62, 0.8, 4]} /><Mat c="#fff" /></mesh></group>)}
     </>
   );
 };
@@ -171,7 +171,7 @@ export const Bowl: React.FC<{ t: number; k: number }> = ({ t, k }) => {
   const g = useMemo(() => new THREE.LatheGeometry(Array.from({ length: 40 }, (_, i) => new THREE.Vector2((i / 39) * 34, f((i / 39) * 34))), 80), []);
   const list = useMemo(() => { const R = rand(31); return Array.from({ length: 30 }, (_, i) => ({ a: i * 2.4, r: 9 + R() * 9, w: 1.3 + R() * 0.25, ph: R() * 6.28, k: i })); }, []);
   const place = (o: { a: number; r: number; w: number; ph: number }, slot: number): V3 => {
-    const e = clamp01(k * 1.25 - (slot % 6) * 0.05), far = 2.0 + 0.62 * Math.sqrt(slot) * 1.05, r = lerp(o.r, far, e * e * (3 - 2 * e)), wob = 0.5 * Math.sin(t * o.w * 1.4 + o.ph) * e;
+    const e = clamp01(k * 1.25 - (slot % 6) * 0.05), far = 1.35 + 0.68 * Math.sqrt(slot), r = lerp(o.r, far, e * e * (3 - 2 * e)), wob = 0.5 * Math.sin(t * o.w * 1.4 + o.ph) * e;
     const x = Math.cos(o.a + 0.5 * e) * (r + wob), z = Math.sin(o.a + 0.5 * e) * (r + wob);
     return [x, f(Math.hypot(x, z)), z];
   };
@@ -181,9 +181,9 @@ export const Bowl: React.FC<{ t: number; k: number }> = ({ t, k }) => {
       <Daylight area={20} /><mesh geometry={g} receiveShadow><meshStandardMaterial color="#86CB63" roughness={1} side={THREE.DoubleSide} /></mesh>
       {[4, 8, 12, 16, 20, 24].map((r) => <mesh key={r} rotation={[-Math.PI / 2, 0, 0]} position={[0, f(r) + 0.02, 0]}><ringGeometry args={[r - 0.05, r + 0.05, 90]} /><Mat c="#A5DC85" rough={1} /></mesh>)}
       {list.map((o, i) => {
-        const p = i < 3 ? place({ ...o, a: i * 2.094 + 1.2 }, 0) : place(o, i), ry = Math.atan2(-p[0], -p[2]) + Math.sin(t * 0.7 + i) * 0.5, tilt = Math.min(0.5, (Math.hypot(p[0], p[2]) / R0 ** 2) * 15);
+        const p = i < 3 ? place({ ...o, a: [2.6, 0.1, 1.05][i] }, 0) : place(o, i), ry = Math.sin(t * 0.7 + i) * 0.35 + (i < 3 ? 0 : Math.sin(i * 5) * 0.9), tilt = Math.min(0.5, (Math.hypot(p[0], p[2]) / R0 ** 2) * 15);
         const kind = i < 3 ? (i === 2 ? "dog" : "doll") : ["doll", "car", "doll", "bench", "tree", "doll", "box", "ball"][i % 8];
-        return <group key={i} position={p} rotation={[0, Math.atan2(p[0], p[2]), 0]}><group rotation={[-tilt * 0.8, 0, 0]}><group rotation={[0, ry - Math.atan2(p[0], p[2]) + (i < 3 ? 0 : i * 0.7), 0]}>
+        return <group key={i} position={p} rotation={[0, Math.atan2(p[0], p[2]), 0]}><group rotation={[-tilt * 0.8, 0, 0]}><group rotation={[0, ry - Math.atan2(p[0], p[2]), 0]}>
           {kind === "doll" ? <Doll p={[0, 0, 0]} s={i === 0 ? 0.95 : 1.15} look={people[i % 6]} pose={{ hip: 0.22, lh: [0.45, 0.85 + Math.sin(t * 6 + i) * 0.08, 0.15], rh: [-0.45, 0.85 - Math.sin(t * 6 + i) * 0.08, 0.15], lf: [0.22, 0.14, 0.74], rf: [-0.22, 0.14, 0.74], lean: -0.15, turn: Math.sin(t * 2 + i) * 0.4, mouth: i % 2 ? "open" : "flat", eyes: 1.3, brow: 1.3 }} t={t + i} /> : null}
           {kind === "dog" ? <Dog p={[0, 0, 0]} s={1.3} t={t} alert={1} /> : null}{kind === "car" ? <Car p={[0, 0, 0]} c={["#EF5B4C", "#F2C23E", "#3E9BE0", "#fff"][i % 4]} spin={t * 3} /> : null}
           {kind === "bench" ? <Bench p={[0, 0, 0]} /> : null}{kind === "tree" ? <group rotation={[1.2, 0, 0]}><RoundTree p={[0, 0, 0]} h={3} /></group> : null}{kind === "box" ? <Box p={[0, 0.45, 0]} r={[0.2, 0.3, 0]} a={[0.9, 0.9, 0.9]} k={0.04} c="#D7A566" /> : null}{kind === "ball" ? <Ball p={[0, 0.35, 0]} a={0.35} c="#F2583E" /> : null}
