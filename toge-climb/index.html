@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>TOGE CLIMB</title>
-<meta name="claude:search" content="A one-touch mobile arcade game. Tap to make a pink ball hop, bounce between the two side walls, avoid the triangular spikes and climb as high as possible. Flat minimalist look whose colours change every 10 metres. Endless climber in the style of Flappy Bird and wall-bounce spike games.">
+<meta name="claude:search" content="A one-touch mobile arcade game. Tap to make a pink ball hop, bounce between the two side walls, avoid the triangular spikes and climb as high as possible. Race a ghost replay of a past run or play a 60 second online match with people in the same numbered room. Flat minimalist look whose colours change every 10 metres. Endless climber in the style of Flappy Bird and wall-bounce spike games.">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#8d8d8d">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -20,10 +20,18 @@
 <main id="stage" data-screen="title">
   <canvas id="view" role="img" aria-label="ゲーム画面"></canvas>
 
-  <output id="score">0.00m</output>
+  <div id="hud">
+    <output id="score">0.00m</output>
+    <div id="rivals"></div>
+  </div>
+  <output id="timer"></output>
 
   <section class="screen title">
     <h1 class="big">TOGE CLIMB</h1>
+    <p class="best" id="versus"></p>
+    <button id="ghost" class="mode left">GHOST</button>
+    <button id="online" class="mode right">ONLINE</button>
+    <button id="solo" class="mode">ひとりで遊ぶ</button>
     <p class="hint">TOUCH TO START</p>
     <button id="sound" class="icon" aria-label="サウンド" aria-pressed="true">
       <svg viewBox="0 0 24 24"><path d="M1 8h3.5v8H1zM6 8l6-4v16l-6-4z"/><g id="waves" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M14.5 9q2.4 3 0 6"/><path d="M17 6.5q4.6 5.5 0 11"/></g><path id="mute" d="M15 9l6 6M21 9l-6 6" fill="none" stroke="currentColor" stroke-width="1.8"/></svg>
@@ -34,8 +42,10 @@
   </section>
 
   <section class="screen result">
+    <p class="verdict" id="verdict"></p>
     <p class="big" id="final">0.00m</p>
-    <p class="best"><span id="best-label">BEST</span><br><span id="best">0.00m</span></p>
+    <p class="best" id="best"></p>
+    <button id="exit" class="mode">部屋を出る</button>
     <button id="share" class="icon" aria-label="スコアを共有">
       <svg viewBox="0 0 24 24"><path d="M5 12L19 5.500M5 12l14 6.5" stroke="currentColor" stroke-width="1.8"/><circle cx="4.5" cy="12" r="3.7"/><circle cx="19.5" cy="5.3" r="3.7"/><circle cx="19.5" cy="18.7" r="3.7"/></svg>
     </button>
@@ -49,13 +59,21 @@
 
   <section class="screen paused"><p class="big">PAUSE</p><p class="hint">TOUCH TO RESUME</p></section>
 
+  <section class="screen countdown"><p class="big" id="count" role="status"></p></section>
+  <section class="screen waiting"><p class="hint">相手のプレイを待っています</p></section>
+
   <div id="fade"></div>
-  <p id="toast" role="status"></p>
+  <p id="toast" role="status" popover="manual"></p>
 
   <dialog id="panel" aria-labelledby="panel-title">
     <h2 id="panel-title"></h2>
     <div id="panel-body"></div>
-    <button id="close">とじる</button>
+    <button id="close" class="plain">とじる</button>
+  </dialog>
+  <dialog id="lobby" aria-labelledby="lobby-title">
+    <h2 id="lobby-title"></h2>
+    <div id="lobby-body"></div>
+    <button id="lobby-leave" class="plain">とじる</button>
   </dialog>
 </main>
 <script type="module" src="game.js"></script>

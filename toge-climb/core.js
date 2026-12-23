@@ -125,7 +125,10 @@ function hitsTriangle(depth, along) {
   if (depth + a <= SPIKE) return true;
   // 斜辺 (0, SPIKE)-(SPIKE, 0) までの最短距離
   const t = Math.min(1, Math.max(0, (depth - a + SPIKE) / (2 * SPIKE)));
-  return Math.hypot(depth - t * SPIKE, a - (1 - t) * SPIKE) < RADIUS;
+  // Math.hypot は端末によって誤差が違い、対戦相手との結果がずれるので使わない
+  const dx = depth - t * SPIKE;
+  const dy = a - (1 - t) * SPIKE;
+  return dx * dx + dy * dy < RADIUS * RADIUS;
 }
 
 export const formatHeight = (m) => `${m.toFixed(2)}m`;

@@ -1,215 +1,233 @@
-import { Course, Player, STEP, GRAVITY, WIDTH, RADIUS, SLOT, SPIKE, FLOOR, ZONE, formatHeight } from './core.js';
+import { Course, Player, STEP, formatHeight } from './core.js';
+import { Rival, fromCode, toCode } from './replay.js';
+import { Room, LIMIT, MAX_TAPS, randomCode } from './online.js';
+import * as view from './view.js';
 import * as sound from './sound.js';
 import * as records from './records.js';
 
 const TITLE = 'TOGE CLIMB';
-const BALL = '#ff00ff';
-const UNIT = RADIUS;               // 画面上の 1u = ボールの半径
-
-// 10mごとの配色 [外枠, トゲ, 背景]。最初の3つは参考動画の実測値、以降はオリジナル
-const ZONES = [
-  [[141, 141, 141], [255, 255, 255], [75, 75, 75]],
-  [[68, 140, 66], [98, 215, 98], [37, 74, 38]],
-  [[68, 103, 103], [101, 154, 154], [39, 54, 58]],
-  [[70, 92, 160], [122, 160, 255], [34, 42, 78]],
-  [[112, 72, 150], [190, 130, 245], [54, 36, 74]],
-  [[160, 66, 84], [255, 124, 140], [78, 34, 44]],
-  [[170, 104, 46], [255, 178, 92], [80, 50, 28]],
-  [[150, 140, 52], [240, 226, 96], [70, 66, 30]],
-  [[44, 136, 146], [84, 226, 236], [24, 64, 72]],
-  [[24, 24, 24], [120, 120, 120], [8, 8, 8]],
-];
+const RIVAL_COLORS = ['#00e5ff', '#ffd400', '#ff8a00', '#b9a2ff'];
+const DELAY = 30;                  // オンラインの相手は0.25秒遅らせて再生し、通信の揺れを隠す
+const WIN_MARGIN = 0.1;            // オンラインで最後の1人が、この差（m）をつけたら決着
+const SEND_EVERY = 6;              // オンラインで記録を送る間隔（刻み）
 
 const $ = (id) => document.getElementById(id);
 const stage = $('stage');
-const canvas = $('view');
-const ctx = canvas.getContext('2d');
 
-let screen = 'title';              // title | play | dying | result | paused
-let course, player, before;
-let shards = [];
-let colors = ZONES[0].map((c) => [...c]);
+// title | countdown | play | dying | waiting | result | paused
+let screen = 'title';
+let ghost = null;                  // ゴースト対戦中ならその記録
+let room = null;                   // オンラインの部屋に入っていればその Room
+let run;                           // 今のプレイ
 let tap = false;
 let clock = 0;                     // まだ物理に渡していない時間
 let last = 0;
-let u = 10, width = 0, height = 0, line = 0;
+let lastReplay = null;             // 共有ボタンで送る記録
 
 function show(name) {
   screen = name;
   stage.dataset.screen = name;
 }
 
-function reset() {
-  course = new Course((Math.random() * 2 ** 32) >>> 0);
-  player = new Player(course);
-  before = { ...player };
-  shards = [];
-  colors = ZONES[0].map((c) => [...c]);
+/** rivals: [{ name, taps, known, over, peer, height }] */
+function newRun({ seed = Math.floor(Math.random() * 2 ** 32), rivals = [], online = false } = {}) {
+  const course = new Course(seed);
+  const player = new Player(course);
+  run = {
+    seed, course, player, online,
+    before: { ...player },
+    taps: [],
+    step: 0,                       // 自分が進めた刻み
+    time: 0,                       // 試合が始まってからの刻み（自分が終わっても進む）
+    over: false,
+    camera: 0,
+    rivals: rivals.map((r, i) => {
+      const color = RIVAL_COLORS[i % RIVAL_COLORS.length];
+      return Object.assign(new Rival(course, { ...r, color }), { peer: r.peer, goal: r.height });
+    }),
+  };
+  view.clear();
   tap = false;
   clock = 0;
+  stage.dataset.mode = online ? 'online' : ghost ? 'ghost' : 'solo';
+  $('rivals').replaceChildren(...run.rivals.map((r) => {
+    const row = document.createElement('span');
+    row.style.setProperty('--dot', r.color);
+    return row;
+  }));
+}
+
+/** タイトル画面。ゴースト対戦を選んでいれば、その相手と同じコースを用意する。 */
+function toTitle() {
+  newRun(ghost ? { seed: ghost.seed, rivals: [{ ...ghost, known: ghost.end, over: true }] } : {});
+  $('versus').textContent = ghost ? `VS ${ghost.name}\n${formatHeight(ghost.height)}` : '';
+  show('title');
 }
 
 function start() {
+  hideToast();
   show('play');
   tap = true;
 }
+
+// ---- 進行 ----
+
+function advance() {
+  run.time++;
+  if (screen === 'play') {
+    const p = run.player;
+    if (tap && run.online && run.taps.length >= MAX_TAPS) tap = false;
+    if (tap) run.taps.push(run.step);
+    run.before = { ...p };
+    const event = p.step(tap);
+    run.step++;
+    if (event.jump) sound.jump();
+    if (event.bounce) sound.bounce();
+    if (event.dead) die();
+    else if (run.online && (run.step >= LIMIT || hasWon())) finish();
+    if (run.online && !run.over && (tap || run.step % SEND_EVERY === 0)) room?.sendTape(run.taps, run.step, false);
+    tap = false;
+  }
+  for (const r of run.rivals) {
+    if (!r.player.alive) continue;
+    if (run.online) r.advance(run.time - DELAY, r.over || run.over ? 8 : 2);
+    else r.advance(run.time);
+    if (!r.player.alive) view.explode(r.player, r.color);
+  }
+}
+
+/** ほかの全員が終わっていて、自分がその全員をはっきり追い越した。 */
+const hasWon = () => run.rivals.every((r) => r.done && r.player.best + WIN_MARGIN < run.player.best);
 
 function die() {
   show('dying');
   sound.crash();
   navigator.vibrate?.(60);
-  for (let i = 0; i < 22; i++) {
-    const angle = (i / 22) * Math.PI * 2;
-    const speed = 3.4 + Math.random() * 0.8;
-    shards.push({
-      x: player.x + Math.cos(angle) * RADIUS * 0.6, y: player.y + Math.sin(angle) * RADIUS * 0.6,
-      vx: Math.cos(angle) * speed, vy: Math.sin(angle) * speed,
-      size: RADIUS * (0.25 + Math.random() * 0.4), turn: Math.random() * 6, spin: (Math.random() - 0.5) * 20,
-    });
-  }
-  const height = player.best;
-  setTimeout(() => $('fade').classList.add('on'), 950);
-  setTimeout(() => showResult(height), 1230);
+  view.explode(run.player, view.BALL);
+  settle();
+  if (!run.online) setTimeout(fadeToResult, 950);
+  else setTimeout(() => screen === 'dying' && show('waiting'), 950);
 }
 
-function showResult(height) {
-  const isBest = records.add(height);
+/** オンラインで、生き残ったまま試合を終える（時間切れ・勝ち確定・画面を離れた）。 */
+function finish() {
+  settle();
+  show('waiting');
+}
+
+function settle() {
+  run.over = true;
+  if (run.online) room?.sendTape(run.taps, run.step, true);
+}
+
+function fadeToResult() {
+  if (run.ending) return;
+  run.ending = true;
+  $('fade').classList.add('on');
+  setTimeout(() => {
+    showResult();
+    $('fade').classList.remove('on');
+  }, 280);
+}
+
+function showResult() {
+  const height = run.player.best;
+  const isBest = records.add(height, { seed: run.seed, taps: run.taps, end: run.step });
+  lastReplay = { ...records.lastReplay() };
+  const others = run.rivals.map((r) => ({ name: r.name, height: r.goal ?? r.player.best }));
+  const top = Math.max(...others.map((o) => o.height));
+
   $('final').textContent = formatHeight(height);
-  $('best-label').textContent = isBest ? 'NEW BEST' : 'BEST';
-  $('best').textContent = formatHeight(records.best());
-  reset();
+  $('verdict').textContent = !others.length ? '' : height > top ? 'WIN' : height < top ? 'LOSE' : 'DRAW';
+  const bestLine = `${isBest ? 'NEW BEST' : 'BEST'}\n${formatHeight(records.best())}`;
+  if (run.online) {
+    $('best').textContent = [{ name: 'あなた', height }, ...others]
+      .sort((a, b) => b.height - a.height)
+      .map((o, i, all) => `${all.findIndex((x) => x.height === o.height) + 1}  ${o.name}  ${formatHeight(o.height)}`)
+      .join('\n');
+  } else if (ghost) {
+    $('best').textContent = `VS ${ghost.name}\n${formatHeight(ghost.height)}`;
+  } else {
+    $('best').textContent = bestLine;
+  }
+  newRun();
   show('result');
+}
+
+let countdown = 0;
+function startMatch({ seed, rivals }) {
+  ghost = null;
+  $('lobby').close();
+  newRun({ seed, rivals, online: true });
+  countdown = 3;
+  $('count').textContent = '3';
   $('fade').classList.remove('on');
+  show('countdown');
 }
-
-function toTitle() {
-  sound.bell();
-  reset();
-  show('title');
-}
-
-// ---- 進行 ----
 
 function frame(now) {
   const elapsed = Math.min((now - last) / 1000, 0.05);   // 処理落ち時に一気に進めない
   last = now;
 
-  if (screen === 'play') {
-    clock += elapsed;
-    while (clock >= STEP && screen === 'play') {
-      clock -= STEP;
-      before = { ...player };
-      const event = player.step(tap);
-      tap = false;
-      if (event.jump) sound.jump();
-      if (event.bounce) sound.bounce();
-      if (event.dead) die();
-    }
-  } else if (screen === 'dying') {
-    for (const s of shards) {
-      s.vy -= GRAVITY * elapsed;
-      s.x += s.vx * elapsed;
-      s.y += s.vy * elapsed;
-      s.turn += s.spin * elapsed;
+  if (screen === 'countdown') {
+    const before = Math.ceil(countdown);
+    countdown -= elapsed / 0.8;
+    if (countdown <= 0) start();
+    else if (Math.ceil(countdown) !== before) {
+      $('count').textContent = Math.ceil(countdown);
+      sound.bell();
     }
   }
-
-  const target = ZONES[Math.floor(player.best / ZONE) % ZONES.length];
-  const blend = screen === 'paused' ? 0 : 1 - Math.exp(-elapsed * 8);
-  colors.forEach((c, i) => c.forEach((v, j) => { c[j] = v + (target[i][j] - v) * blend; }));
-
-  draw();
+  if (run.online) {
+    for (const r of run.rivals) {
+      if (room) room.receive(r.peer, r);
+      else r.over = true;          // 接続が切れた。届いた分までの記録で確定
+    }
+  }
+  if (['play', 'dying', 'waiting'].includes(screen)) {
+    clock += elapsed;
+    while (clock >= STEP) {
+      clock -= STEP;
+      advance();
+    }
+    if (screen === 'waiting' && run.rivals.every((r) => r.done)) fadeToResult();
+  }
+  render(elapsed);
   requestAnimationFrame(frame);
 }
 
-// ---- 描画 ----
+function render(elapsed) {
+  const t = clock / STEP;
+  const mix = (o, key) => o.before[key] + (o.player[key] - o.before[key]) * t;
 
-const css = (c) => `rgb(${c.map(Math.round).join()})`;
+  // 自分が終わったあとは、まだ登っている相手を映す
+  const leader = screen === 'waiting'
+    && run.rivals.filter((r) => !r.done).sort((a, b) => b.player.y - a.player.y)[0];
+  const target = mix(leader || run, 'camera');
+  run.camera = screen === 'waiting' ? run.camera + (target - run.camera) * Math.min(1, elapsed * 8) : target;
 
-function resize() {
-  const ratio = Math.min(window.devicePixelRatio || 1, 3);
-  width = stage.clientWidth;
-  height = stage.clientHeight;
-  canvas.width = Math.round(width * ratio);
-  canvas.height = Math.round(height * ratio);
-  ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
-  u = Math.min(width / 36, height / 72);
-  line = height - 3.14 * u - (FLOOR / UNIT) * u;
-  stage.style.setProperty('--u', `${u}px`);
-  stage.style.setProperty('--line', `${line}px`);
-}
+  const balls = run.rivals.filter((r) => r.player.alive)
+    .map((r) => ({ x: mix(r, 'x'), y: mix(r, 'y'), color: r.color, faded: true }));
+  const showsMe = run.player.alive && screen !== 'result';
+  if (showsMe) balls.push({ x: mix(run, 'x'), y: mix(run, 'y'), color: view.BALL });
+  const marks = run.rivals.filter((r) => r.goal || r.done)
+    .map((r) => ({ y: r.goal ?? r.player.best, color: r.color }));
 
-function draw() {
-  const t = screen === 'play' || screen === 'paused' ? clock / STEP : 1;
-  const mix = (key) => before[key] + (player[key] - before[key]) * t;
-  const camera = mix('camera');
-  const scale = u / UNIT;
-  const left = width / 2 - (WIDTH / 2) * scale;
-  const right = left + WIDTH * scale;
-  const floor = line + FLOOR * scale;
-  const sx = (x) => left + x * scale;
-  const sy = (y) => line - (y - camera) * scale;
-  const [frameColor, spikeColor, fieldColor] = colors.map(css);
+  if (screen !== 'paused') view.animate(elapsed, (leader || run).player.best);
+  view.draw({ course: run.course, camera: run.camera, balls, marks });
 
-  ctx.fillStyle = frameColor;
-  ctx.fillRect(0, 0, width, height);
-  ctx.fillStyle = fieldColor;
-  ctx.fillRect(left, 0, right - left, floor);
-
-  ctx.save();
-  ctx.beginPath();
-  ctx.rect(left, 0, right - left, floor);
-  ctx.clip();
-  ctx.fillStyle = spikeColor;
-  ctx.beginPath();
-  const lowest = Math.floor((camera - FLOOR) / SLOT);
-  const highest = Math.ceil((camera + line / scale) / SLOT);
-  for (let slot = lowest; slot <= highest; slot++) {
-    for (const side of [0, 1]) {
-      if (!course.has(side, slot)) continue;
-      const wall = side ? right : left;
-      const tip = wall + (side ? -1 : 1) * SPIKE * scale;
-      ctx.moveTo(wall, sy(slot * SLOT));
-      ctx.lineTo(tip, sy((slot + 0.5) * SLOT));
-      ctx.lineTo(wall, sy((slot + 1) * SLOT));
-    }
-  }
-  for (let x = 0; x < WIDTH; x += SLOT) {
-    ctx.moveTo(sx(x), floor);
-    ctx.lineTo(sx(x + SLOT / 2), floor - SPIKE * scale);
-    ctx.lineTo(sx(x + SLOT), floor);
-  }
-  ctx.fill();
-  ctx.restore();
-
-  ctx.fillStyle = BALL;
-  if (screen === 'dying') {
-    for (const s of shards) {
-      ctx.save();
-      ctx.translate(sx(s.x), sy(s.y));
-      ctx.rotate(s.turn);
-      const r = s.size * scale;
-      ctx.beginPath();
-      ctx.moveTo(-r, -r * 0.5);
-      ctx.lineTo(r, 0);
-      ctx.lineTo(-r * 0.4, r * 0.6);
-      ctx.fill();
-      ctx.restore();
-    }
-  } else if (screen !== 'result') {
-    ctx.beginPath();
-    ctx.arc(sx(mix('x')), sy(mix('y')), u, 0, Math.PI * 2);
-    ctx.fill();
-  }
-
-  $('score').textContent = formatHeight(player.best);
+  $('score').textContent = formatHeight(run.player.best);
+  run.rivals.forEach((r, i) => {
+    $('rivals').children[i].textContent = `${r.name} ${formatHeight(r.player.best)}`;
+  });
+  if (run.online) $('timer').textContent = Math.max(0, Math.ceil((LIMIT - run.time) * STEP));
 }
 
 // ---- 入力 ----
 
 function touch() {
   sound.unlock();
-  if ($('panel').open) return;
+  if (document.querySelector('dialog[open]')) return;
   if (screen === 'title') start();
   else if (screen === 'play') tap = true;
   else if (screen === 'paused') show('play');
@@ -223,20 +241,34 @@ document.addEventListener('keydown', (e) => {
   if (e.repeat || !['Space', 'ArrowUp', 'Enter'].includes(e.code)) return;
   if (e.target.closest?.('button, dialog')) return;
   e.preventDefault();
-  if (screen === 'result') toTitle();
+  if (screen === 'result') again();
   else touch();
 });
 // iOS の長押し選択とダブルタップ拡大を止める
 stage.addEventListener('touchstart', (e) => {
   if (!e.target.closest('button, dialog')) e.preventDefault();
 }, { passive: false });
-stage.addEventListener('contextmenu', (e) => e.preventDefault());
-
-document.addEventListener('visibilitychange', () => {
-  if (document.hidden && screen === 'play') show('paused');
+stage.addEventListener('contextmenu', (e) => {
+  if (!e.target.closest('input')) e.preventDefault();
 });
 
-$('again').addEventListener('click', (e) => { e.currentTarget.blur(); toTitle(); });
+document.addEventListener('visibilitychange', () => {
+  if (!document.hidden) return;
+  if (run.online && ['play', 'countdown'].includes(screen)) finish();   // 対戦は止められないので、そこまでの記録で確定
+  else if (screen === 'play') show('paused');
+});
+
+function again() {
+  sound.bell();
+  if (room) {
+    toTitle();
+    openLobby();
+    room.setReady(true);
+  } else {
+    toTitle();
+  }
+}
+$('again').addEventListener('click', (e) => { e.currentTarget.blur(); again(); });
 
 $('sound').addEventListener('click', (e) => {
   records.setSound(!records.soundOn());
@@ -249,37 +281,44 @@ function applySound() {
   $('sound').setAttribute('aria-pressed', records.soundOn());
 }
 
-$('info').addEventListener('click', () => {
-  openPanel('遊び方', [
-    '画面のどこでもタップすると、ボールが跳ねます。',
-    'ボールは左右の壁で自動的に跳ね返ります。トゲに触れるとおしまいです。',
-    '10m登るごとに景色の色が変わります。',
-  ].map((text) => Object.assign(document.createElement('p'), { textContent: text })));
-});
+// ---- パネル ----
 
-$('ranking').addEventListener('click', () => {
-  const list = document.createElement('ol');
-  records.top().forEach((r, i) => {
-    const row = document.createElement('li');
-    const date = new Date(r.at);
-    for (const text of [i + 1, formatHeight(r.height), `${date.getMonth() + 1}/${date.getDate()}`]) {
-      row.append(Object.assign(document.createElement('span'), { textContent: text }));
-    }
-    list.append(row);
-  });
-  openPanel('この端末のランキング', [list]);
-});
+const el = (tag, props = {}, ...children) => {
+  const node = Object.assign(document.createElement(tag), props);
+  node.append(...children);
+  return node;
+};
 
 function openPanel(title, nodes) {
   sound.bell();
   $('panel-title').textContent = title;
   $('panel-body').replaceChildren(...nodes);
-  $('panel').showModal();
+  if (!$('panel').open) $('panel').showModal();
 }
 $('close').addEventListener('click', () => { sound.bell(); $('panel').close(); });
 
-$('share').addEventListener('click', async () => {
-  const text = `${TITLE} で ${$('final').textContent} 登りました！`;
+$('info').addEventListener('click', () => {
+  openPanel('遊び方', [
+    '画面のどこでもタップすると、ボールが跳ねます。',
+    'ボールは左右の壁で自動的に跳ね返ります。トゲに触れるとおしまいです。',
+    'GHOST：過去のプレイと同じコースで競争します。結果画面の共有ボタンで、友達に自分のゴーストを送れます。',
+    'ONLINE：同じ部屋番号の人と60秒の対戦。落ちた高さ、または時間切れの高さで勝敗が決まります。',
+  ].map((text) => el('p', { textContent: text })));
+});
+
+$('ranking').addEventListener('click', () => {
+  openPanel('この端末のランキング', [el('ol', {}, ...records.top().map((r, i) => {
+    const date = new Date(r.at);
+    return el('li', {}, ...[i + 1, formatHeight(r.height), `${date.getMonth() + 1}/${date.getDate()}`]
+      .map((text) => el('span', { textContent: text })));
+  }))]);
+});
+
+$('share').addEventListener('click', () => shareGhost(lastReplay));
+
+async function shareGhost(replay) {
+  const code = toCode({ ...replay, name: records.name() });
+  const text = `${TITLE} で ${formatHeight(replay.height)} 登りました！\nGHOST にこのメッセージを貼り付けると対戦できます\n${code}`;
   try {
     await navigator.share({ text });
     return;
@@ -288,25 +327,174 @@ $('share').addEventListener('click', async () => {
   }
   try {
     await navigator.clipboard.writeText(text);
-    toast('スコアをコピーしました');
+    toast('コピーしました。友達に送ってください');
   } catch {
-    toast('この画面では共有できません');
+    openPanel('この文章を友達に送ってください', [el('textarea', { value: text, readOnly: true, rows: 6, ariaLabel: '共有する文章' })]);
   }
-});
+}
 
 let toastTimer;
 function toast(text) {
   $('toast').textContent = text;
   $('toast').classList.add('on');
+  if ($('toast').showPopover) {                // ダイアログより手前に出す
+    if ($('toast').matches(':popover-open')) $('toast').hidePopover();
+    $('toast').showPopover();
+  }
   clearTimeout(toastTimer);
-  toastTimer = setTimeout(() => $('toast').classList.remove('on'), 1800);
+  toastTimer = setTimeout(hideToast, 2200);
 }
+function hideToast() {
+  $('toast').classList.remove('on');
+  $('toast').hidePopover?.();
+}
+
+// ---- ゴースト対戦 ----
+
+function nameField() {
+  const input = el('input', {
+    id: 'name', value: records.name(), maxLength: 10, placeholder: 'プレイヤー', autocomplete: 'off',
+  });
+  input.addEventListener('input', () => records.setName(input.value.trim()));
+  return el('label', { textContent: 'あなたの名前' }, input);
+}
+
+$('ghost').addEventListener('click', openGhosts);
+function openGhosts() {
+  const row = (label, replay, ...extra) => el('div', { className: 'row' },
+    el('button', {
+      className: 'pick',
+      onclick() {
+        ghost = { ...replay, name: label };
+        $('panel').close();
+        sound.bell();
+        toTitle();
+      },
+    }, el('span', { textContent: label }), el('span', { textContent: formatHeight(replay.height) })), ...extra);
+
+  const send = (replay) => el('button', { className: 'side', textContent: '送る', onclick: () => shareGhost(replay) });
+  const best = records.bestReplay();
+  const latest = records.lastReplay();
+  const mine = [
+    best && row('自分のベスト', best, send(best)),
+    latest && row('直前のプレイ', latest, send(latest)),
+  ].filter(Boolean);
+  const friends = records.friends().map((replay) => row(replay.name, replay, el('button', {
+    className: 'side', textContent: '消す',
+    onclick() { records.removeFriend(replay); openGhosts(); },
+  })));
+
+  const input = el('textarea', { id: 'code', rows: 2, placeholder: '友達から届いた文章を貼り付け', ariaLabel: '友達のゴースト' });
+  openPanel('ゴースト対戦', [
+    ...(mine.length ? mine : [el('p', { textContent: '1回遊ぶと、自分のゴーストと対戦できるようになります。' })]),
+    ...friends,
+    input,
+    el('button', {
+      textContent: '友達のゴーストを追加',
+      onclick() {
+        const replay = fromCode(input.value);
+        if (!replay) return toast('ゴーストを読み取れませんでした');
+        records.addFriend(replay);
+        openGhosts();
+        toast(`${replay.name} のゴーストを追加しました`);
+      },
+    }),
+    nameField(),
+  ]);
+}
+$('solo').addEventListener('click', () => { sound.bell(); ghost = null; toTitle(); });
+
+// ---- オンライン対戦 ----
+
+$('online').addEventListener('click', () => { sound.bell(); openLobby(); });
+
+function openLobby() {
+  drawLobby();
+  if (!$('lobby').open) $('lobby').showModal();
+}
+
+function drawLobby(status = '') {
+  $('lobby-title').textContent = room ? `部屋 ${room.code}` : 'オンライン対戦';
+  if (room) return drawRoom();
+  const code = el('input', { id: 'room-code', inputMode: 'numeric', maxLength: 4, placeholder: '4桁の番号', autocomplete: 'off', ariaLabel: '部屋番号' });
+  $('lobby-body').replaceChildren(
+    nameField(),
+    el('button', { textContent: '部屋をつくる', onclick: () => enter(randomCode()) }),
+    el('div', { className: 'row' }, code, el('button', {
+      className: 'side', textContent: '入る',
+      onclick() {
+        const value = code.value.normalize('NFKC').trim();
+        if (/^\d{4}$/.test(value)) enter(value);
+        else toast('4桁の番号を入れてください');
+      },
+    })),
+    el('p', { className: 'status', textContent: status }),
+  );
+  $('lobby-leave').textContent = 'とじる';
+}
+
+let drawn = '';
+function drawRoom() {
+  const members = room.members();
+  // 相手のプレイ中は通知が毎秒何十回も届く。表示が変わるときだけ作り直す（ボタンを押せなくしないため）
+  const state = JSON.stringify([room.code, room.ready, members.map((m) => [m.peer, m.name, m.ready, m.playing])]);
+  if (state === drawn && $('lobby-body').querySelector('ol')) return;
+  drawn = state;
+  const text = members.length < 2
+    ? `友達に部屋番号 ${room.code} を伝えて、このゲームの ONLINE から入ってもらってください。`
+    : room.ready ? '全員の準備ができると始まります。' : '準備ができたら押してください。';
+  $('lobby-body').replaceChildren(
+    el('ol', {}, ...members.map((m) => el('li', {},
+      el('span', { textContent: m.ready ? '●' : '○' }),
+      el('span', { textContent: m.me ? `${m.name}（あなた）` : m.name }),
+      el('span', { textContent: m.playing ? '対戦中' : m.ready ? '準備OK' : '待機中' })))),
+    el('p', { textContent: text }),
+    el('button', { textContent: room.ready ? '準備をやめる' : '準備OK', onclick() { sound.bell(); room.setReady(!room.ready); } }),
+  );
+  $('lobby-leave').textContent = '部屋を出る';
+}
+
+function setRoom(value) {
+  room = value;
+  stage.toggleAttribute('data-room', !!room);
+}
+
+let entering = false;
+async function enter(code) {
+  if (entering) return;
+  entering = true;
+  sound.bell();
+  drawLobby('接続しています…');
+  let joined = null;
+  let failure = 'ここではオンライン対戦を使えません。Claude にログインして、このゲームのページを開いてください。';
+  try {
+    joined = await Room.join(code, records.name(), {
+      onChange: () => { if (room && $('lobby').open) drawRoom(); },
+      onStart: startMatch,
+      onLost: () => { setRoom(null); toast('接続が切れました'); if ($('lobby').open) drawLobby(); },
+    });
+  } catch {
+    failure = '接続できませんでした。少し待ってからもう一度お試しください。';
+  }
+  entering = false;
+  if (joined && !$('lobby').open) return joined.leave();   // 接続を待つ間に閉じられた
+  setRoom(joined);
+  drawLobby(room ? '' : failure);
+}
+
+function leaveLobby() {
+  sound.bell();
+  room?.leave();
+  setRoom(null);
+  $('lobby').close();
+}
+$('lobby-leave').addEventListener('click', leaveLobby);
+$('lobby').addEventListener('cancel', (e) => { e.preventDefault(); leaveLobby(); });
+$('exit').addEventListener('click', () => { leaveLobby(); toTitle(); });
 
 // ---- 起動 ----
 
-new ResizeObserver(resize).observe(stage);
-resize();
 applySound();
-reset();
+toTitle();
 requestAnimationFrame((now) => { last = now; frame(now); });
 navigator.serviceWorker?.register('sw.js').catch(() => {});   // オフライン用。使えない環境では何もしない
