@@ -1,0 +1,64 @@
+/* --u は画面幅の1/36（ボールの半径と同じ長さ）、--line はボールが追従される高さ。game.js が設定する */
+* { box-sizing: border-box; margin: 0; }
+html, body { height: 100%; overflow: hidden; overscroll-behavior: none; background: #8d8d8d; }
+body {
+  color: #fff;
+  font: 400 16px/1.6 "M PLUS Rounded 1c", "Hiragino Maru Gothic ProN", system-ui, sans-serif;
+  user-select: none; -webkit-user-select: none; -webkit-touch-callout: none;
+  -webkit-tap-highlight-color: transparent;
+}
+#stage { position: fixed; inset: 0; overflow: hidden; touch-action: none; cursor: pointer; }
+#view { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+
+#score {
+  position: absolute; line-height: 1; font-size: calc(2.05 * var(--u));
+  top: max(7.1 * var(--u), env(safe-area-inset-top) + 1.5 * var(--u));
+  right: calc(50% - 14.9 * var(--u));
+  pointer-events: none;
+}
+[data-screen=result] #score { visibility: hidden; }
+
+.screen { position: absolute; inset: 0; opacity: 0; visibility: hidden; pointer-events: none; transition: opacity .3s, visibility .3s; }
+[data-screen=title] .title, [data-screen=result] .result, [data-screen=paused] .paused { opacity: 1; visibility: visible; transition: none; }
+.screen p, .screen h1 { position: absolute; inset-inline: 0; text-align: center; font-weight: 400; transform: translateY(-50%); }
+.screen .big { top: calc(var(--line) - 14.65 * var(--u)); font-size: calc(3.05 * var(--u)); line-height: 1; }
+.screen .hint { top: calc(var(--line) + 26.1 * var(--u)); font-size: calc(1.5 * var(--u)); line-height: 1; }
+.screen .best { top: calc(var(--line) - 7.7 * var(--u)); font-size: calc(1.5 * var(--u)); line-height: 1.35; }
+
+button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; touch-action: manipulation; }
+button:focus-visible { outline: 2px solid #f0f; outline-offset: 2px; border-radius: 8px; }
+.icon {
+  position: absolute; display: grid; place-items: center; pointer-events: auto;
+  width: max(44px, 5 * var(--u)); aspect-ratio: 1; transform: translate(-50%, -50%);
+}
+.icon svg { fill: currentColor; width: calc(var(--size) * var(--u)); aspect-ratio: 1; }
+.icon:active { opacity: .6; }
+#sound, #info { --size: 2.1; top: calc(var(--line) + 34.1 * var(--u)); }
+#sound { left: calc(50% - 16 * var(--u)); }
+#info { left: calc(50% + 16 * var(--u)); }
+#sound[aria-pressed=false] #waves, #sound[aria-pressed=true] #mute { display: none; }
+#share, #again, #ranking { --size: 4; top: calc(var(--line) + 26 * var(--u)); }
+#share { left: calc(50% - 11 * var(--u)); }
+#again { left: 50%; }
+#ranking { left: calc(50% + 11 * var(--u)); }
+
+#fade { position: absolute; inset: 0; background: #000; opacity: 0; pointer-events: none; transition: opacity .25s linear; }
+#fade.on { opacity: 1; }
+#toast {
+  position: absolute; left: 50%; top: calc(var(--line) + 18 * var(--u)); transform: translateX(-50%);
+  padding: 8px 16px; border-radius: 99px; background: #fff; color: #333; font-weight: 400; font-size: 14px;
+  white-space: nowrap; opacity: 0; pointer-events: none; transition: opacity .2s;
+}
+#toast.on { opacity: 1; }
+
+dialog {
+  margin: auto; width: min(320px, 86vw); max-height: 80%; overflow: auto; padding: 24px;
+  border: 0; border-radius: 6px; background: #fff; color: #333; font-weight: 400; cursor: default;
+}
+dialog::backdrop { background: #0009; }
+dialog h2 { font-size: 22px; font-weight: 400; line-height: 1.3; margin-bottom: 12px; }
+dialog p + p { margin-top: 10px; }
+dialog ol { padding: 0; list-style: none; }
+dialog li { display: grid; grid-template-columns: 2em 1fr auto; padding: 6px 0; border-bottom: 1px solid #ddd; font-variant-numeric: tabular-nums; }
+dialog li span:last-child { color: #666; }
+dialog button { display: block; width: 100%; min-height: 48px; margin-top: 20px; border-radius: 6px; background: #4b4b4b; color: #fff; }

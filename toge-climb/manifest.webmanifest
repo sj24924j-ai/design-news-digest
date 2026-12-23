@@ -1,0 +1,14 @@
+{
+  "name": "TOGE CLIMB",
+  "short_name": "TOGE CLIMB",
+  "start_url": "./",
+  "scope": "./",
+  "display": "fullscreen",
+  "orientation": "portrait",
+  "background_color": "#4b4b4b",
+  "theme_color": "#8d8d8d",
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }
+  ]
+}
