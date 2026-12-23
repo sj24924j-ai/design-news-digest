@@ -99,11 +99,17 @@ def main() -> None:
     ap.add_argument("--script", required=True, help="台本ファイル（stories/*.json）")
     ap.add_argument("--engine", choices=["openjtalk", "voicevox"])
     ap.add_argument("--style", type=int, help="VOICEVOX のスタイルID（省略時は script.json の voice.style）")
+    ap.add_argument("--out", default=str(ROOT / "public"), help="出力先フォルダ（既定: public）")
     ap.add_argument("--voicevox-dir", default=str(VOICEVOX_DIR))
     args = ap.parse_args()
 
     script = json.loads(Path(args.script).read_text(encoding="utf-8"))
     voice = script.get("voice", {})
+    timing = script.get("timing", {})  # 間の長さは台本ごとに変えられる
+    lead_in = float(timing.get("lead_in", LEAD_IN))
+    line_gap = float(timing.get("line_gap", LINE_GAP))
+    scene_gap = float(timing.get("scene_gap", SCENE_GAP))
+    tail = float(timing.get("tail", TAIL))
     engine = args.engine or voice.get("engine", "openjtalk")
     speed = float(voice.get("speed", 1.0))
     tts = (
@@ -112,19 +118,19 @@ def main() -> None:
         else OpenJTalk(speed)
     )
 
-    chunks: list[np.ndarray] = [np.zeros(int(LEAD_IN * SR))]
-    t = LEAD_IN
+    chunks: list[np.ndarray] = [np.zeros(int(lead_in * SR))]
+    t = lead_in
     scenes_out = []
     for si, scene in enumerate(script["scenes"]):
         if si > 0:
-            chunks.append(np.zeros(int(SCENE_GAP * SR)))
-            t += SCENE_GAP
+            chunks.append(np.zeros(int(scene_gap * SR)))
+            t += scene_gap
         scene_start = t
         lines_out = []
         for li, line in enumerate(scene["lines"]):
             if li > 0:
-                chunks.append(np.zeros(int(LINE_GAP * SR)))
-                t += LINE_GAP
+                chunks.append(np.zeros(int(line_gap * SR)))
+                t += line_gap
             audio = tts(line.get("say", line["text"])).astype(np.float32)
             dur = len(audio) / SR
             lines_out.append({**line, "start": round(t, 3), "duration": round(dur, 3)})
@@ -133,8 +139,8 @@ def main() -> None:
             t += dur
         scenes_out.append({**scene, "lines": lines_out, "start": round(scene_start, 3)})
 
-    chunks.append(np.zeros(int(TAIL * SR)))
-    t += TAIL
+    chunks.append(np.zeros(int(tail * SR)))
+    t += tail
     # 各シーンの終わり = 次のシーンの始まり（最後は動画の終わり）
     for a, b in zip(scenes_out, scenes_out[1:]):
         a["end"] = b["start"]
@@ -145,13 +151,13 @@ def main() -> None:
     if peak > 0:
         audio = audio / peak * 0.89  # 約 -1 dBFS に正規化
 
-    pub = ROOT / "public"
-    pub.mkdir(exist_ok=True)
+    pub = Path(args.out)
+    pub.mkdir(parents=True, exist_ok=True)
     sf.write(pub / "narration.wav", audio, SR, subtype="PCM_16")
     timeline = {"title": script["title"], "engine": engine, "voice_credit": tts.credit, "duration": round(t, 3), "scenes": scenes_out}
     (pub / "timeline.json").write_text(json.dumps(timeline, ensure_ascii=False, indent=2), encoding="utf-8")
     print(f"声: {tts.credit}")
-    print(f"ナレーション {t:.1f} 秒 → public/narration.wav, public/timeline.json")
+    print(f"ナレーション {t:.1f} 秒 → {pub}/narration.wav, timeline.json")
 
 
 if __name__ == "__main__":

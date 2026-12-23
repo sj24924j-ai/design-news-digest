@@ -64,6 +64,18 @@ curl -sSfL https://github.com/r9y9/open_jtalk/releases/download/v1.11.1/open_jta
 声の聴き比べ: `npm run voices` → `out/voices/compare.mp4`。
 スタイルIDと声の対応は voicevox_vvm の README の対応表を参照。
 
+## 「もしも○○だったら」縦型ショート
+
+`npm run moon` で「もしも月が突然消えたら？」（1080×1920、約85秒）を `out/whatif-moon.mp4` に書き出します。
+
+- 台本: `stories/whatif-moon.json`。`text` の `*…*` は字幕で金色になり、`stamp` は「○○後」の見出し、`cue` は映像と効果音を合わせる目印です
+- 映像: `src/shorts/moon/`（宇宙は three.js、地上と海は SVG）。題材ごとに場面を描き起こします
+- 素材: `tools/space_textures.py` が月面と天の川を生成します。地球は npm の three-globe に入っている NASA の画像です
+- 音: `tools/moon_sound.py` がBGMと効果音を生成し、声と混ぜます。声がBGMより何dB大きいかも表示します
+- Python の `scipy` と `pillow` も必要です（`.venv/bin/pip install scipy pillow`）
+
+根拠にした数字: 潮はおよそ3分の1（[Popular Science](https://www.popsci.com/what-would-happen-if-moon-suddenly-disappeared)）、地軸の揺れ幅12〜38度（[NASA NTRS](https://ntrs.nasa.gov/citations/20040068133)）と最大約85度（Laskar ほか 1993）、年3.8cm（[NASA JPL](https://www.jpl.nasa.gov/news/apollo-11-experiment-continues-to-return-valuable-data/)）。
+
 ## ニュース台本を作るときの注意
 
 - 事実は各社の公式発表（ブログ・プレスリリース・規制当局の発表）で確かめ、`source` に出典を書く。
