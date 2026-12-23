@@ -14,16 +14,24 @@ export const TitleBar: React.FC<{ rows: [string, string]; p: number }> = ({ rows
     <div style={{ ...base, position: "absolute", left: 0, right: 0, top: 128, textAlign: "center", fontSize: 50, opacity: p }}>{rich(rows.join(""))}</div>
   </>
 );
-/** 消えるまで／消えてからの時計。d: できごとからの秒（負なら前）。 */
-export const Clock: React.FC<{ d: number; rate: number; before: string; after: string; top: number }> = ({ d, rate, before, after, top }) => {
-  const s = d < 0 ? -d : d * rate, hit = d < 0 ? 0 : 1 - ease(d, 0, 0.45);
+/** 時計の表示。tag は「スロー ×0.25」など。since: できごとからの秒（直後だけ金色で大きく見せる）。 */
+export type ClockFace = { label: string; value: string; unit?: string; tag?: string; since?: number };
+export const Clock: React.FC<{ face: ClockFace; top: number }> = ({ face: { label, value, unit = "秒", tag, since }, top }) => {
+  const hit = since === undefined || since < 0 ? 0 : 1 - ease(since, 0, 0.45);
   return (
     <div style={{ position: "absolute", left: 64, top, fontVariantNumeric: "tabular-nums" }}>
-      <div style={{ ...base, fontSize: 36, display: "flex", alignItems: "center", gap: 18 }}>{d < 0 ? before : after}{d >= 0 ? <span style={{ fontSize: 30, padding: "2px 14px 4px", borderRadius: 99, background: "rgba(10,18,52,.72)", textShadow: "none", color: "#CFE0FF" }}>スロー ×{rate}</span> : null}</div>
-      <div style={{ ...base, fontSize: 118, lineHeight: 1.08, transformOrigin: "left center", transform: `scale(${1 + hit * 0.25})`, color: hit > 0.02 ? HOT : "#fff" }}>{s.toFixed(2)}<span style={{ fontSize: 56, marginLeft: 10 }}>秒</span></div>
+      <div style={{ ...base, fontSize: 36, display: "flex", alignItems: "center", gap: 18 }}>{label}{tag ? <span style={{ fontSize: 30, padding: "2px 14px 4px", borderRadius: 99, background: "rgba(10,18,52,.72)", textShadow: "none", color: "#CFE0FF" }}>{tag}</span> : null}</div>
+      <div style={{ ...base, fontSize: 118, lineHeight: 1.08, transformOrigin: "left center", transform: `scale(${1 + hit * 0.25})`, color: hit > 0.02 ? HOT : "#fff" }}>{value}<span style={{ fontSize: 56, marginLeft: 10 }}>{unit}</span></div>
     </div>
   );
 };
+/** 横に伸びる目盛り（気圧・水位など）。 */
+export const Gauge: React.FC<{ label: string; k: number; value: string; o: number; top?: number; color?: string }> = ({ label, k, value, o, top = 560, color = "#7FE9FF" }) => (
+  <div style={{ position: "absolute", left: 64, top, width: 500, opacity: o }}>
+    <div style={{ ...base, fontSize: 36, display: "flex", justifyContent: "space-between", alignItems: "baseline" }}><span>{label}</span><span style={{ fontSize: 60, color, fontVariantNumeric: "tabular-nums" }}>{value}</span></div>
+    <div style={{ height: 26, borderRadius: 13, background: "rgba(10,18,52,.75)", border: "3px solid #fff", overflow: "hidden", marginTop: 4 }}><div style={{ height: "100%", width: `${100 * k}%`, background: color }} /></div>
+  </div>
+);
 export const Place: React.FC<{ text: string; t: number; top: number }> = ({ text, t, top }) => {
   const p = ease(t, 0.05, 0.35);
   return (
@@ -33,14 +41,16 @@ export const Place: React.FC<{ text: string; t: number; top: number }> = ({ text
     </div>
   );
 };
+/** いちばん長い行が画面に収まる大きさ。 */
+const fit = (s: string, max: number) => Math.min(max, 950 / Math.max(...s.replaceAll("*", "").split("\n").map((x) => x.length)));
 /** 大きな字幕と、理由をそえる小さな字幕。 */
 export const TwoCaption: React.FC<{ line: Line | undefined; t: number }> = ({ line, t }) => {
   if (!line) return null;
   const p = ease(t, line.start - 0.05, 0.22), q = ease(t, line.start + 0.45, 0.3), sub = line.sub;
   return (
     <div lang="ja" style={{ position: "absolute", left: 60, right: 60, top: 1262, textAlign: "center" }}>
-      <div style={{ ...base, fontSize: 76, lineHeight: 1.28, opacity: p, transform: `scale(${0.9 + 0.1 * p})` }}>{rich(line.text)}</div>
-      {sub ? <div style={{ ...base, fontWeight: 700, fontSize: 43, marginTop: 14, color: "#DCE7FF", opacity: q, transform: `translateY(${14 * (1 - q)}px)` }}>{sub}</div> : null}
+      <div style={{ ...base, fontSize: fit(line.text, 76), lineHeight: 1.28, opacity: p, transform: `scale(${0.9 + 0.1 * p})` }}>{rich(line.text)}</div>
+      {sub ? <div style={{ ...base, fontWeight: 700, fontSize: fit(sub, 43), marginTop: 14, color: "#DCE7FF", opacity: q, transform: `translateY(${14 * (1 - q)}px)` }}>{sub}</div> : null}
     </div>
   );
 };

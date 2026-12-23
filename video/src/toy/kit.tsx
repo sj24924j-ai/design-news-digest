@@ -191,3 +191,32 @@ export const Pines: React.FC<{ at: [number, number, number][]; c?: string; y?: n
   }, [at, c, y]);
   return <><primitive object={cones} /><primitive object={trunks} /></>;
 };
+
+/** 立体の点が、画面のどこ(px)に映るか。名札を付けるのに使う。 */
+export const project = (cam: { pos: V3; look: V3; fov: number }, pt: V3): [number, number] => {
+  const c = new THREE.PerspectiveCamera(cam.fov, 1080 / 1920, 0.05, 900);
+  c.position.set(...cam.pos);
+  c.lookAt(...cam.look);
+  c.updateMatrixWorld();
+  const q = v(pt).project(c);
+  return [540 + q.x * 540, 960 - q.y * 960];
+};
+/** 立っている姿勢。 */
+export const stand = (t: number, k = 0): Pose => ({ hip: 0.89, lh: [0.36, 0.84 + Math.sin(t * 1.6 + k) * 0.01, 0.06], rh: [-0.36, 0.84, 0.06], lf: [0.12, 0.06, 0], rf: [-0.12, 0.06, 0], turn: Math.sin(t * 0.8 + k) * 0.3, tilt: Math.sin(t * 1.1 + k) * 0.05, mouth: "smile" });
+/** 宙に浮いて、手足をばたばたさせる姿勢。 */
+export const floaty = (t: number, k = 0): Pose => ({ hip: 0.82, lh: [0.55, 1.15 + Math.sin(t * 5 + k) * 0.14, 0.18], rh: [-0.55, 1.15 + Math.sin(t * 5 + k + 2) * 0.14, 0.18], lf: [0.22, 0.12 + Math.sin(t * 4 + k) * 0.08, 0.1 + Math.sin(t * 4 + k) * 0.16], rf: [-0.2, 0.12 - Math.sin(t * 4 + k) * 0.08, 0.1 - Math.sin(t * 4 + k) * 0.16], turn: Math.sin(t * 2 + k) * 0.3, mouth: "open", eyes: 1.45, brow: 1.5 });
+/** 地面にしりもちをついた姿勢。 */
+export const sitDown = (t: number, k = 0): Pose => ({ hip: 0.24, lh: [0.4, 0.09, -0.18], rh: [-0.4, 0.09, -0.18], lf: [0.2, 0.1, 0.78], rf: [-0.2, 0.1, 0.74], lean: -0.18, turn: Math.sin(t * 2 + k) * 0.2, mouth: "flat", eyes: 0.5, brow: 1.2 });
+/** 歩く姿勢。hz: 1秒の歩数/2。 */
+export const walk = (t: number, hz = 1.1, k = 0): Pose => {
+  const a = t * hz * 6.283 + k, leg = (x: number): [number, number] => [0.06 + Math.max(0, Math.sin(x)) * 0.16, -Math.cos(x) * 0.27];
+  const [y1, z1] = leg(a), [y2, z2] = leg(a + Math.PI);
+  return { hip: 0.86 + Math.abs(Math.sin(a)) * 0.02, lh: [0.33, 0.86, Math.cos(a) * 0.24], rh: [-0.33, 0.86, -Math.cos(a) * 0.24], lf: [0.11, y1, z1], rf: [-0.11, y2, z2], lean: 0.05, turn: Math.sin(t * 0.7 + k) * 0.2, tilt: Math.sin(a) * 0.03, mouth: "smile" };
+};
+/** 足がつるつる空回りして、あわてる姿勢。 */
+export const slipping = (t: number, k = 0): Pose => {
+  const a = t * 17 + k;
+  return { hip: 0.8, lh: [0.6, 1.2 + Math.sin(t * 13 + k) * 0.22, 0.1], rh: [-0.6, 1.2 - Math.sin(t * 13 + k) * 0.22, 0.1], lf: [0.13, 0.1 + Math.max(0, Math.sin(a)) * 0.24, 0.12 + Math.cos(a) * 0.36], rf: [-0.13, 0.1 + Math.max(0, -Math.sin(a)) * 0.24, 0.12 - Math.cos(a) * 0.36], lean: -0.2 + Math.sin(t * 9) * 0.14, mouth: "open", eyes: 1.5, brow: 1.6 };
+};
+/** しりもちのまま、手を上げてすべっていく姿勢。 */
+export const slideSit = (t: number, k = 0): Pose => ({ hip: 0.22, lh: [0.52, 0.98 + Math.sin(t * 7 + k) * 0.08, 0.1], rh: [-0.52, 0.98 - Math.sin(t * 7 + k) * 0.08, 0.1], lf: [0.24, 0.16, 0.74], rf: [-0.24, 0.2, 0.72], lean: -0.24, nod: 0.1, turn: Math.sin(t * 3 + k) * 0.3, mouth: "open", eyes: 1.4, brow: 1.5 });

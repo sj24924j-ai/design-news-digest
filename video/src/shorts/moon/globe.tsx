@@ -171,7 +171,7 @@ export const Earth: React.FC<EarthProps & { tex: THREE.Texture[] }> = ({ tex, po
   );
 };
 
-const Moon: React.FC<MoonProps & { tex: THREE.Texture[] }> = ({ tex, pos, r, spin = 0, sun, glow = 0, fade = 1 }) => {
+export const Moon: React.FC<MoonProps & { tex: THREE.Texture[] }> = ({ tex, pos, r, spin = 0, sun, glow = 0, fade = 1 }) => {
   const u = useMemo(() => ({ color: { value: tex[5] }, bump: { value: tex[6] }, sun: { value: new THREE.Vector3() }, glow: { value: 0 }, fade: { value: 1 } }), [tex]);
   const mat = useMemo(() => shader(u, VERT, MOON_FRAG, { transparent: true }), [u]);
   u.sun.value.set(...sun);

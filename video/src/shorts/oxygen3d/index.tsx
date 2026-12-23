@@ -54,7 +54,7 @@ export const Oxygen3D: React.FC<{ timeline: Timeline | null }> = ({ timeline }) 
       <AbsoluteFill style={{ background: "#050A24", opacity: q > 0 ? 0.55 * Math.exp(-q * 5) : 0 }} />
       {s.over?.(t - s.from)}
       <TitleBar rows={["もしも*酸素*が", "*5秒だけ*消えたら？"]} p={title} />
-      <Clock d={q} rate={RATE} before="酸素が消えるまで" after="酸素が消えてから" top={500 - 290 * title} />
+      <Clock face={q < 0 ? { label: "酸素が消えるまで", value: (-q).toFixed(2) } : { label: "酸素が消えてから", value: (q * RATE).toFixed(2), tag: `スロー ×${RATE}`, since: q }} top={500 - 290 * title} />
       <Place text={s.place} t={i === 0 ? 1 : t - placeFrom} top={690 - 290 * title} />
       {hook ? null : <TwoCaption line={line} t={t} />}
       {hook ? <div style={{ position: "absolute", left: 0, right: 0, top: 1480, textAlign: "center", fontFamily: FONT, fontWeight: 700, fontSize: 32, color: "#DCE7FF", textShadow: "0 0 10px rgba(8,14,40,.9)" }}>※もしもの話です。実際には起きません</div> : null}
