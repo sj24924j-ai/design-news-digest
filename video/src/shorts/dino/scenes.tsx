@@ -197,7 +197,7 @@ const Now: React.FC<P> = ({ scene, t }) => {
         <g transform="translate(540 940)"><rect x={-170} y={-300} width={340} height={600} rx={46} fill="#0A0D16" stroke="#8C9AB8" strokeWidth={9} opacity={1 - 0.75 * v} /><g opacity={1 - v}><rect x={-148} y={-270} width={296} height={540} rx={24} fill="#243A5E" /><g transform="translate(-20 170) scale(.44)"><Rex x={0} y={0} w={t * 3} c="#8AB85E" d="#5E8A3E" /></g><rect x={-120} y={214} width={240} height={10} rx={5} fill="#fff" opacity={0.3} /><rect x={-120} y={214} width={150} height={10} rx={5} fill="#E5382F" /><text textAnchor="middle" y={-176} fontSize={42} fontWeight={900} fill="#fff" fontFamily="Noto Sans JP">もしも恐竜が</text></g>
           {v > 0 ? <rect x={-150} y={-3} width={300 * (1 - v)} height={6} fill="#fff" /> : null}</g>
       </Svg><Label x={540} y={940} o={v} size={92}>なし</Label></AbsoluteFill> : null}
-      <Label x={540} y={520} o={smooth(t, 1.0, 1.4) * (1 - smooth(t, o - 0.2, o + 0.1))} size={150} color={GOLD}>人類 0人</Label>
+      <Label x={540} y={440} o={smooth(t, 1.0, 1.4) * (1 - smooth(t, o - 0.2, o + 0.1))} size={150} color={GOLD}>人類 0人</Label>
       <Label x={860} y={1130} o={smooth(t, o + 1.3, o + 1.7) * (1 - z)} size={54}>祖先たち</Label>
     </AbsoluteFill>
   );
@@ -270,6 +270,7 @@ const End: React.FC<P> = ({ scene, t }) => {
   const s = cueAt(scene, "shadow"), k = smooth(t, s, s + 1.3);
   return (
     <AbsoluteFill style={{ background: "linear-gradient(#F3DFC0, #E4C49A)" }}>
+      <AbsoluteFill style={{ transform: `scale(${1 + t * 0.006})`, transformOrigin: "540px 860px" }}>
       <Svg>
         <defs><linearGradient id="mk2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#8CCBEA" /><stop offset="1" stopColor="#FFE9BE" /></linearGradient><clipPath id="win"><rect x={60} y={400} width={500} height={690} rx={10} /></clipPath></defs>
         <g clipPath="url(#win)"><rect x={60} y={400} width={500} height={690} fill="url(#mk2)" /><circle cx={200} cy={560} r={62} fill="#FFFBE0" /><g transform="translate(-260 -40)"><Hills base={1090} far="#A9CBC0" near="#7FB08E" trees="#4F8A62" seed={3} /></g></g>
@@ -281,7 +282,7 @@ const End: React.FC<P> = ({ scene, t }) => {
         <Sparrow x={330} y={1000} s={0.98} t={t} />
         <rect x={0} y={1250} width={1080} height={680} fill="#B98A5A" /><rect x={0} y={1250} width={1080} height={16} fill="#fff" opacity={0.4} />
         <Flakes n={20} t={t} vx={20} vy={-10} color="#fff" r={5} seed={6} o={0.6} />
-      </Svg>
+      </Svg></AbsoluteFill>
     </AbsoluteFill>
   );
 };

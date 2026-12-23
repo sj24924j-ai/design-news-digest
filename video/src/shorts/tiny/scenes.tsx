@@ -232,6 +232,7 @@ const Return: React.FC<P> = ({ scene, t }) => {
   const Cell: React.FC<{ x: number; y: number; r: number }> = ({ x, y, r }) => <g><ellipse cx={x} cy={y} rx={r} ry={r * 0.86} fill="#D8392F" /><ellipse cx={x} cy={y} rx={r * 0.52} ry={r * 0.42} fill="#A8231F" /><ellipse cx={x - r * 0.4} cy={y - r * 0.5} rx={r * 0.22} ry={r * 0.12} fill="#fff" opacity={0.5} /></g>;
   return (
     <AbsoluteFill style={{ background: "linear-gradient(#1E2B50, #3C5480 58%, #131B30)" }}>
+      <AbsoluteFill style={{ transform: `scale(${1 + t * 0.006})`, transformOrigin: "540px 860px" }}>
       <Svg>
         <path d="M 0 1920 V 1190 H 1080 V 1920 Z" fill="#1A243E" />
         {/* ゾウ */}
@@ -242,7 +243,7 @@ const Return: React.FC<P> = ({ scene, t }) => {
         {[[320, 1], [800, 0]].map(([x, big], i) => <g key={i} opacity={k} transform={`translate(${x} 600) scale(${0.7 + 0.3 * k})`}><circle r={185} fill="#3A0E14" stroke="#fff" strokeWidth={14} />
           <g opacity={1 - m}><Cell x={0} y={0} r={96} /></g>
           <g opacity={m}>{big ? dots.map(([a, b, d], j) => d < m ? <circle key={j} cx={a * 168} cy={b * 168} r={10} fill={j % 2 ? "#E5483F" : "#C93028"} /> : null) : [[-60, -20], [40, -70], [70, 40], [-20, 80], [0, 0]].map(([a, b]) => <circle key={a} cx={a} cy={b} r={10} fill="#E5483F" />)}</g></g>)}
-      </Svg>
+      </Svg></AbsoluteFill>
       <Label x={560} y={600} o={k * (1 - m)} size={110} color={GOLD}>≒</Label><Label x={560} y={600} o={m} size={110} color={GOLD}>≫</Label>
       <Label x={320} y={840} o={k} size={52}>ゾウ</Label><Label x={800} y={840} o={k} size={52}>ネズミ</Label>
     </AbsoluteFill>

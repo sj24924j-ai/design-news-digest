@@ -126,6 +126,7 @@ const Food: React.FC<P> = ({ scene, t }) => {
   const gl = smooth(t, r, r + 0.4);
   return (
     <AbsoluteFill style={{ background: "linear-gradient(#F3E2C4, #E9CFA6 50%, #A9713F 50.2%, #7E5230)" }}>
+      <AbsoluteFill style={{ transform: `scale(${1 + t * 0.006})`, transformOrigin: "540px 860px" }}>
       <Svg>
         <path d="M -20 960 H 1100 V 1010 H -20 Z" fill="#C48A54" />
         {[0, 1, 2, 3, 4, 5].map((i) => <path key={i} d={`M -20 ${1060 + i * 70} H 1100`} stroke="#8A5A34" strokeWidth={5} opacity={0.5} />)}
@@ -142,7 +143,7 @@ const Food: React.FC<P> = ({ scene, t }) => {
           <g transform={`translate(330 1080) scale(${1.15 + gl * 0.16})`}><path d="M -110 -30 Q -96 -120 0 -124 Q 96 -120 110 -30 Z" fill="#fff" />{Array.from({ length: 22 }, (_, i) => <ellipse key={i} cx={-80 + ((i * 37) % 160)} cy={-44 - ((i * 23) % 60)} rx={9} ry={5} fill="#E9E9E2" transform={`rotate(${i * 40} ${-80 + ((i * 37) % 160)} ${-44 - ((i * 23) % 60)})`} />)}<path d="M -128 -34 H 128 Q 116 80 46 96 H -46 Q -116 80 -128 -34 Z" fill="#2F5F9A" /><path d="M -122 -6 H 122" stroke="#fff" strokeWidth={8} /></g>
           <g transform={`translate(760 1080) scale(${1.15 + gl * 0.16})`}><path d="M -140 70 V -30 Q -170 -110 -80 -116 H 80 Q 170 -110 140 -30 V 70 Q 140 90 120 90 H -120 Q -140 90 -140 70 Z" fill="#C98438" /><path d="M -116 64 V -30 Q -136 -90 -70 -92 H 70 Q 136 -90 116 -30 V 64 Z" fill="#F6DDB0" /></g>
         </g>
-      </Svg>
+      </Svg></AbsoluteFill>
       <Label x={540} y={690} o={num} size={150}>{v}<span style={{ fontSize: 80 }}>%</span></Label>
       <Label x={540} y={440} o={num} size={50}>影響を受ける作物の種類</Label>
       <Label x={540} y={480} o={smooth(t, l, l + 0.4) * (1 - smooth(t, r - 0.2, r))} size={104} color="#FF8A70">大きく減る？</Label>

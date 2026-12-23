@@ -113,7 +113,7 @@ const Jump: React.FC<P> = ({ scene, t }) => {
       </Svg>
       <Label x={270} y={430} size={60}>地球</Label><Label x={810} y={430} size={60}>火星</Label>
       <Label x={270} y={540} size={104}>100%</Label><Label x={810} y={540} size={104} color={GOLD}>{v}%</Label>
-      <Label x={810} y={G - 130 / 0.38 - 46} o={smooth(t, j + 1.0, j + 1.4)} size={50} color={GOLD}>約2.6倍</Label>
+      <Label x={810} y={G + 40} o={smooth(t, j + 1.0, j + 1.4)} size={50} color={GOLD}>約2.6倍</Label>
     </AbsoluteFill>
   );
 };
@@ -184,7 +184,7 @@ const Wait: React.FC<P> = ({ scene, t }) => {
         {tr > 0 ? <circle cx={S[0]} cy={S[1]} r={17} fill="#fff" stroke={GOLD} strokeWidth={7} /> : null}
       </Svg>
       <Label x={540} y={455} o={smooth(t, 0.2, 0.6) * (1 - z)} size={108} color={GOLD}>{t < r - 0.1 ? <><span style={{ fontSize: 60, color: "#fff" }}>約</span>{mo}<span style={{ fontSize: 60, color: "#fff" }}>か月</span></> : <><span style={{ fontSize: 60, color: "#fff" }}>＋約</span>{Math.round(7 * tr)}<span style={{ fontSize: 60, color: "#fff" }}>か月の旅</span></>}</Label>
-      {z > 0 ? <AbsoluteFill style={{ opacity: z }}><Sky from="#141020" to="#8E5A42" stars={0.8} /><Svg><Ground base={1160} dusk={0.62} /><Hab x={780} y={1235} s={1.15} lit={1} /><Astro x={330} y={1120} s={1.3} w={0.2} />
+      {z > 0 ? <AbsoluteFill style={{ opacity: z }}><Sky from="#141020" to="#8E5A42" stars={0.8} /><Svg><Ground base={1160} dusk={0.62} /><Hab x={780} y={1235} s={1.15} lit={1} /><Flakes n={90} t={t} vx={-300} vy={24} color="#E8C4A4" r={7} seed={3} o={0.6} /><Astro x={330} y={1120} s={1.3} w={0.2} />
         {Array.from({ length: 36 }, (_, i) => { const x = 146 + (i % 12) * 66, yy = 640 + Math.floor(i / 12) * 78; return <g key={i} opacity={i < 33 ? 1 : 0.35}><rect x={x} y={yy} width={56} height={64} rx={8} fill="#F4EAD2" /><rect x={x} y={yy} width={56} height={15} rx={6} fill="#A8452F" />{i < n ? <path d={`M ${x + 13} ${yy + 25} l 30 28 m 0 -28 l -30 28`} stroke="#D9372F" strokeWidth={8} strokeLinecap="round" /> : null}</g>; })}
       </Svg><Label x={540} y={500} size={170} color={GOLD}><span style={{ fontSize: 80, color: "#fff" }}>約</span>{n}<span style={{ fontSize: 80, color: "#fff" }}>か月</span></Label></AbsoluteFill> : null}
     </AbsoluteFill>
