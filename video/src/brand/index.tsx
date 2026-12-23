@@ -9,7 +9,7 @@ import { FONT, GOLD } from "../shorts/moon/hud";
 import { Hero, Mol } from "../shorts/props";
 import { rand } from "../shorts/util";
 
-const TAG = "「もしも○○だったら？」を、約75秒で。";
+const TAG = "「もしも○○だったら？」を、約1分で。";
 
 /** 3Dの地球を、半径 r の丸として (x, y) に置く。 */
 const Globe: React.FC<{ x: number; y: number; r: number; spin: number; bright?: number }> = ({ x, y, r, spin, bright = 1 }) => (
@@ -22,7 +22,7 @@ const Stars: React.FC<{ w: number; h: number; n: number; seed: number }> = ({ w,
   return <>{Array.from({ length: n }, (_, i) => <circle key={i} cx={R() * w} cy={R() * h} r={1.2 + R() ** 4 * 4.2} fill="#fff" opacity={0.35 + R() * 0.6} />)}</>;
 };
 
-/** アイコン：「？」の点が地球。まわりは75秒のタイマー。丸く切り抜かれても収まる。 */
+/** アイコン：「？」の点が地球。まわりはタイマー。丸く切り抜かれても収まる。 */
 const Icon: React.FC = () => {
   const R = 338, a = (-90 + 285) * (Math.PI / 180), ex = 400 + Math.cos(a) * R, ey = 400 + Math.sin(a) * R;
   return (
@@ -71,8 +71,8 @@ const Banner: React.FC<{ guide?: boolean }> = ({ guide }) => (
       <Butterfly x={1905} y={598} s={0.62} t={0.17} rot={14} c="#FFB03A" /><Bee x={835} y={575} s={0.5} t={0} rot={-12} />
       {[[470, 575, 30], [545, 640, 110]].map(([x, y, r]) => <Mol key={x} x={x} y={y} s={0.8} rot={r} />)}
     </svg>
-    <div style={{ position: "absolute", left: 0, right: 0, top: 588, textAlign: "center", fontFamily: FONT, fontWeight: 900, color: "#fff", lineHeight: 1 }}>
-      <div style={{ fontSize: 142, letterSpacing: 2, textShadow: "0 6px 0 rgba(12,12,50,.55), 0 0 34px rgba(12,12,50,.75)" }}><span style={{ color: GOLD }}>75秒</span>の<span style={{ color: GOLD }}>もしも</span></div>
+    <div style={{ position: "absolute", left: 0, right: 0, top: 580, textAlign: "center", fontFamily: FONT, fontWeight: 900, color: "#fff", lineHeight: 1 }}>
+      <div style={{ fontSize: 156, letterSpacing: 4, textShadow: "0 6px 0 rgba(12,12,50,.55), 0 0 34px rgba(12,12,50,.75)" }}><span style={{ color: GOLD }}>1分</span>の<span style={{ color: GOLD }}>もしも</span></div>
       <div style={{ fontSize: 43, marginTop: 34, textShadow: "0 3px 0 rgba(12,12,50,.6), 0 0 18px rgba(12,12,50,.9)" }}>{TAG}</div>
     </div>
     {guide ? <><div style={{ position: "absolute", left: 0, top: 508, width: 2560, height: 423, outline: "4px solid #0f0" }} /><div style={{ position: "absolute", left: 507, top: 508, width: 1546, height: 423, outline: "4px solid #f0f" }} /></> : null}
