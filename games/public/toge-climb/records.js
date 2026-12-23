@@ -2,7 +2,7 @@
 import { RULES, encodeTaps, decodeTaps, fromCode, toCode } from './replay.js';
 
 const KEY = 'toge-climb/v1';
-const data = { top: [], sound: true, name: '', last: null, friends: [] };
+const data = { top: [], sound: true, name: '', last: null, friends: [], solo: null, skin: '', key: '', rankId: '' };
 
 try {
   Object.assign(data, JSON.parse(localStorage.getItem(KEY)));
@@ -16,10 +16,11 @@ export const top = () => data.top;
 export const best = () => data.top[0]?.height ?? 0;
 
 /** 記録を追加し、自己ベスト更新なら true を返す。 */
-export function add(height, { seed, taps, end }) {
+export function add(height, { seed, battle, taps, traps, end }) {
   const isBest = height > best();
-  const entry = { height, at: Date.now(), replay: { rules: RULES, seed, taps: encodeTaps(taps), end } };
+  const entry = { height, at: Date.now(), replay: { rules: RULES, seed, battle, taps: encodeTaps(taps), traps: encodeTaps(traps), end } };
   data.last = entry;
+  if (!battle && height > (soloReplay()?.height ?? 0)) data.solo = entry;
   data.top.push(entry);
   data.top.sort((a, b) => b.height - a.height);
   data.top.length = Math.min(data.top.length, 10);
@@ -30,12 +31,14 @@ export function add(height, { seed, taps, end }) {
 // リプレイ機能より前の記録や、古いルールの記録は再生できないので除く
 function playable(entry) {
   if (entry?.replay?.rules !== RULES) return null;
-  const { seed, taps, end } = entry.replay;
-  return { seed, taps: decodeTaps(taps), end, height: entry.height };
+  const { seed, battle, taps, traps, end } = entry.replay;
+  return { seed, battle, taps: decodeTaps(taps), traps: decodeTaps(traps), end, height: entry.height };
 }
 
 export const bestReplay = () => data.top.map(playable).find(Boolean) ?? null;
 export const lastReplay = () => playable(data.last);
+/** みんなのランキングに出せる、対戦用でないコースでの自己ベスト。 */
+export const soloReplay = () => playable(data.solo);
 
 /** 友達のゴースト。古いルールのものは fromCode が null を返すので一覧に出ない。 */
 export const friends = () => data.friends.map(fromCode).filter(Boolean);
@@ -51,5 +54,11 @@ export function removeFriend(replay) {
 
 export const name = () => data.name;
 export function setName(value) { data.name = value; save(); }
+export const skin = () => data.skin;
+export function setSkin(value) { data.skin = value; save(); }
+
+/** ランキングに登録していれば { key, id }。key は本人の証明なので、ほかの人に見せない。 */
+export const ranked = () => (data.key ? { key: data.key, id: data.rankId } : null);
+export function setRanked(value) { data.key = value?.key ?? ''; data.rankId = value?.id ?? ''; save(); }
 export const soundOn = () => data.sound;
 export function setSound(value) { data.sound = value; save(); }

@@ -1,8 +1,10 @@
 // キャンバスへの描画。ゲームの進行には影響しない。
-import { WIDTH, RADIUS, SLOT, SPIKE, FLOOR, ZONE, GRAVITY } from './core.js';
+import { WIDTH, RADIUS, SLOT, SPIKE, FLOOR, ZONE, GRAVITY, ITEM_RADIUS } from './core.js';
+import { paintBall } from './skins.js';
 
 const UNIT = RADIUS;               // 画面上の 1u = ボールの半径
-export const BALL = '#ff00ff';
+const TRAP_COLOR = '#ff4338';
+const ITEM_COLORS = { shield: '#0a84ff', jet: '#ff7a00', attack: '#e0201b' };
 
 // 10mごとの配色 [外枠, トゲ, 背景]。最初の3つは参考動画の実測値、以降はオリジナル
 const ZONES = [
@@ -20,10 +22,11 @@ const ZONES = [
 
 const stage = document.getElementById('stage');
 const canvas = document.getElementById('view');
-const ctx = canvas.getContext('2d');
+let ctx = canvas.getContext('2d');
 let u = 10, width = 0, height = 0, line = 0;
 let colors;
 let shards = [];
+let time = 0;
 
 export function clear() {
   colors = ZONES[0].map((c) => [...c]);
@@ -60,6 +63,7 @@ export function explode({ x, y }, color) {
 
 /** 見た目だけの動き（色の変化・破片）を進める。 */
 export function animate(elapsed, reached) {
+  time += elapsed;
   for (const s of shards) {
     s.vy -= GRAVITY * elapsed;
     s.x += s.vx * elapsed;
@@ -74,11 +78,12 @@ export function animate(elapsed, reached) {
 const css = (c) => `rgb(${c.map(Math.round).join()})`;
 
 /**
- * course: コース / camera: カメラの高さ
- * balls: [{ x, y, color, faded, label }]（後のものほど手前）
+ * player: トゲとアイテムをこの人から見たとおりに描く / camera: カメラの高さ
+ * balls: [{ x, y, skin, color, ring, shield, jet }]（後のものほど手前）
+ *   ring: 相手を見分ける縁の色（自分は無し） / shield: 残りの割合 0〜1 / jet: ジェット中か
  * marks: [{ y, color }] 相手の最終到達点に引く線
  */
-export function draw({ course, camera, balls, marks }) {
+export function draw({ player, camera, balls, marks }) {
   const scale = u / UNIT;
   const left = width / 2 - (WIDTH / 2) * scale;
   const right = left + WIDTH * scale;
@@ -102,38 +107,52 @@ export function draw({ course, camera, balls, marks }) {
     ctx.fillRect(left, sy(mark.y) - 1, right - left, 2);
     ctx.globalAlpha = 1;
   }
-  ctx.fillStyle = spikeColor;
-  ctx.beginPath();
   const lowest = Math.floor((camera - FLOOR) / SLOT);
   const highest = Math.ceil((camera + line / scale) / SLOT);
+  const normal = new Path2D();
+  const trapped = new Path2D();    // 妨害で増えたトゲ
   for (let slot = lowest; slot <= highest; slot++) {
+    const path = player.trapAt(slot) ? trapped : normal;
     for (const side of [0, 1]) {
-      if (!course.has(side, slot)) continue;
+      if (!player.hasSpike(side, slot)) continue;
       const wall = side ? right : left;
       const tip = wall + (side ? -1 : 1) * SPIKE * scale;
-      ctx.moveTo(wall, sy(slot * SLOT));
-      ctx.lineTo(tip, sy((slot + 0.5) * SLOT));
-      ctx.lineTo(wall, sy((slot + 1) * SLOT));
+      path.moveTo(wall, sy(slot * SLOT));
+      path.lineTo(tip, sy((slot + 0.5) * SLOT));
+      path.lineTo(wall, sy((slot + 1) * SLOT));
     }
   }
   for (let x = 0; x < WIDTH; x += SLOT) {
-    ctx.moveTo(sx(x), floor);
-    ctx.lineTo(sx(x + SLOT / 2), floor - SPIKE * scale);
-    ctx.lineTo(sx(x + SLOT), floor);
+    normal.moveTo(sx(x), floor);
+    normal.lineTo(sx(x + SLOT / 2), floor - SPIKE * scale);
+    normal.lineTo(sx(x + SLOT), floor);
   }
-  ctx.fill();
+  ctx.fillStyle = spikeColor;
+  ctx.fill(normal);
+  ctx.fillStyle = TRAP_COLOR;
+  ctx.fill(trapped);
+  for (const [i, item] of player.course.itemsBetween(camera - FLOOR, camera + line / scale + 1)) {
+    if (!player.taken.has(i)) drawItem(item.type, sx(item.x), sy(item.y), ITEM_RADIUS * scale);
+  }
   ctx.restore();
 
   for (const ball of balls) {
     const x = sx(ball.x);
     const y = sy(ball.y);
-    ctx.fillStyle = ball.color;
-    ctx.globalAlpha = ball.faded ? 0.65 : 1;
-    ctx.beginPath();
-    if (y < -u) triangle(x, 6 * u, -u);                       // 画面より上にいる
-    else if (y > floor + u) triangle(x, floor - 3.5 * u, u);  // 画面より下にいる
-    else ctx.arc(x, y, u, 0, Math.PI * 2);
-    ctx.fill();
+    ctx.globalAlpha = ball.ring ? 0.65 : 1;
+    if (y < -u || y > floor + u) {
+      ctx.fillStyle = ball.color;
+      ctx.beginPath();
+      if (y < -u) triangle(x, 6 * u, -u);      // 画面より上にいる
+      else triangle(x, floor - 3.5 * u, u);    // 画面より下にいる
+      ctx.fill();
+    } else {
+      if (ball.jet) drawFlame(x, y);
+      paintBall(ctx, x, y, u, ball.skin, time);
+      if (ball.ring) ringAround(x, y, 1.15 * u, ball.ring, 0.3 * u);
+      // 残り時間だけ輪が残り、切れる前は点滅する
+      if (ball.shield > 0 && (ball.shield > 0.25 || time % 0.2 < 0.12)) ringAround(x, y, 1.75 * u, '#7fd4ff', 0.35 * u, ball.shield);
+    }
     ctx.globalAlpha = 1;
   }
 
@@ -150,6 +169,50 @@ export function draw({ course, camera, balls, marks }) {
     ctx.fill();
     ctx.restore();
   }
+}
+
+function ringAround(x, y, r, color, thick, part = 1) {
+  ctx.strokeStyle = color;
+  ctx.lineWidth = thick;
+  ctx.beginPath();
+  ctx.arc(x, y, r, -Math.PI / 2, Math.PI * (2 * part - 0.5));
+  ctx.stroke();
+}
+
+function drawFlame(x, y) {
+  const long = (3.2 + Math.sin(time * 50) * 0.7) * u;
+  for (const [wide, tall, color] of [[0.9, 1, '#ff7a00'], [0.5, 0.65, '#ffe14d']]) {
+    ctx.fillStyle = color;
+    ctx.beginPath();
+    ctx.moveTo(x - wide * u, y);
+    ctx.lineTo(x, y + long * tall);
+    ctx.lineTo(x + wide * u, y);
+    ctx.fill();
+  }
+}
+
+function polygon(x, y, r, points) {
+  ctx.beginPath();
+  for (const [px, py] of points) ctx.lineTo(x + px * r, y + py * r);
+  ctx.fill();
+}
+
+/** 白い丸に、盾・上向きの矢印・トゲ2本の絵。 */
+export function drawItem(type, x, y, r, target = ctx) {
+  const before = ctx;
+  ctx = target;
+  ctx.fillStyle = '#fff';
+  ctx.beginPath();
+  ctx.arc(x, y, r, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.fillStyle = ITEM_COLORS[type];
+  if (type === 'shield') polygon(x, y, r, [[-0.5, -0.45], [0, -0.65], [0.5, -0.45], [0.5, 0.05], [0.3, 0.42], [0, 0.68], [-0.3, 0.42], [-0.5, 0.05]]);
+  else if (type === 'jet') polygon(x, y, r, [[0, -0.7], [0.6, 0], [0.25, 0], [0.25, 0.6], [-0.25, 0.6], [-0.25, 0], [-0.6, 0]]);
+  else {
+    polygon(x, y, r, [[-0.65, 0.4], [-0.32, -0.5], [0, 0.4]]);
+    polygon(x, y, r, [[0, 0.4], [0.32, -0.5], [0.65, 0.4]]);
+  }
+  ctx = before;
 }
 
 function triangle(x, y, size) {

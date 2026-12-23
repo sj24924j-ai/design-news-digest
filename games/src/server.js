@@ -1,8 +1,13 @@
-// すべてのアプリが共通で使う対戦サーバー。アプリの中身は何も知らず、
-// 同じ部屋の人どうしの「今の状態」（JSON）を中継するだけ。
+// すべてのアプリが共通で使うサーバー。
+// 部屋：アプリの中身は何も知らず、同じ部屋の人どうしの「今の状態」（JSON）を中継するだけ。
 //   wss://<ホスト>/rooms/<アプリ名>/<部屋番号>?key=<ページごとの秘密の値>
+// ランキング：ranking.js を参照。
 // public/ 以下のファイルは Cloudflare が直接返すので、ここには届かない。
 import { DurableObject } from 'cloudflare:workers';
+import { APPS } from './apps.js';
+import { publicId, validKey } from './id.js';
+
+export { Ranking } from './ranking.js';
 
 const MAX_PEOPLE = 8;
 const MAX_BYTES = 4096;            // 1人の状態の上限
@@ -13,18 +18,26 @@ const SILENCE = 60_000;            // これだけ応答のない接続は切れ
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
-    const [, app, code] = /^\/rooms\/([a-z0-9-]{1,32})\/([A-Z0-9]{4,12})$/.exec(url.pathname) ?? [];
-    if (!app) return new Response('Not found', { status: 404 });
-    if (request.headers.get('Upgrade') !== 'websocket') return new Response('WebSocket only', { status: 426 });
     // ほかのサイトのページからこのサーバーを使わせない
     const origin = request.headers.get('Origin');
-    if (origin && new URL(origin).host !== url.host) return new Response('Forbidden', { status: 403 });
-    if (!/^[a-z0-9]{16,64}$/.test(url.searchParams.get('key') ?? '')) return new Response('Bad key', { status: 400 });
-    const { success } = await env.JOINS.limit({ key: request.headers.get('CF-Connecting-IP') ?? 'local' });
+    if (origin && !sameHost(origin, url)) return new Response('Forbidden', { status: 403 });
+
+    const [, room] = /^\/rooms\/([a-z0-9-]{1,32}\/[A-Z0-9]{4,12})$/.exec(url.pathname) ?? [];
+    const [, app] = /^\/scores\/([a-z0-9-]{1,32})(?:\/[0-9a-f]{16})?$/.exec(url.pathname) ?? [];
+    if (!room && !Object.hasOwn(APPS, app ?? '')) return new Response('Not found', { status: 404 });
+    if (room && request.headers.get('Upgrade') !== 'websocket') return new Response('WebSocket only', { status: 426 });
+    if (room && !validKey(url.searchParams.get('key'))) return new Response('Bad key', { status: 400 });
+
+    const limiter = room ? env.JOINS : env.SCORES;
+    const { success } = await limiter.limit({ key: request.headers.get('CF-Connecting-IP') ?? 'local' });
     if (!success) return new Response('Too many requests', { status: 429 });
-    return env.ROOMS.getByName(`${app}/${code}`).fetch(request);
+    return (room ? env.ROOMS.getByName(room) : env.RANKINGS.getByName(app)).fetch(request);
   },
 };
+
+function sameHost(origin, url) {
+  try { return new URL(origin).host === url.host; } catch { return false; }
+}
 
 /** 1部屋 = 1インスタンス。状態は保存しない（休止から復帰しても困らないよう、参加者名だけ接続に添える）。 */
 export class Room extends DurableObject {
@@ -117,9 +130,3 @@ export class Room extends DurableObject {
 }
 
 const nameOf = (ws) => ws.deserializeAttachment().peer;
-
-/** 秘密の値から、ほかの人に見せてよい参加者名を作る（他人になりすませないようにする）。 */
-async function publicId(key) {
-  const hash = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(key));
-  return [...new Uint8Array(hash).slice(0, 8)].map((b) => b.toString(16).padStart(2, '0')).join('');
-}

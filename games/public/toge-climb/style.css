@@ -20,7 +20,7 @@ body {
 #rivals { margin-top: calc(.8 * var(--u)); font-size: calc(1.25 * var(--u)); line-height: 1.5; }
 #rivals span { display: block; }
 #rivals span::before { content: ""; display: inline-block; width: .7em; aspect-ratio: 1; margin-right: .4em; border-radius: 50%; background: var(--dot); }
-[data-screen=result] #hud, [data-screen=result] #timer { visibility: hidden; }
+[data-screen=result] #hud, [data-screen=result] #timer, [data-screen=result] #notice, [data-screen=title] #notice { visibility: hidden; }
 
 .screen { position: absolute; inset: 0; opacity: 0; visibility: hidden; pointer-events: none; transition: opacity .3s, visibility .3s; }
 [data-screen=title] .title, [data-screen=result] .result, [data-screen=paused] .paused,
@@ -49,8 +49,12 @@ button:focus-visible { outline: 2px solid #f0f; outline-offset: 2px; border-radi
 }
 .icon svg { fill: currentColor; width: calc(var(--size) * var(--u)); aspect-ratio: 1; }
 .icon:active { opacity: .6; }
+#title-ranking, #skins { --size: 2.8; top: calc(var(--line) + 25.8 * var(--u)); }
 #sound, #info { --size: 2.1; top: calc(var(--line) + 34.1 * var(--u)); }
 #sound { left: calc(50% - 16 * var(--u)); }
+#title-ranking { left: calc(50% - 11 * var(--u)); }
+#skins { left: calc(50% + 11 * var(--u)); }
+#skins canvas { width: calc(3 * var(--u)); aspect-ratio: 1; border: 1.5px solid; border-radius: 50%; }
 #info { left: calc(50% + 16 * var(--u)); }
 #sound[aria-pressed=false] #waves, #sound[aria-pressed=true] #mute { display: none; }
 #share, #again, #ranking { --size: 4; top: calc(var(--line) + 26 * var(--u)); }
@@ -58,6 +62,10 @@ button:focus-visible { outline: 2px solid #f0f; outline-offset: 2px; border-radi
 #again { left: 50%; }
 #ranking { left: calc(50% + 11 * var(--u)); }
 
+#notice {
+  position: absolute; inset-inline: 0; top: calc(var(--line) - 17 * var(--u)); text-align: center; line-height: 1.2;
+  font-size: calc(1.8 * var(--u)); text-shadow: 0 0 calc(.4 * var(--u)) #000; opacity: 0; pointer-events: none;
+}
 #fade { position: absolute; inset: 0; background: #000; opacity: 0; pointer-events: none; transition: opacity .25s linear; }
 #fade.on { opacity: 1; }
 #toast {
@@ -73,7 +81,7 @@ dialog {
 }
 dialog::backdrop { background: #0009; }
 dialog h2 { font-size: 22px; font-weight: 400; line-height: 1.3; margin-bottom: 12px; }
-dialog p + p { margin-top: 10px; }
+dialog p { margin-top: 10px; }
 dialog ol { padding: 0; list-style: none; }
 dialog li { display: grid; grid-template-columns: 2em 1fr auto; padding: 6px 0; border-bottom: 1px solid #ddd; font-variant-numeric: tabular-nums; }
 dialog li span:last-child { color: #666; }
@@ -93,5 +101,17 @@ dialog :is(input, textarea):focus-visible { outline: 2px solid #f0f; outline-off
 .row input { flex: 1; min-width: 0; }
 .row .side { flex: none; width: auto; padding: 0 14px; }
 .row .pick + .side { background: #e6e6e6; color: #333; }
+.row .pick { text-align: left; }
+.row .pick span:first-child { overflow-wrap: anywhere; min-width: 0; }
+.row .pick.mine { background: #c2188f; }
+.balls { margin-top: 12px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.balls button { margin: 0; padding: 10px 2px 8px; background: #4b4b4b; font-size: 13px; line-height: 1.4; }
+.balls button[aria-pressed=true] { outline: 3px solid #f0f; }
+.balls button:disabled { background: #e6e6e6; color: #555; cursor: default; }
+.balls canvas { display: block; width: 40px; height: 40px; margin: 0 auto 4px; }
+.balls :disabled canvas { filter: grayscale(1); opacity: .3; }
+.items { display: grid; grid-template-columns: 34px 1fr; gap: 8px 10px; align-items: center; margin: 12px 0; }
+.items canvas { width: 34px; height: 34px; border-radius: 50%; box-shadow: 0 0 0 1px #bbb; }
+dialog .items p { margin: 0; }
 .status:empty { display: none; }
 .status { margin-top: 12px; font-size: 14px; }

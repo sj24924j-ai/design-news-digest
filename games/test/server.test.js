@@ -1,7 +1,7 @@
 import test, { after, before } from 'node:test';
 import assert from 'node:assert/strict';
-import { Course } from '../public/toge-climb/core.js';
-import { Rival } from '../public/toge-climb/replay.js';
+import { Course, Player } from '../public/toge-climb/core.js';
+import { Rival, toCode } from '../public/toge-climb/replay.js';
 import { Match } from '../public/toge-climb/online.js';
 import { joinRoom, newCode, readCode } from '../public/shared/room.js';
 import { startServer } from './local-server.js';
@@ -98,12 +98,53 @@ async function statusOf(url, headers) {
   });
 }
 
+/** every 刻みごとにタップし続けたプレイ。 */
+function played(seed, every, name, battle = false) {
+  const player = new Player(new Course(seed, battle));
+  const taps = [];
+  let end = 0;
+  for (; player.alive; end++) {
+    if (end % every === 0) taps.push(end);
+    player.step(end % every === 0);
+  }
+  return { code: toCode({ seed, battle, taps, traps: [], end, name }), height: player.best };
+}
+
+test('ランキング: 記録から高さを計算し直し、1人1行で自己ベストだけを残す', async () => {
+  const url = `http://${local.host}/scores/toge-climb`;
+  const post = (key, replay, headers) => fetch(url, { method: 'POST', body: JSON.stringify({ key, replay, score: 9999 }), headers });
+  const top = async () => (await fetch(url)).json();
+  const [a, b] = ['a'.repeat(32), 'b'.repeat(32)];
+  const runs = Array.from({ length: 30 }, (_, i) => played(i + 1, 36, '<b>A')).sort((x, y) => x.height - y.height);
+  const [low, high] = [runs[0], runs.at(-1)];
+  assert.ok(high.height > low.height);
+
+  assert.deepEqual(await top(), []);
+  const { id } = await (await post(a, high.code)).json();
+  await post(a, low.code);
+  await post(b, low.code);
+  const scores = await top();
+  assert.deepEqual(scores.map((s) => [s.name, s.score]), [['<b>A', high.height], ['<b>A', low.height]]);
+  assert.equal(scores[0].id, id);
+  assert.ok(!JSON.stringify(scores).includes(a), '秘密の値は出さない');
+  assert.equal((await (await fetch(`${url}/${id}`)).json()).replay, high.code);
+
+  assert.equal((await post(a, 'TC2s-1-a-0..1--x')).status, 400);
+  assert.equal((await post(a, played(1, 36, 'x', true).code)).status, 400, '対戦用のコースは対象外');
+  assert.equal((await post('short', high.code)).status, 400);
+  assert.equal((await post(a, 'x'.repeat(40000))).status, 413);
+  assert.equal((await post(a, high.code, { Origin: 'https://evil.example' })).status, 403);
+  assert.equal((await fetch(`http://${local.host}/scores/constructor`)).status, 404);
+  assert.equal((await fetch(url, { method: 'DELETE', body: JSON.stringify({ key: a }) })).status, 200);
+  assert.equal((await top()).length, 1);
+});
+
 test('TOGE CLIMB: 全員準備OKで同じ試合が始まり、記録が届き、再戦できる', async () => {
   const code = newCode();
   const players = [];
   for (const name of ['A', 'B', 'C']) {
     const p = { name, starts: [] };
-    p.match = await Match.join(code, name, { onChange() {}, onStart: (m) => p.starts.push(m), onLost() {} }, server);
+    p.match = await Match.join(code, { name, skin: 'gold' }, { onChange() {}, onStart: (m) => p.starts.push(m), onLost() {} }, server);
     players.push(p);
     await wait(20);
   }
@@ -116,13 +157,13 @@ test('TOGE CLIMB: 全員準備OKで同じ試合が始まり、記録が届き、
   c.match.setReady(true);
   await until(() => players.every((p) => p.starts.length === 1), '試合開始');
   assert.equal(new Set(players.map((p) => p.starts[0].seed)).size, 1);
-  assert.deepEqual(a.starts[0].rivals.map((r) => r.name), ['B', 'C']);
+  assert.deepEqual(a.starts[0].rivals.map((r) => [r.name, r.skin]), [['B', 'gold'], ['C', 'gold']]);
 
   const { peer } = a.starts[0].rivals[0];
-  const rival = new Rival(new Course(a.starts[0].seed));
-  b.match.sendTape([0, 40], 50, false);
+  const rival = new Rival(new Course(a.starts[0].seed, true));
+  b.match.sendTape({ taps: [0, 40], traps: [30], step: 50 }, false);
   await until(() => { a.match.receive(peer, rival); return rival.known === 50; }, '相手の記録');
-  assert.deepEqual([rival.taps, rival.over], [[0, 40], false]);
+  assert.deepEqual([rival.taps, rival.traps, rival.over], [[0, 40], [30], false]);
   b.match.leave();
   await until(() => { a.match.receive(peer, rival); return rival.over; }, '退出で確定');
 
