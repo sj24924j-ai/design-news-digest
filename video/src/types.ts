@@ -13,6 +13,8 @@ export type Line = {
   stat?: boolean;
   /** list: この行で表示する項目（"all" なら全項目を順に） */
   reveal?: number | "all";
+  /** toy: 理由をそえる小さな字幕 */
+  sub?: string;
   /** shorts: 映像と効果音を合わせる目印 */
   cue?: string;
 };

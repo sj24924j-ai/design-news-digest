@@ -72,6 +72,7 @@ npm run short -- human    # 人類が消えたら
 npm run short -- sun      # 太陽が消えたら
 npm run short -- moon     # 月が消えたら
 npm run short -- oxygen   # 酸素が5秒だけ消えたら
+npm run short -- oxygen3d # 同じ題材の立体版（冒頭23秒の試作）
 npm run short -- tiny     # 体が1センチに縮んだら
 npm run short -- insect   # 虫が全部消えたら
 npm run short -- dino     # 恐竜が絶滅しなかったら
@@ -85,6 +86,7 @@ npm run short -- sleep    # ずっと眠らなかったら
 
 - 台本: `stories/whatif-*.json`。`text` の `*…*` は字幕で金色になり、`stamp` は「○○後」の見出し、`cue` は映像を合わせる目印です。`chord`・`pulse`・`melody`・`amb` は場面のBGM、行の `sfx` は `[効果音, ずれ秒, 音量]` です
 - 映像: `src/shorts/<名前>/`。共通の枠は `Short.tsx`、部品（街・木・人・草など）は `kit.tsx`、3Dの地球・月・太陽は `moon/globe.tsx`、ブラックホールは `hole/blackhole.tsx`（光の曲がりを1画素ずつ計算）
+- 立体版: `src/shorts/oxygen3d/` がカット割り、`src/toy/` が部品（`kit.tsx` 人形・犬・木・空・カメラ、`camp.tsx` 湖のキャンプ場、`sky.tsx` 旅客機・雲・オゾン層、`hud.tsx` 時計・場所・二段の字幕・名札）。行の `sub` は理由をそえる小さな字幕です
 - 素材: `tools/space_textures.py` が月面と天の川を生成します。地球は npm の three-globe に入っている NASA の画像です
 - 音: `tools/short_sound.py`（月だけ `tools/moon_sound.py`）。声がまわりの音に埋もれないよう、自動で下げます
 - 新しい題材を足すとき: 台本と `src/shorts/<名前>/scenes.tsx` を作り、`src/shorts/Root.tsx` と `tools/make_short.sh` に追加します

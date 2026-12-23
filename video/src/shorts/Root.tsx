@@ -1,3 +1,4 @@
+import { Oxygen3D } from "./oxygen3d";
 import { Composition, staticFile } from "remotion";
 import type { Timeline } from "../types";
 import { dinoViews } from "./dino/scenes";
@@ -30,14 +31,18 @@ const SHORTS: Record<string, { dir: string; views: Views }> = {
   WhatIfTiny: { dir: "tiny", views: tinyViews },
   WhatIfSun: { dir: "sun", views: sunViews },
 };
-const COMPONENTS = Object.fromEntries(
+const COMPONENTS: Record<string, React.FC<{ timeline: Timeline | null }>> = Object.fromEntries(
   Object.entries(SHORTS).map(([id, s]) => [id, (p: { timeline: Timeline | null }) => <Short {...s} timeline={p.timeline} />]),
 );
+
+/** 立体版。画面の作りが違うので、共通の枠を使わない。 */
+COMPONENTS.Oxygen3D = Oxygen3D;
+const DIRS: [string, string][] = [...Object.entries(SHORTS).map(([id, { dir }]): [string, string] => [id, dir]), ["Oxygen3D", "oxygen3d"]];
 
 /** 縦型ショート。タイムラインは書き出し時に public/ から読む。 */
 export const ShortsRoot: React.FC = () => (
   <>
-    {Object.entries(SHORTS).map(([id, { dir }]) => (
+    {DIRS.map(([id, dir]) => (
       <Composition
         key={id}
         id={id}

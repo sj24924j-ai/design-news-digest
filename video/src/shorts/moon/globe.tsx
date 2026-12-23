@@ -19,7 +19,7 @@ const load = (name: string) => {
 };
 
 /** 画像を全部読み終わるまで書き出しを待たせる。 */
-const useTextures = (names: string[]) => {
+export const useTextures = (names: string[]) => {
   const [handle] = useState(() => delayRender("テクスチャ読み込み", { timeoutInMilliseconds: 90000 }));
   const [tex, setTex] = useState<THREE.Texture[] | null>(null);
   useEffect(() => {
@@ -135,7 +135,7 @@ type V3 = [number, number, number];
 export type EarthProps = { pos: V3; r: number; spin: number; tilt?: number; sun: V3; hot?: number; cold?: number; bright?: number; axis?: number; drift?: number; split?: number; sea?: number; sunI?: number; dry?: number };
 export type MoonProps = { pos: V3; r: number; spin?: number; sun: V3; glow?: number; fade?: number };
 
-const Earth: React.FC<EarthProps & { tex: THREE.Texture[] }> = ({ tex, pos, r, spin, tilt = 23.4, sun, hot = 0, cold = 0, bright = 1, axis = 0, drift, split = 0, sea = 0, sunI = 1, dry = 0 }) => {
+export const Earth: React.FC<EarthProps & { tex: THREE.Texture[] }> = ({ tex, pos, r, spin, tilt = 23.4, sun, hot = 0, cold = 0, bright = 1, axis = 0, drift, split = 0, sea = 0, sunI = 1, dry = 0 }) => {
   const u = useMemo(
     () => ({
       day: { value: tex[0] }, night: { value: tex[1] }, topo: { value: tex[2] }, water: { value: tex[3] }, cloud: { value: tex[4] },

@@ -1,9 +1,9 @@
 #!/bin/sh
 # 「もしも」ショートを1本作る。使い方: npm run short -- spin
 set -eu
-name=${1:?"oxygen / tiny / insect / dino / mars / hole / ocean / sleep / spin / human / sun / moon のどれかを指定してください"}
+name=${1:?"oxygen3d / oxygen / tiny / insect / dino / mars / hole / ocean / sleep / spin / human / sun / moon のどれかを指定してください"}
 case $name in
-  oxygen) id=WhatIfOxygen ;; tiny) id=WhatIfTiny ;; insect) id=WhatIfInsect ;; dino) id=WhatIfDino ;; mars) id=WhatIfMars ;;
+  oxygen3d) id=Oxygen3D ;; oxygen) id=WhatIfOxygen ;; tiny) id=WhatIfTiny ;; insect) id=WhatIfInsect ;; dino) id=WhatIfDino ;; mars) id=WhatIfMars ;;
   hole) id=WhatIfHole ;; ocean) id=WhatIfOcean ;; sleep) id=WhatIfSleep ;;
   spin) id=WhatIfSpin ;; human) id=WhatIfHuman ;; sun) id=WhatIfSun ;; moon) id=WhatIfMoon ;;
   *) echo "知らない名前です: $name" >&2; exit 1 ;;
