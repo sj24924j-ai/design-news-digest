@@ -1,3 +1,4 @@
+import { Space3D } from "./space3d";
 import { Ring3D } from "./ring3d";
 import { Deep3D } from "./deep3d";
 import { Giant3D } from "./giant3d";
@@ -44,8 +45,8 @@ const COMPONENTS: Record<string, React.FC<{ timeline: Timeline | null }>> = Obje
 );
 
 /** 立体版。画面の作りが違うので、共通の枠を使わない。 */
-Object.assign(COMPONENTS, { Oxygen3D, Gravity3D, Friction3D, Hole3D, Blackout3D, Ice3D, Giant3D, Deep3D, Ring3D });
-const DIRS: [string, string][] = [...Object.entries(SHORTS).map(([id, { dir }]): [string, string] => [id, dir]), ["Oxygen3D", "oxygen3d"], ["Gravity3D", "gravity3d"], ["Friction3D", "friction3d"], ["Hole3D", "hole3d"], ["Blackout3D", "blackout3d"], ["Ice3D", "ice3d"], ["Giant3D", "giant3d"], ["Deep3D", "deep3d"], ["Ring3D", "ring3d"]];
+Object.assign(COMPONENTS, { Oxygen3D, Gravity3D, Friction3D, Hole3D, Blackout3D, Ice3D, Giant3D, Deep3D, Ring3D, Space3D });
+const DIRS: [string, string][] = [...Object.entries(SHORTS).map(([id, { dir }]): [string, string] => [id, dir]), ["Oxygen3D", "oxygen3d"], ["Gravity3D", "gravity3d"], ["Friction3D", "friction3d"], ["Hole3D", "hole3d"], ["Blackout3D", "blackout3d"], ["Ice3D", "ice3d"], ["Giant3D", "giant3d"], ["Deep3D", "deep3d"], ["Ring3D", "ring3d"], ["Space3D", "space3d"]];
 
 /** 縦型ショート。タイムラインは書き出し時に public/ から読む。 */
 export const ShortsRoot: React.FC = () => (

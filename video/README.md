@@ -77,6 +77,11 @@ npm run short -- gravity3d  # 立体版（重力が10秒だけ消えたら）。
 npm run short -- friction3d # 立体版（摩擦が全部消えたら）
 npm run short -- hole3d     # 立体版（地球の裏まで落ちたら）
 npm run short -- blackout3d # 立体版（世界中の電気が止まったら）
+npm run short -- ice3d      # 立体版（南極の氷が全部とけたら）
+npm run short -- giant3d    # 立体版（体が10倍に巨大化したら）
+npm run short -- deep3d     # 立体版（深海のいちばん底まで沈んだら）
+npm run short -- ring3d     # 立体版（地球に土星のような輪があったら）
+npm run short -- space3d    # 立体版（宇宙服なしで宇宙に出たら）
 npm run short -- tiny     # 体が1センチに縮んだら
 npm run short -- insect   # 虫が全部消えたら
 npm run short -- dino     # 恐竜が絶滅しなかったら
@@ -86,12 +91,13 @@ npm run short -- ocean    # 海の水が全部消えたら
 npm run short -- sleep    # ずっと眠らなかったら
 ```
 
-どれも 1080×1920、73〜85秒です。書き出しは1本10分前後かかります。Python の `scipy` と `pillow` も必要です（`.venv/bin/pip install scipy pillow`）。
+どれも 1080×1920。2D版は73〜85秒、立体版は50〜63秒ほどです。書き出しは1本10分前後かかります。Python の `scipy` と `pillow` も必要です（`.venv/bin/pip install scipy pillow`）。
 
 - 台本: `stories/whatif-*.json`。`text` の `*…*` は字幕で金色になり、`stamp` は「○○後」の見出し、`cue` は映像を合わせる目印です。`chord`・`pulse`・`melody`・`amb` は場面のBGM、行の `sfx` は `[効果音, ずれ秒, 音量]` です
 - 映像: `src/shorts/<名前>/`。共通の枠は `Short.tsx`、部品（街・木・人・草など）は `kit.tsx`、3Dの地球・月・太陽は `moon/globe.tsx`、ブラックホールは `hole/blackhole.tsx`（光の曲がりを1画素ずつ計算）
 - 立体版: `src/shorts/oxygen3d/` がカット割り、`src/toy/` が部品（`kit.tsx` 人形・犬・木・空・カメラ、`camp.tsx` 湖のキャンプ場、`sky.tsx` 旅客機・雲・オゾン層、`hud.tsx` 時計・場所・二段の字幕・名札）。行の `sub` は理由をそえる小さな字幕です
 - 立体版の新しい動画は `src/toy/Toy.tsx` に「カットの一覧・時計・題名を縮める秒」を渡して作る。各動画の `index.tsx` がカット割り、`world.tsx` が舞台。町の部品（車・家・店・ビル・木・街灯・空）は `src/toy/town.tsx` にある。小さな字幕は台本の `sub` に書く
+- 海と南極の部品（波・ペンギン・氷の崖・ゴムボート・クジラ・カモメ・ヤシ）は `src/toy/sea.tsx`、地球儀の上の都市の位置と向きは `src/toy/globe.ts`。潜水艇と深海の生き物は `deep3d/world.tsx`、輪の見え方と影は `ring3d/ring.tsx`（緯度と時刻から計算）、宇宙ステーションと宇宙服は `space3d/world.tsx`
 - 素材: `tools/space_textures.py` が月面と天の川を生成します。地球は npm の three-globe に入っている NASA の画像です
 - 音: `tools/short_sound.py`（月だけ `tools/moon_sound.py`）。声がまわりの音に埋もれないよう、自動で下げます
 - 新しい題材を足すとき: 台本と `src/shorts/<名前>/scenes.tsx` を作り、`src/shorts/Root.tsx` と `tools/make_short.sh` に追加します
@@ -120,6 +126,11 @@ npm run short -- sleep    # ずっと眠らなかったら
 - 立体・摩擦: 布と摩擦は [Physical Review Letters 2018](https://ui.adsabs.harvard.edu/abs/2018PhRvL.120o8001W)、砂山の角度は [DoITPoMS](https://doitpoms.ac.uk/tlplib/granular_materials/repose_angle.php)。時計の進み方（何分後に何が起きるか）は演出で、計算ではない
 - 立体・地球の穴: 38分11秒は [Klotz 2013](https://arxiv.org/abs/1308.1342) の値で、`fall.ts` の計算（地球の密度分布 PREM の近似式）とも一致。空気があると真ん中で止まることは [イリノイ大学](https://van.physics.illinois.edu/ask/listing/21617)、12kmの穴と180℃は [Wikipedia](https://en.wikipedia.org/wiki/Kola_Superdeep_Borehole)、東京の裏側は [Geodatos](https://www.geodatos.net/en/antipodes/japan/tokyo)。途中の温度はおおよその推定
 - 立体・停電: 295万戸は [経済産業省](https://www.meti.go.jp/shingikai/sankoshin/hoan_shohi/denryoku_anzen/pdf/018_s02_00.pdf)、基地局の24時間は [総務省](https://www.soumu.go.jp/main_content/000665002.pdf)、病院の3日分は [厚生労働省](https://www.mhlw.go.jp/content/10802000/000511801.pdf)、マンションの断水と水の備えは [札幌市](https://www.city.sapporo.jp/suido/riyosya/info/teiden.html)、冷蔵庫の約4時間は農林水産省の目安を引いた二次情報
+- 立体・南極の氷: 58mと平均の厚さ約1,900mは [環境省](https://www.env.go.jp/nature/nankyoku/kankyohogo/kankyou_hogo/kichouna_shizen/index.html) と [Gizmodo（Bedmap3）](https://www.gizmodo.jp/article/how-does-south-pole-looks-wo-ice/)、約1万年は [Carnegie](https://carnegiescience.edu/news/burning-remaining-fossil-fuel-could-cause-60-meter-sea-level-rise)、砂浜の約9割は [国土交通省](https://www.mlit.go.jp/river/basic_info/yosan/kaigandukuri/h19gaisan/h19gaisan_1-7.pdf)（古い見積もり）、南極のそばの海が下がる話は [Harvard](https://news.harvard.edu/gazette/story/2020/11/when-ice-sheets-melt-its-a-seesaw-effect)、年約4ミリは [NASA](https://sealevel.nasa.gov/news/282)。東京駅前の標高約3m、名古屋駅・大阪駅が20mで沈むことは一般的な知識で、出典は未確認
+- 立体・巨大化: 重さ1000倍・骨100倍・歩くと折れる話は [Haldane の随筆](https://www.cs.utexas.edu/~witchel/380L/papers/right-size.html)、キリンの心臓は [Giraffe Conservation Foundation](https://giraffeconservation.org/facts-about-giraffe/how-does-a-giraffes-heart-work/)、ゾウ約6トンは [Discover Wildlife](https://www.discoverwildlife.com/mammals/facts-about-elephants)。おにぎり約2000個は [Kleiber の法則](https://en.wikipedia.org/wiki/Kleiber%27s_law)、1歩7m・時速60キロ以上は身長と落下の式からの自前の計算
+- 立体・深海: 光は [NOAA](https://oceanservice.noaa.gov/facts/light_travel.html)、332mは [Guinness](https://www.guinnessworldrecords.com/news/2014/9/ahmed-gabr-breaks-record-for-deepest-scuba-dive-at-more-than-1000-feet-60537.html)、8,336mの魚は [ロンドン自然史博物館](https://nhm.ac.uk/discover/news/2023/april/deepest-ever-fish-filmed-depth-8336-metres.html)、ヨコエビは [JAMSTEC](https://www.jamstec.go.jp/j/about/press_release/archive/1998/19980729.pdf)、プラスチックは [CNN](https://www.cnn.co.jp/fringe/35136886.html)、人数は [Wikipedia](https://en.wikipedia.org/wiki/List_of_people_who_descended_to_Challenger_Deep)（2022年まで。その後は増えている可能性がある）、発泡スチロールのカップは [Live Science](https://www.livescience.com/62782-styrofoam-cups-deep-sea-shrunkencupoff.html)。1平方センチに約1トンは自前の計算
+- 立体・地球の輪: 緯度ごとの見え方と、氷が消えて岩が残ることは [Live Science](https://www.livescience.com/what-if-earth-had-rings.html)、厚さ約10mは [NASA](https://science.nasa.gov/mission/cassini/science/rings/)、4億6600万年前の輪は [Monash 大学](https://www.monash.edu/science/news-events/news/2024/earth-may-have-had-a-ring-system-466-million-years-ago)（仮説）。アーチの高さ・冬至の影・日ざし3割・秒速5〜7キロ・満月より明るいことは、土星の輪を地球の大きさに縮めた自前の計算
+- 立体・宇宙服なし: 10〜15秒で気を失う・爆発しないことは [Live Science](https://www.livescience.com/human-body-no-spacesuit)、息を止める危険は [Scientific American](https://www.scientificamerican.com/article/survival-in-space-unprotected-possible/)、日焼けは [Harvard](https://sites.harvard.edu/sitn//flash/2013/space-human-body)、約90秒は [Wikipedia](https://en.wikipedia.org/wiki/Space_exposure)、1966年の事故は [Guinness](https://guinnessworldrecords.com/world-records/447311-highest-equivalent-altitude-exposure-survived)（1965年とする資料もある）
 
 ## YouTube のアイコンとバナー
 
