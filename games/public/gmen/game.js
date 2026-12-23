@@ -2,7 +2,7 @@ import { DURATION, FINE, ITEMS, SPOTS, makeCrowd, nearShelf, sales, scores, shop
 import { World } from './actor.js';
 import { GmenBot, ThiefBot } from './bots.js';
 import { Match } from './match.js';
-import { CAMERAS, View, cameraFor } from './view.js';
+import { CAMERAS, View, cameraFor, loadAssets } from './view.js';
 import { newCode, readCode } from '../shared/room.js';
 import * as sound from './sound.js';
 
@@ -457,14 +457,20 @@ function loop(now) {
 }
 
 // 看板の文字を描く前に、フォントを読み込む（読めなければ端末のフォントで続ける）
-const letters = 'お菓子カップ麺調味料飲日用品鮮魚・精肉青果もちゃ雑貨客様入口従業員専0123456789¥,ガムフランスパイ目覚まし時計しゃべる人形生きたニ冷凍マグロジリ!ヌスレタヨ！テーコノヒトドボウオネハッナワシャ申訳ございせん？何ですか店長を呼びなさ買前けど、み…出来心クョプふぁちょと';
+const letters = 'お菓子カップ麺調味料飲日用品鮮魚・精肉青果もちゃ雑貨客様入口従業員専0123456789¥,ガムフランスパイ目覚まし時計しゃべる人形生きたニ冷凍マグロジリ!ヌスレタヨ！テーコノヒトドボウオネハッナワシャ申訳ございせん？何ですか店長を呼びなさ買前けど、み…出来心クョプふぁちょと防犯ラ作動スマイルト長ポ５倍デ私服警備員巡回は罪本日特売開店準';
 await Promise.race([document.fonts.load('40px "Dela Gothic One"', letters), new Promise((r) => setTimeout(r, 4000))]).catch(() => {});
 try {
+  await loadAssets((v) => { $('load-bar').value = v; $('loaded').textContent = `${Math.round(v * 100)}%`; });
+} catch (e) {
+  $('loading').querySelector('p').textContent = '読み込めませんでした。通信を確認して、開き直してください。';
+  throw e;
+}
+try {
   view = new View($('view'));
-} catch {
+} catch (e) {
   page.screen = 'title';
   toast('この端末では3Dの画面を表示できません');
-  throw new Error('WebGL unavailable');
+  throw e;
 }
 addEventListener('resize', () => view.resize());
 bindControls();

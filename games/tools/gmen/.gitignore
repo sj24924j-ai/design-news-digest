@@ -1,0 +1,5 @@
+out/
+layout.json
+bake.npz
+fish.png
+__pycache__/

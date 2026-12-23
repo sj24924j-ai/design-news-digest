@@ -11,10 +11,18 @@ ul, ol { list-style: none; padding: 0; }
 .screen { position: fixed; inset: 0; display: none; }
 .row { display: flex; gap: 8px; align-items: center; }
 
+/* ---- 読み込み ---- */
+[data-screen=loading] #loading { display: grid; place-content: center; gap: 14px; padding: 24px; background: #0b1210; color: #fff; }
+#loading p { display: flex; justify-content: space-between; gap: 24px; font: 400 22px/1.3 var(--heavy); }
+#loading progress { width: min(72vw, 320px); height: 10px; border: 0; appearance: none; background: #26332e; accent-color: var(--yellow); }
+#loading progress::-webkit-progress-bar { background: #26332e; }
+#loading progress::-webkit-progress-value { background: var(--yellow); }
+#loading progress::-moz-progress-bar { background: var(--yellow); }
+
 /* ---- 防犯カメラ ---- */
 #cctv { position: fixed; inset: 0; display: none; pointer-events: none; color: #e9fff2; font: 14px/1 ui-monospace, Menlo, Consolas, monospace; text-shadow: 0 1px 2px #000; }
 [data-screen=title] #cctv, [data-screen=result] #cctv { display: block; }
-[data-screen=title] #view, [data-screen=result] #view { filter: saturate(.45) contrast(1.15) brightness(.84) sepia(.22) hue-rotate(32deg); image-rendering: pixelated; }
+[data-screen=title] #view, [data-screen=result] #view { filter: saturate(.45) contrast(1.08) brightness(1.08) sepia(.22) hue-rotate(32deg); image-rendering: pixelated; }
 #cctv::before { content: ""; position: absolute; inset: 0; background: repeating-linear-gradient(0deg, #0003 0 1px, transparent 1px 3px), radial-gradient(ellipse at center, transparent 45%, #000b 115%); }
 #cctv > * { position: absolute; top: calc(env(safe-area-inset-top) + 14px); }
 #cam-name { left: 16px; }
@@ -44,6 +52,7 @@ ul, ol { list-style: none; padding: 0; }
 #hud, #touch { position: fixed; inset: 0; display: none; pointer-events: none; }
 [data-screen=play] #hud, [data-screen=play] #touch { display: block; }
 #hud > * { position: absolute; }
+#hud::before { content: ""; position: absolute; inset: 0; background: radial-gradient(ellipse at center, transparent 55%, #0a08045c 118%); }
 #clock { top: calc(env(safe-area-inset-top) + 10px); left: 50%; transform: translateX(-50%); padding: 3px 14px; background: #10221a; color: #8dffb8; border: 3px solid var(--ink); font: 700 24px/1.3 ui-monospace, Menlo, Consolas, monospace; }
 #clock.late { color: #ff7468; }
 #wallet { top: calc(env(safe-area-inset-top) + 10px); left: calc(env(safe-area-inset-left) + 10px); display: grid; color: #fff; }

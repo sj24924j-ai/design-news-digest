@@ -46,7 +46,7 @@ const between = (rng, a, b) => a + rng() * (b - a);
 
 // ---- 店の配置 ----
 
-export const ROOM = { x: 14, z: 10, height: 4 };
+export const ROOM = { x: 14, z: 10, height: 3.3 };
 export const SHELF_X = [-8.35, -4, 0, 4, 8.35];
 export const SHELF_Z = [[-6.8, -1.1], [1.1, 4.6]];
 export const TILLS = [-4, 0, 4];
