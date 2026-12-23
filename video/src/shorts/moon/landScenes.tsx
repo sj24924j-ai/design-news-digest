@@ -210,7 +210,7 @@ export const Tide: React.FC<P> = ({ scene, t }) => {
         </g>
       </svg>
       <Label x={235} y={545} size={34} o={0.95}>月</Label>
-      <Label x={860} y={690} size={40} o={sunB} color="#fff">太陽の引力</Label>
+      <Label x={860} y={690} size={40} o={sunB * (1 - flO)} color="#fff">太陽の引力</Label>
       <Label x={540} y={560} size={190} o={big * (1 - sunB * 0)} color={GOLD}><span style={{ display: "inline-block", transform: `scale(${1.25 - 0.25 * big})` }}>1/3</span></Label>
       <Label x={(lo0 + hi0) / 2} y={1232} size={50} o={flO} color="#8FF5DB"><span style={{ opacity: 1 - 0.15 * cramped }}>干潟（ひがた）</span></Label>
     </AbsoluteFill>

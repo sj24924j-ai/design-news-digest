@@ -108,6 +108,14 @@ void main(){
   gl_FragColor = vec4(col, fade);
 }`;
 
+/** <shaderMaterial uniforms={…}> は最初の値がコピーされ、後の更新が届かないので、マテリアルを直接作る。 */
+const shader = (uniforms: Record<string, THREE.IUniform>, vertexShader: string, fragmentShader: string, opt: THREE.ShaderMaterialParameters = {}) => {
+  const m = new THREE.ShaderMaterial({ vertexShader, fragmentShader, ...opt });
+  m.uniforms = uniforms;
+  return m;
+};
+const ADD: THREE.ShaderMaterialParameters = { transparent: true, premultipliedAlpha: true, blending: THREE.AdditiveBlending, depthWrite: false };
+
 type V3 = [number, number, number];
 
 export type EarthProps = { pos: V3; r: number; spin: number; tilt?: number; sun: V3; hot?: number; cold?: number; bright?: number; axis?: number };
@@ -121,6 +129,7 @@ const Earth: React.FC<EarthProps & { tex: THREE.Texture[] }> = ({ tex, pos, r, s
     }),
     [tex],
   );
+  const { ground, air } = useMemo(() => ({ ground: shader(u, VERT, EARTH_FRAG), air: shader(u, VERT, AIR_FRAG, { ...ADD, side: THREE.BackSide }) }), [u]);
   u.sun.value.set(...sun);
   u.drift.value = spin * 0.02;
   u.hot.value = hot;
@@ -128,13 +137,11 @@ const Earth: React.FC<EarthProps & { tex: THREE.Texture[] }> = ({ tex, pos, r, s
   u.bright.value = bright;
   return (
     <group position={pos} rotation={[0, 0, (-tilt * Math.PI) / 180]}>
-      <mesh rotation={[0, spin, 0]} scale={r}>
+      <mesh rotation={[0, spin, 0]} scale={r} material={ground}>
         <sphereGeometry args={[1, 128, 96]} />
-        <shaderMaterial vertexShader={VERT} fragmentShader={EARTH_FRAG} uniforms={u} />
       </mesh>
-      <mesh scale={r * 1.13}>
+      <mesh scale={r * 1.13} material={air}>
         <sphereGeometry args={[1, 96, 64]} />
-        <shaderMaterial vertexShader={VERT} fragmentShader={AIR_FRAG} uniforms={u} side={THREE.BackSide} transparent premultipliedAlpha blending={THREE.AdditiveBlending} depthWrite={false} />
       </mesh>
       {axis > 0 ? (
         <mesh>
@@ -148,14 +155,14 @@ const Earth: React.FC<EarthProps & { tex: THREE.Texture[] }> = ({ tex, pos, r, s
 
 const Moon: React.FC<MoonProps & { tex: THREE.Texture[] }> = ({ tex, pos, r, spin = 0, sun, glow = 0, fade = 1 }) => {
   const u = useMemo(() => ({ color: { value: tex[5] }, bump: { value: tex[6] }, sun: { value: new THREE.Vector3() }, glow: { value: 0 }, fade: { value: 1 } }), [tex]);
+  const mat = useMemo(() => shader(u, VERT, MOON_FRAG, { transparent: true }), [u]);
   u.sun.value.set(...sun);
   u.glow.value = glow;
   u.fade.value = fade;
   return (
     // three の球は u=0.5 が +X を向くので、手前(+Z)へ回す
-    <mesh position={pos} rotation={[0, -Math.PI / 2 + spin, 0]} scale={Math.max(r, 0.0001)}>
+    <mesh position={pos} rotation={[0, -Math.PI / 2 + spin, 0]} scale={Math.max(r, 0.0001)} material={mat}>
       <sphereGeometry args={[1, 128, 96]} />
-      <shaderMaterial vertexShader={VERT} fragmentShader={MOON_FRAG} uniforms={u} transparent />
     </mesh>
   );
 };
@@ -180,7 +187,7 @@ void main(){
 
 /** 月が砕けて散る塵。p は 0→1。 */
 const Dust: React.FC<{ pos: V3; r: number; p: number }> = ({ pos, r, p }) => {
-  const { geo, u } = useMemo(() => {
+  const { geo, u, mat } = useMemo(() => {
     const R = rand(11);
     const n = 5200;
     const a = new Float32Array(n * 3), v = new Float32Array(n * 3), s = new Float32Array(n);
@@ -198,12 +205,12 @@ const Dust: React.FC<{ pos: V3; r: number; p: number }> = ({ pos, r, p }) => {
     g.setAttribute("position", new THREE.BufferAttribute(a, 3));
     g.setAttribute("vel", new THREE.BufferAttribute(v, 3));
     g.setAttribute("size", new THREE.BufferAttribute(s, 1));
-    return { geo: g, u: { p: { value: 0 } } };
+    const un = { p: { value: 0 } };
+    return { geo: g, u: un, mat: shader(un, DUST_VERT, DUST_FRAG, ADD) };
   }, []);
   u.p.value = p;
   return (
-    <points geometry={geo} position={pos} scale={r} frustumCulled={false}>
-      <shaderMaterial vertexShader={DUST_VERT} fragmentShader={DUST_FRAG} uniforms={u} transparent premultipliedAlpha blending={THREE.AdditiveBlending} depthWrite={false} />
+    <points geometry={geo} position={pos} scale={r} frustumCulled={false} material={mat}>
     </points>
   );
 };
