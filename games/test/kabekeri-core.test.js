@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { CHUNKS, COLS, Course } from '../public/kabekeri/course.js';
-import { HALF, MAX_TRAYS, PORTION, Player, TALL } from '../public/kabekeri/core.js';
+import { HALF, MAX_TRAYS, PORTION, Player, SPICE_MODE, TALL } from '../public/kabekeri/core.js';
 
 const EMPTY = { chunks: [{ from: 1, rows: ['.....'] }] };
 const onlyRow = (...rows) => ({ chunks: [{ from: 1, rows: [...rows, ...Array(12).fill('.....')] }] });
@@ -145,6 +145,26 @@ test('トゲは縦に2マスまで', () => {
   }
 });
 
+test('手を止めずに蹴り続ければ、何階まで行ってもつゆに飲まれない', () => {
+  for (const rush of [1, SPICE_MODE.rush]) {
+    const p = new Player(new Course(1, EMPTY), { rush });
+    let rest = 1;
+    while (p.floor < 400 && p.alive) {
+      if (p.mode !== 'air') rest--;
+      const press = p.mode !== 'air' && rest === 0;
+      p.step(press, true);
+      if (press) rest = 24;        // 壁に着いてから蹴るまで0.2秒
+    }
+    assert.ok(p.alive, `rush ${rush}: ${p.floor}階で飲まれた`);
+  }
+});
+
+test('高い階で手を止めると、4秒もたずにつゆに飲まれる', () => {
+  const p = Object.assign(new Player(new Course(1, EMPTY)), { y: 1200, mode: 'wall', side: 1, x: COLS - HALF, started: true, tsuyu: 1188 });
+  for (let i = 0; i < 480 && p.alive; i++) p.step(false, false);
+  assert.equal(p.cause, 'tsuyu');
+});
+
 test('せいろは、ちょうど10枚で身代わりになる', () => {
   const p = new Player(new Course(1, EMPTY));
   for (let i = 1; i <= 30; i++) {
@@ -174,7 +194,7 @@ test('狭くなっている所と、その上下2マスには、トゲも換気�
 });
 
 test('薬味があってもなくても、路地の形は同じ', () => {
-  const [plain, spiced] = [false, true].map((items) => {
+  const [plain, spiced] = [0, 18].map((items) => {
     const course = new Course(9, { items });
     course.row(1500);
     return course.rows.slice(0, 1500);

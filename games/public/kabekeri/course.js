@@ -308,11 +308,11 @@ export const ITEMS = 'RENM';
 
 /**
  * 1つの路地。同じ seed と設定なら必ず同じ形になる。
- * items: 薬味を置くか / kinds: 使う形の種類（なければ全部） / level: 何階ぶん難しい所から始めるか
+ * items: 薬味と薬味の間を最低何マス空けるか（0なら置かない） / kinds: 使う形の種類（なければ全部） / level: 何階ぶん難しい所から始めるか
  * scenery: 景色を何番目から始めるか / chunks: 試験用
  */
 export class Course {
-  constructor(seed, { items = false, kinds = null, level = 0, scenery = 0, chunks = CHUNKS } = {}) {
+  constructor(seed, { items = 0, kinds = null, level = 0, scenery = 0, chunks = CHUNKS } = {}) {
     this.random = random(seed);
     this.itemRandom = random(seed ^ 0x5bd1e995);   // 別の乱数。薬味があってもなくても、路地の形は同じ
     this.items = items;
@@ -361,7 +361,7 @@ export class Course {
   /** 形と形の間の1行。薬味は、飛んでいる途中で取れるように真ん中へ置く。 */
   gap() {
     if (!this.items || this.rows.length < this.nextItem) return '.'.repeat(COLS);
-    this.nextItem = this.rows.length + 18 + this.itemRandom() * 12;
+    this.nextItem = this.rows.length + this.items * (1 + this.itemRandom() * 2 / 3);
     const choices = [...ITEMS].filter((i) => i !== this.lastItem);
     this.lastItem = choices[Math.floor(this.itemRandom() * choices.length)];
     const middle = Math.floor(COLS / 2);

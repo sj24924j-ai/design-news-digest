@@ -38,7 +38,18 @@ const CROW_SPEED = 2.4;
 
 const TSUYU_START = -7;
 const TSUYU_GAP = 12;              // つゆは、これ以上は引き離せない
-const tsuyuSpeed = (floor) => Math.min(7.2, 2.2 + floor * 0.05);
+// つゆの速さ（マス/秒）。人が登れる速さは、蹴るまでに0.1秒かかる人で約6、0.2秒で約4.3。
+// 必ず飲まれることがないよう、上限はその範囲にとどめ、足もとに迫ったら NEAR まで緩める。
+const TSUYU_TOP = 4.4;
+const TSUYU_NEAR = 3;
+function tsuyuSpeed(floor, distance) {
+  const speed = Math.min(TSUYU_TOP, 2.2 + floor * 0.05);
+  const far = Math.min(1, Math.max(0, (distance - 4) / 4));   // 4マス以内で0、8マス以上で1
+  return Math.min(speed, TSUYU_NEAR + (TSUYU_TOP - TSUYU_NEAR) * far);
+}
+
+/** 「薬味」モードの設定。薬味が助けになるぶん、つゆを少し速くする。 */
+export const SPICE_MODE = { items: 60, rush: 1.15 };
 
 export const floorAt = (y) => Math.max(1, Math.floor(y / FLOOR_ROWS) + 1);
 
@@ -344,7 +355,7 @@ export class Player {
   }
 
   riseTsuyu(event) {
-    this.tsuyu = Math.max(this.tsuyu + tsuyuSpeed(this.floor) * this.rush * STEP, this.y - TSUYU_GAP);
+    this.tsuyu = Math.max(this.tsuyu + tsuyuSpeed(this.floor, this.y - this.tsuyu) * this.rush * STEP, this.y - TSUYU_GAP);
     if (this.y > this.tsuyu - 0.3) return;
     this.safe = 0;
     this.hurt('tsuyu', event);

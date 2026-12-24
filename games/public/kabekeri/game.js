@@ -1,5 +1,5 @@
 import { Course, FLOOR_ROWS } from './course.js';
-import { MAX_TRAYS, PORTION, POWERS, Player, STEP, floorAt } from './core.js';
+import { MAX_TRAYS, PORTION, POWERS, Player, SPICE_MODE, STEP, floorAt } from './core.js';
 import { QUESTS, isOpen, starsOf } from './quests.js';
 import { ZONES, zoneAt } from './zones.js';
 import * as view from './view.js';
@@ -22,7 +22,6 @@ const SPICES = {
   N: { name: 'ねぎ！', effect: '空中でもタップで蹴れる', color: '#49bf5c' },
   M: { name: 'のり！', effect: 'せいろが吸いつく', color: '#2b8a68' },
 };
-const SPICE_RUSH = 1.35;           // 薬味モードは、つゆが速い
 const FREEZE = 0.07;               // 踏んだときや身代わりのとき、一瞬だけ止める長さ（秒）
 
 const $ = (id) => document.getElementById(id);
@@ -55,8 +54,8 @@ function newRun() {
     course = new Course(quest.seed, quest.course);
     player = new Player(course, { rush: quest.rush, goal: goalRow() });
   } else {
-    course = new Course(Math.floor(Math.random() * 2 ** 32), { items: mode === 'spice' });
-    player = new Player(course, { rush: mode === 'spice' ? SPICE_RUSH : 1 });
+    course = new Course(Math.floor(Math.random() * 2 ** 32), { items: mode === 'spice' ? SPICE_MODE.items : 0 });
+    player = new Player(course, { rush: mode === 'spice' ? SPICE_MODE.rush : 1 });
   }
   before = { x: player.x, y: player.y, tsuyu: player.tsuyu };
   pressed = held = false;
