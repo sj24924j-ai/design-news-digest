@@ -18,11 +18,12 @@ function perform(song, off, look = () => {}) {
 }
 
 for (const song of SONGS) {
-  test(`${song.name}: 譜面が小節にそろい、音の間は長くても半小節`, () => {
-    assert.equal(song.melody.length, song.bass.length * 8);
+  test(`${song.name}: 譜面が小節にそろい、音の間は長くても2拍`, () => {
+    assert.equal(song.melody.length, song.bass.length * song.bar);
+    assert.ok(Object.values(song.groove).every((g) => g.length === song.bar));
     assert.match(song.melody, /^[0-9][-0-9]*$/);
     const { notes, rows } = chart(song);
-    assert.ok(notes.every((n) => n.gap >= 1 && n.gap <= 4));
+    assert.ok(notes.every((n) => n.gap >= 1 && n.gap <= 2 * song.beat));
     assert.ok(rows.every((r) => r.length === COLS));
   });
 

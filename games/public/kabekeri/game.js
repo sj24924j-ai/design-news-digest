@@ -2,7 +2,7 @@ import { Course, FLOOR_ROWS } from './course.js';
 import { MAX_TRAYS, PORTION, POWERS, Player, SPICE_MODE, STEP, floorAt } from './core.js';
 import { QUESTS, isOpen, starsOf } from './quests.js';
 import { Team, TEAM_SIZE } from './team.js';
-import { COUNT_IN, SONGS, SONG_GOALS, SongRun, pitchOf, songStars } from './songs.js';
+import { SONGS, SONG_GOALS, SongRun, pitchOf, songStars } from './songs.js';
 import { ZONES, zoneAt } from './zones.js';
 import * as view from './view.js';
 import * as sound from './sound.js';
@@ -179,7 +179,7 @@ function react(event) {
   if (event.judge) {
     const { word, note } = event.judge;
     if (word === '不可') sound.thud();
-    else sound.sing(pitchOf(song, note.pitch), note.time, note.gap * song.eighth, word === '極');
+    else sound.sing(pitchOf(song, note.pitch), note.time, note.gap * song.unit, word === '極', song.voice);
   }
   if (event.touch) sound.touch();
   if (event.dead) die();
@@ -210,7 +210,7 @@ function advanceSong(elapsed) {
 
 /** 止めたあとは、少し手前から合図つきで再開する。 */
 function resumeSong() {
-  songTime = Math.max(-COUNT_IN * song.eighth, songTime - 8 * song.eighth);
+  songTime = Math.max(-song.bar * song.unit, songTime - song.bar * song.unit);
   sound.cueSong(song, songTime);
 }
 
@@ -333,12 +333,12 @@ function openBook() {
 
 function openSongs() {
   $('orders-title').textContent = 'おはやし出前';
-  $('stars').textContent = '壁につく瞬間にタップ。蹴る音が曲になる';
+  $('stars').textContent = '壁につく瞬間に蹴ると、曲になる';
   $('list').replaceChildren(...SONGS.map((s) => {
     const done = records.song(s.id);
     return el('button', { onclick: () => { sound.button(); mode = 'song'; song = s; quest = team = null; ready(); } },
       el('strong', { textContent: s.name }), el('span', { textContent: (done?.stars ?? [0, 0, 0]).map((v) => (v ? '★' : '☆')).join('') }),
-      el('small', { textContent: s.level }), el('small', { textContent: done ? `${done.score}点` : '' }));
+      el('small', { textContent: `${s.level}　テンポ${s.bpm}` }), el('small', { textContent: done ? `${done.score}点` : '' }));
   }));
   show('orders');
 }

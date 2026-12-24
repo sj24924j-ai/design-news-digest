@@ -78,24 +78,26 @@ export const thud = () => { tone(130, 70, 0.14, 0.2, 'triangle'); hiss(300, 0.1,
 /** 曲を time 秒の所から鳴らす準備をする。 */
 export function cueSong(song, time) {
   anchor = running() ? audio.currentTime + 0.05 - time : null;
-  step = Math.ceil(time / song.eighth - 1e-6);
+  step = Math.ceil(time / song.unit - 1e-6);
 }
 /** 毎フレーム呼ぶ。伴奏を予約し、耳に届いている音に合わせた曲の時刻を返す（音が使えなければ time のまま）。 */
 export function playSong(song, time) {
   if (!running()) { anchor = null; return time; }
   if (anchor === null) cueSong(song, time);
   const total = song.melody.length;
-  while (anchor + step * song.eighth < audio.currentTime + 0.12) {
-    const at = Math.max(audio.currentTime, anchor + step * song.eighth);
+  while (anchor + step * song.unit < audio.currentTime + 0.12) {
+    const at = Math.max(audio.currentTime, anchor + step * song.unit);
     if (step < 0) {
-      if (step % 2 === 0) { hiss(2600, 0.05, 0.3, at); tone(880, 880, 0.05, 0.08, 'square', at); }
+      if (step % song.beat === 0) { hiss(2600, 0.05, 0.3, at); tone(880, 880, 0.05, 0.08, 'square', at); }
     } else if (step < total) {
-      const i = step % 8;
-      const base = song.root / 4 * 2 ** (song.bass[Math.floor(step / 8)] / 12);
-      if (i === 0 || i === 3 || i === 6) tone(base, base, 0.3, 0.2, 'triangle', at);
-      if (i === 2 || i === 6) for (const k of [2, 3]) tone(base * k, base * k, 0.14, 0.035, 'square', at);
-      if (i === 0 || i === 4 || i === 7) tone(i ? 120 : 150, i ? 70 : 50, 0.16, i ? 0.16 : 0.26, 'sine', at);
-      if (i % 2 === 1 || i === 4) hiss(4200, 0.03, 0.05, at);
+      const i = step % song.bar;
+      const { drum, clap, rim, bass, chop } = song.groove;
+      const base = song.root / 4 * 2 ** (song.bass[Math.floor(step / song.bar)] / 12);
+      if (bass[i] === 'x') tone(base, base, Math.min(0.3, song.unit * 1.4), 0.2, 'triangle', at);
+      if (chop[i] === 'x') for (const k of [2, 3]) tone(base * k, base * k, 0.14, 0.035, 'square', at);
+      if (drum[i] === 'x') tone(i ? 120 : 150, i ? 70 : 50, 0.16, i ? 0.16 : 0.26, 'sine', at);
+      if (clap[i] === 'x') hiss(1500, 0.11, 0.17, at);
+      if (rim[i] === 'x') hiss(4200, 0.03, 0.05, at);
     } else if (step === total) {
       for (const k of [1, 2, 3, 4]) tone(song.root / 2 * k, song.root / 2 * k, 1.2, 0.1, 'triangle', at);
       tone(150, 45, 0.5, 0.3, 'sine', at);
@@ -105,10 +107,11 @@ export function playSong(song, time) {
   return audio.currentTime - anchor - Math.min(0.3, audio.outputLatency || 0);
 }
 /** メロディーの1音。早めに蹴っても、鳴るのは拍ちょうど。 */
-export function sing(frequency, time, length, best) {
+export function sing(frequency, time, length, best, voice) {
   if (!running()) return;
   const at = anchor === null ? audio.currentTime : Math.max(audio.currentTime, anchor + time);
-  tone(frequency, frequency, Math.min(0.7, length * 1.1), 0.24, 'triangle', at);
+  // 角のある音色ほど大きく聞こえるので、そのぶん絞る
+  tone(frequency, frequency, Math.min(0.7, length * 1.1), { sine: 0.3, triangle: 0.24, square: 0.1, sawtooth: 0.11 }[voice], voice, at);
   tone(frequency * 2, frequency * 2, 0.16, 0.06, 'square', at);
   if (best) tone(frequency * 4, frequency * 4, 0.1, 0.03, 'sine', at);
   hiss(1800, 0.03, 0.18, at);
