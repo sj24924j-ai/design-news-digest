@@ -27,5 +27,5 @@ for r in $RANGES; do
   fi
   i=$((i + 1))
 done
-ffmpeg -v error -y -f concat -safe 0 -i "$PARTS/list.txt" -i "public/$DIR/mix.wav" -map 0:v -map 1:a -af "alimiter=limit=0.82:level=disabled" -c:v copy -c:a aac -b:a 192k -shortest -movflags +faststart "out/long-$DIR.mp4"
+ffmpeg -v error -y -f concat -safe 0 -i "$PARTS/list.txt" -i "public/$DIR/mix.wav" -map 0:v -map 1:a -af "alimiter=limit=0.78:level=disabled" -c:v copy -c:a aac -b:a 192k -shortest -movflags +faststart "out/long-$DIR.mp4"
 echo "done out/long-$DIR.mp4"
