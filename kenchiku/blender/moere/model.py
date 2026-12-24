@@ -45,9 +45,18 @@ def stairs(kind,m):
         for k in range(330):
             r=205-k*0.62; x,y=r*math.cos(s),r*math.sin(s); z=hz(x,y)
             if z>0.2 and z<51.4: B.add((x,y,z+0.12),(0.40,2.6,0.34),rot=s)
-    B.obj("steps",m); C=Boxes(); C.add((0,0,51.7),(11,11,1.0)); C.obj("top",m); R=Boxes()
-    for i in range(12): b=i*math.pi/6; R.add((5*math.cos(b),5*math.sin(b),52.7),(0.07,0.07,1.1))
-    R.obj("toprail",m)
+    B.obj("steps",m); C=Boxes(); C.add((0,0,51.7),(11,11,1.0)); C.obj("top",m); R=Boxes(); J=Boxes()
+    if kind!="clay":
+        rng=random.Random(2); T=[Boxes(),Boxes(),Boxes()]   # 頂上の石畳
+        for i in range(12):
+            for j in range(12): T[rng.randrange(3)].add((-5.04+i*0.917,-5.04+j*0.917,52.21),(0.895,0.895,0.03))
+        for q,c in zip(T,(0.20,0.235,0.265)): q.obj("pave",plain("pave",(c,c*0.97,c*0.91),0.85,noise=0.2,scale=1.5))
+        dk=plain("paveg",(0.09,0.09,0.08),0.9); J.add((0,0,52.196),(11,11,0.012)); J.obj("joint",dk)
+    rm=plain("railm",(0.32,0.33,0.34),0.35,0.8) if kind!="clay" else m
+    for i in range(12):
+        b=i*math.pi/6; e=(i+1)*math.pi/6; R.add((5.1*math.cos(b),5.1*math.sin(b),52.75),(0.07,0.07,1.1))
+        for z in(53.3,52.85): rod(R,(5.1*math.cos(b),5.1*math.sin(b),z),(5.1*math.cos(e),5.1*math.sin(e),z),0.06,0.06)
+    R.obj("toprail",rm)
 def glasspyr(kind,m):
     cx,cy=PYR; h=25.6; H=32.3; clay=kind=="clay"; gm=plain("clayg",(0.62,0.62,0.60),0.4) if clay else glass_mat("pglass",(0.66,0.86,0.86),1.0,0.09); fr=plain("frame",(0.10,0.12,0.13) if not clay else (0.7,0.68,0.65),0.4,0.5 if not clay else 0); c=[Vector((cx+sx*h,cy+sy*h,1.0)) for sx,sy in((-1,-1),(1,-1),(1,1),(-1,1))]; ap=Vector((cx,cy,1.0+H)); mesh_obj("pyr",[*c,ap],[(0,1,4),(1,2,4),(2,3,4),(3,0,4)],gm); B=Boxes(); N=20
     for i in range(4):
