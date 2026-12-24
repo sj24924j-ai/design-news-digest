@@ -28,7 +28,7 @@ def vdepth(n,M,f,z):
             if not live.any(): break
         v=zz.copy(); v[m]=zz[m]+hit
     o=cv2.resize(v.astype(np.float32),(W,H),interpolation=cv2.INTER_NEAREST); mm=cv2.resize(m.astype(np.uint8),(W,H),interpolation=cv2.INTER_NEAREST)>0; return np.where(mm,o,z).astype(np.float32)
-C.vdepth=vdepth
+C.vdepth=vdepth; C.DUAL={"C3"}
 def pts(n,t,P): M,f=cams.mat(n,t); x,y,z=proj(M,f,np.asarray(P,np.float32)); return np.stack([x*OW/W,y*OW/W],-1),z
 def glowline(im,xy,col,w,al,shadow=True,glow=0.8):
     if len(xy)<2 or al<=0.01: return

@@ -4,6 +4,7 @@ os.environ.setdefault("KOUT","../keys4"); os.environ.setdefault("PUB","../pub4")
 from shorts import *
 D=(0.56,0.70,0.86)
 C.EXPO.update(day=0.42,stack=0.42,grow=0.42,night=0.75,sauna=0.30); C.HAZE.clear(); C.HAZE.update({k:(D,1500) for k in("day","stack","grow")}); C.HAZE["night"]=((0.14,0.09,0.13),1500)
+C.DUAL={"A2","D1","G1"}
 PA=np.load(os.path.join(os.path.dirname(os.path.abspath(__file__)),"path.npy"))+np.array([0,0,0.5]); LO=np.load(os.path.join(os.path.dirname(os.path.abspath(__file__)),"loop.npy"))+np.array([0,0,0.5])
 def overlay(im,n,t,z):
     title(im,t,0.15,3.0,"この公園、",[("地面だけ",AMB),("じゃない",WHT)],96,140)

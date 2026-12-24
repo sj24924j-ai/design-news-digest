@@ -45,10 +45,17 @@ def warp(n,i,tk,t,Mt,ft):
     if (n,i) not in _vz: 
         while len(_vz)>5: _vz.pop(next(iter(_vz)))
         _vz[n,i]=vdepth(n,Mk,fk,z)
-    vz=_vz[n,i]; x,y=XX.copy(),YY.copy()
-    for it in range(10):
-        a,b,_=proj(Mt,ft,unproj(Mk,fk,x,y,rm(vz,x,y,cv2.INTER_NEAREST if it>7 else cv2.INTER_LINEAR))); ex,ey=XX-a,YY-b; q=0.75 if it<8 else 1.0; x+=np.clip(ex*q,-90,90); y+=np.clip(ey*q,-90,90)
-    return x,y,np.hypot(ex,ey),vz
+    vz=_vz[n,i]
+    def solve(near):
+        x,y=XX.copy(),YY.copy(); vn=cv2.erode(vz,np.ones((81,3),np.uint8)) if near else None
+        for it in range(10):
+            a,b,zz=proj(Mt,ft,unproj(Mk,fk,x,y,rm(vn if near and it<5 else vz,x,y,cv2.INTER_NEAREST if it>7 or near else cv2.INTER_LINEAR))); ex,ey=XX-a,YY-b; q=0.75 if it<8 else 1.0; x+=np.clip(ex*q,-90,90); y+=np.clip(ey*q,-90,90)
+        return x,y,np.hypot(ex,ey),zz
+    x,y,e,d=solve(False)
+    if n in DUAL:   # 手前の物から探した答えも求めて、正しく合うなら手前を採用（速く動く物の輪かくがずれないように）
+        x2,y2,e2,d2=solve(True); m=(e2<1.0)&((e>1.0)|(d2<d*0.97)); x,y,e=np.where(m,x2,x),np.where(m,y2,y),np.where(m,e2,e)
+    return x,y,e,vz
+DUAL=set()
 def frame(n,t):
     kind,t0,t1,kps,mode,_=SHOTS[n]; u=max(0,(t-t0)*kps); i=min(int(u),cams.nkeys(n)-2); s=u-i; Mt,ft=cams.mat(n,t); a,za,va=key(n,i)
     if s<1e-3: return a,za
