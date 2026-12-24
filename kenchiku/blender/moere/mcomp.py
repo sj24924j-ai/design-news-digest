@@ -8,7 +8,13 @@ def snow(im,t,al):
     r=np.random.default_rng(5); n=170; x=r.random(n)*OW; y=r.random(n)*OH; s=r.uniform(2,8,n); v=60+s*34; ov=Image.new("RGBA",(OW,OH)); d=ImageDraw.Draw(ov)
     for i in range(n): Y=(y[i]+v[i]*t)%(OH+20)-10; X=(x[i]+26*math.sin(t*0.9+i)+t*30)%OW; d.ellipse([X-s[i]/1.3,Y-s[i]/1.3,X+s[i]/1.3,Y+s[i]/1.3],fill=(255,255,255,int((120+12*s[i])*al)))
     im.alpha_composite(ov)
+_y=np.arange(OH)[:,None]
+def shade(im,k,c,w,m):
+    """文字の後ろを、横長の帯の形にふんわり暗くする。"""
+    if k<=0: return
+    o=np.zeros((OH,OW,4),np.uint8); o[...,:3]=(8,10,16); o[...,3]=np.exp(-((_y-c)/w)**4)*m*255*k; im.alpha_composite(Image.fromarray(o,"RGBA"))
 def overlay(im,n,t,z):
+    if n=="A2": e=min(1,(6.85-t)/0.15); shade(im,ease(t-2.5,0.5)*min(1,max(0,(4.45-t)/0.2)),1450,150,0.42); shade(im,ease(t-4.3,0.4)*e,400,330,0.48)
     if n=="F2": snow(im,t,min(1,(t-44.3)/0.5) if t>44.3 else 0)
     title(im,t,0.15,2.1,"この、",[("美しい公園",WHT)],96,150)
     if 4.35<=t<6.85: k=min(1,(6.85-t)/0.15); q=ease(t-4.35,0.3)*k; put(im,text_img([(f"{int(270*ease(t-4.35,0.9))}",WHT),("万トン",AMB)],GO,170,sh=18),OW/2,190,q,1.2-0.2*q); q=ease(t-5.2,0.3)*k; put(im,text_img([("のごみ！",WHT)],MI,120,4,16),OW/2,410,q)

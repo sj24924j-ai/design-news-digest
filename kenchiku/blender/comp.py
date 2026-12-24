@@ -62,6 +62,7 @@ def frame(n,t):
             x0=XX-s*f0[...,0]; y0=YY-s*f0[...,1]; x1=XX-(1-s)*f1[...,0]; y1=YY-(1-s)*f1[...,1]
     out=lambda x,y: (x<-1)|(x>W)|(y<-1)|(y>H)
     w0=np.exp(-(e0/1.2)**2)*(1-s)+1e-4*(1-s); w1=np.exp(-(e1/1.2)**2)*s+1e-4*s; w0=np.where(out(x0,y0),1e-6,w0); w1=np.where(out(x1,y1),1e-6,w1)
+    fe=lambda x,y: 3e-4+np.sin(np.clip(np.minimum(np.minimum(x,W-x),np.minimum(y,H-y))/(260 if kind=="ramp" else 110),0,1)*np.pi/2)**2; w0=w0*fe(x0,y0); w1=w1*fe(x1,y1)   # 片方の絵の端が、四角い境目として見えないように
     d0,d1=rm(q0,x0,y0,cv2.INTER_NEAREST),rm(q1,x1,y1,cv2.INTER_NEAREST); r=d0/np.maximum(d1,1e-3); w1=np.where((r<0.93)&(e0<2),w1*0.03,w1); w0=np.where((r>1.075)&(e1<2),w0*0.03,w0)
     k=(w1/(w0+w1)).astype(np.float32); k=cv2.GaussianBlur(k,(0,0),0.8)[...,None]
     c0,c1=rm(np.minimum(a,40),x0,y0,cv2.INTER_CUBIC),rm(np.minimum(b,40),x1,y1,cv2.INTER_CUBIC); return c0*(1-k)+c1*k,np.where(k[...,0]<0.5,rm(za,x0,y0,cv2.INTER_NEAREST),rm(zb,x1,y1,cv2.INTER_NEAREST))
