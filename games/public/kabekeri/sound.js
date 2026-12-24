@@ -61,6 +61,10 @@ export function kick(combo) {
 }
 export const touch = () => hiss(400, 0.05, 0.2);
 export const tray = () => { tone(990, 990, 0.07, 0.1, 'square'); tone(1320, 1320, 0.16, 0.1, 'square', audio?.currentTime + 0.06); };
+export const spice = () => [0, 2, 4, 5, 7].forEach((n, i) => tone(note(n), note(n), 0.16, 0.14, 'triangle', audio?.currentTime + i * 0.05));
+export const rocket = () => { tone(140, 1200, 1, 0.12, 'sawtooth'); hiss(700, 0.45, 0.3); };
+export const spare = () => [5, 7].forEach((n, i) => tone(note(n), note(n), 0.2, 0.12, 'square', audio?.currentTime + 0.08 + i * 0.09));
+export const goal = () => [0, 2, 3, 5, 5, 7].forEach((n, i) => tone(note(n), note(n), 0.3, 0.16, 'triangle', audio?.currentTime + [0, 0.1, 0.2, 0.3, 0.5, 0.6][i]));
 export const spring = () => tone(220, 880, 0.25, 0.2, 'triangle');
 export const stomp = () => { tone(500, 160, 0.14, 0.2, 'square'); hiss(1800, 0.1, 0.2); };
 export const hurt = () => { tone(420, 90, 0.3, 0.2, 'sawtooth'); hiss(1200, 0.25, 0.3); };

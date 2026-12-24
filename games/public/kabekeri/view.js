@@ -1,7 +1,7 @@
 // キャンバスへの描画。ゲームの進行には影響しない。
-import { COLS, FLOOR_ROWS } from './course.js';
-import { LINE_TOP, STEAM_REACH, crowAt, floorAt, sideOf, steamAt } from './core.js';
-import { INK, blendPose, drawCrow, drawRunner, drawStack, drawTray } from './art.js';
+import { COLS, FLOOR_ROWS, ITEMS } from './course.js';
+import { LINE_TOP, POWERS, STEAM_REACH, crowAt, floorAt, sideOf, steamAt } from './core.js';
+import { INK, blendPose, drawCrow, drawRunner, drawSpice, drawStack, drawTray } from './art.js';
 import { ZONES, ZONE_FLOORS, zoneAt } from './zones.js';
 
 const FONT = '"Potta One", "Hiragino Maru Gothic ProN", sans-serif';
@@ -10,6 +10,7 @@ const SIGNS = [
   ['#e2402b', '#fff6e0'], ['#2f4bb0', '#fff6e0'], ['#ffc531', '#1d1a33'], ['#fff6e0', '#e2402b'], ['#18806a', '#fff6e0'],
 ];
 const WORDS = ['そば', '質', '歯科', '麻雀', '占い', '喫茶', 'ゆ', '薬', '整体', 'すし', '純喫茶', '将棋', '酒', '旅館', '金物店', '写真館', 'うなぎ', '大衆酒場', '家庭料理', '手打ちそば', '天ぷら定食', '二十四時間', '釣具と金魚', '家庭料理の店'];
+const SPICE = { R: '#ff5a36', E: '#ffc531', N: '#49bf5c', M: '#2b8a68' };
 const STREET = 5;                  // 地上にいるとき、道路が画面の下に見える高さ（マス）
 
 const stage = document.getElementById('stage');
@@ -85,7 +86,22 @@ export function onEvent(event, p) {
   if (event.touch) { squash = 0.22; puff(p.x + p.side * 0.36, p.y + 0.2, 3, -p.side); }
   if (event.land) { squash = 0.35; puff(p.x, p.y, 3, 1); puff(p.x, p.y, 3, -1); }
   if (event.line) { sags.set(Math.floor(p.y), 1); squash = -0.35; }
-  if (event.tray) for (let i = 0; i < 6; i++) spark(event.tray, GOLD);
+  if (event.tray) {
+    for (let i = 0; i < 6; i++) spark(event.tray, GOLD);
+    if (Math.hypot(event.tray.x - p.x, event.tray.y - p.y) > 1.6) bits.push({ kind: 'fly', ...event.tray, vx: 0, vy: 0, life: 0.22, age: 0 });
+  }
+  if (event.item) {
+    shake = 0.1;
+    for (let i = 0; i < 16; i++) spark(event.item, SPICE[event.item.type]);
+    bits.push({ kind: 'ring', x: event.item.x, y: event.item.y, vx: 0, vy: 0, life: 0.4, age: 0 });
+  }
+  if (event.smash) {
+    shake = Math.max(shake, 0.12);
+    for (let i = 0; i < 10; i++) spark(event.smash, i % 2 ? '#ff3b30' : CREAM);
+  }
+  if (event.goal) {
+    for (let i = 0; i < 46; i++) bits.push({ kind: i % 4 ? 'paper' : 'tray', color: [GOLD, '#e2402b', '#2f4bb0', CREAM][i % 3], x: Math.random() * COLS, y: p.y + 2 + Math.random() * 3, vx: (Math.random() - 0.5) * 7, vy: 3 + Math.random() * 8, turn: Math.random() * 6, spin: (Math.random() - 0.5) * 14, life: 1.8, age: 0 });
+  }
   if (event.stomp) {
     squash = -0.3;
     shake = 0.12;
@@ -109,11 +125,16 @@ function spark({ x, y }, color) {
 /** 見た目だけの動きを進める。 */
 function animate(elapsed, p) {
   time += elapsed;
-  const falls = { drop: 22, tray: 30, feather: 6 };
+  const falls = { drop: 22, tray: 30, feather: 6, paper: 9 };
   for (const b of bits) {
     b.age += elapsed;
     b.vy -= (falls[b.kind] ?? 0) * elapsed;
     if (!falls[b.kind]) { b.vx *= 1 - 6 * elapsed; b.vy *= 1 - 6 * elapsed; }
+    if (b.kind === 'fly') {        // のりに引き寄せられたせいろ
+      const k = Math.min(1, elapsed * 16);
+      b.x += (p.x - b.x) * k;
+      b.y += (p.y + 1.4 - b.y) * k;
+    }
     b.x += b.vx * elapsed;
     b.y += b.vy * elapsed;
     b.turn += b.spin * elapsed;
@@ -134,23 +155,24 @@ function animate(elapsed, p) {
 // ---- 描画 ----
 
 /** p: 描く位置に補間した Player / best: 自己ベストの高さ / title: タイトル画面か */
-export function draw(p, { course, elapsed, best = 0, title = false }) {
+export function draw(p, { course, elapsed, best = 0, title = false, goal = null }) {
   if (elapsed) animate(elapsed, p);
-  const goal = Math.max(ground, p.y + 0.6);
-  camera += (goal - camera) * (1 - Math.exp(-elapsed * (goal > camera ? 7 : 9)));
+  const aim = Math.max(ground, p.y + 0.6);
+  camera += (aim - camera) * (1 - Math.exp(-elapsed * (aim > camera ? 7 : 9)));
   camera = Math.max(camera, ground);
 
   ctx.save();
   if (shake > 0 && !calm.matches) ctx.translate((Math.random() - 0.5) * shake * u, (Math.random() - 0.5) * shake * u);
   const low = Math.floor(camera - (height - line) / u) - 1;
   const high = Math.ceil(camera + line / u) + 1;
-  drawSky(low, high);
+  drawSky(low, high, course.scenery);
   if (low < 5) drawShop();
   drawWires(low, high);
   drawWalls(course, low, high);
   for (const s of course.signs) if (s.y < high && s.y + s.h > low) drawSign(course, s);
   drawThings(course, low, high, p);
   if (best > 8 && best > low && best < high) drawBest(best);
+  if (goal && goal.y > low - 3 && goal.y < high) drawGoal(goal);
   if (low < 14) drawNoren();
   drawPlayer(p, elapsed, title);
   drawBits();
@@ -159,9 +181,8 @@ export function draw(p, { course, elapsed, best = 0, title = false }) {
   ctx.restore();
 }
 
-function drawSky(low, high) {
-  const floor = camera / FLOOR_ROWS + 1;
-  const zone = Math.max(0, (floor - 1) / ZONE_FLOORS);
+function drawSky(low, high, scenery) {
+  const zone = Math.max(0, camera / FLOOR_ROWS / ZONE_FLOORS) + scenery;
   const now = ZONES[Math.floor(zone) % ZONES.length];
   const next = ZONES[(Math.floor(zone) + 1) % ZONES.length];
   const k = Math.max(0, Math.min(1, (zone % 1 - 0.9) / 0.1));   // 次の景色の少し手前から色が変わる
@@ -254,7 +275,7 @@ function drawWalls(course, low, high) {
   };
   for (let y = Math.max(0, low); y <= high; y++) {
     const floor = floorAt(y);
-    const { walls } = ZONES[zoneAt(floor) % ZONES.length];
+    const { walls } = ZONES[(zoneAt(floor) + course.scenery) % ZONES.length];
     for (let x = first; x < end; x++) {
       if (!isWall(x, y)) continue;
       const wall = walls[sideAt(x, y)];
@@ -272,7 +293,7 @@ function drawWalls(course, low, high) {
   }
   for (let y = Math.max(0, low); y <= high; y++) {
     const floor = floorAt(y);
-    const { walls } = ZONES[zoneAt(floor) % ZONES.length];
+    const { walls } = ZONES[(zoneAt(floor) + course.scenery) % ZONES.length];
     for (let x = -1; x <= COLS; x++) {
       if (!isWall(x, y)) continue;
       const wall = walls[sideAt(x, y)];
@@ -352,16 +373,35 @@ function drawThings(course, low, high, p) {
     for (let x = 0; x < COLS; x++) {
       const c = cells[x];
       if (c === '.' || c === '#' || c === 'S' || c === '=') continue;
-      const side = c === 'o' || c === 'b' ? 0 : sideOf(course, x, y);
+      const side = c === 'o' || c === 'b' || ITEMS.includes(c) ? 0 : sideOf(course, x, y);
       const wall = side < 0 ? x : x + 1;
-      if (c === 'x') local(wall, y, spikes, -side);
+      if (c === 'x') p.taken.has(y * COLS + x) || local(wall, y, spikes, -side);
       else if (c === 'p') local(wall, y, () => paintPatch(course.cell(x, y + 1) === 'p', course.cell(x, y - 1) === 'p', noise(x, y)), -side);
       else if (c === 'v') local(wall, y, () => vent(steamAt(y, p.t)), -side);
       else if (p.taken.has(y * COLS + x)) continue;
+      else if (ITEMS.includes(c)) drawFloatingSpice(c, x + 0.5, y + 0.5);
       else if (c === 'o') local(x + 0.5, y + 0.45 + Math.sin(time * 3 + x + y) * 0.06, () => drawTray(ctx, 0, 0));
       else if (c === 'b') { const crow = crowAt(course, x, y, p.t); local(crow.x, crow.y, () => drawCrow(ctx, 0, 0, crow.dir, time + y)); }
     }
   }
+}
+
+function drawFloatingSpice(type, x, y) {
+  local(x, y + Math.sin(time * 3.5) * 0.08, () => {
+    // まわりの光で、せいろより目立たせる
+    ctx.save();
+    ctx.rotate(time * 0.8);
+    ctx.fillStyle = CREAM;
+    ctx.globalAlpha = 0.75;
+    ctx.beginPath();
+    for (let i = 0; i < 16; i++) {
+      const r = i % 2 ? 0.62 : 0.92 + Math.sin(time * 5) * 0.05;
+      ctx.lineTo(Math.cos((i / 16) * Math.PI * 2) * r, Math.sin((i / 16) * Math.PI * 2) * r);
+    }
+    ctx.fill();
+    ctx.restore();
+    drawSpice(ctx, type, 1.08);
+  });
 }
 
 function spikes() {
@@ -477,6 +517,52 @@ function drawBest(y) {
   ctx.fillText(text, X(COLS / 2), sy);
 }
 
+/** 注文の届け先。窓から顔を出して待っている。 */
+function drawGoal({ y, floor, who }) {
+  const sy = Y(y);
+  for (let i = 0; i < COLS * 2; i++) {
+    rect(INK, X(i / 2), sy - 0.02 * u, u / 2 + 0.5, 0.05 * u);
+    ctx.fillStyle = i % 2 ? '#ffffff' : '#e2402b';
+    ctx.beginPath();
+    ctx.moveTo(X(i / 2 + 0.03), sy);
+    ctx.lineTo(X(i / 2 + 0.47), sy);
+    ctx.lineTo(X(i / 2 + 0.25), sy + (0.42 + Math.sin(time * 4 + i) * 0.04) * u);
+    ctx.fill();
+  }
+  rect(INK, X(1.15), Y(y + 3.05), 2.7 * u, 2.3 * u);
+  rect('#8a5a34', X(1.22), Y(y + 2.98), 2.56 * u, 2.16 * u);
+  rect('#ffe9a6', X(1.4), Y(y + 2.8), 2.2 * u, 1.8 * u);
+  local(2.5, y + 1.0, () => {
+    const wave = Math.sin(time * 9) * 0.16;
+    ctx.lineCap = 'round';
+    for (const [w, color] of [[0.3, INK], [0.19, '#ffcf9e']]) {
+      ctx.strokeStyle = color;
+      ctx.lineWidth = w;
+      ctx.beginPath(); ctx.moveTo(0.45, 0.3); ctx.lineTo(0.78 + wave, 1.15); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(-0.45, 0.3); ctx.lineTo(-0.78 + wave, 1.15); ctx.stroke();
+    }
+    for (const [r, color] of [[0.56, INK], [0.5, '#ffcf9e']]) { ctx.fillStyle = color; ctx.beginPath(); ctx.arc(0, 0.85, r, 0, 7); ctx.fill(); }
+    ctx.fillStyle = INK;
+    ctx.beginPath(); ctx.arc(0, 0.92, 0.51, 0.1, Math.PI - 0.1); ctx.fill();
+    ctx.fillStyle = '#e2402b';
+    ctx.beginPath(); ctx.arc(0, 0.66, 0.17, Math.PI, 0); ctx.fill();
+    ctx.fillStyle = INK;
+    for (const x of [-0.2, 0.2]) { ctx.beginPath(); ctx.arc(x, 0.8, 0.055, 0, 7); ctx.fill(); }
+    ctx.fillStyle = '#ff9f80';
+    for (const x of [-0.33, 0.33]) { ctx.beginPath(); ctx.arc(x, 0.68, 0.06, 0, 7); ctx.fill(); }
+  });
+  rect('#5b3624', X(1.22), Y(y + 1.12), 2.56 * u, 0.3 * u);
+  const text = `${floor}階 ${who}`;
+  ctx.font = `${Math.min(0.42, 4 / text.length) * u}px ${FONT}`;
+  const w = ctx.measureText(text).width + 0.5 * u;
+  rect(INK, X(COLS / 2) - w / 2 - 0.06 * u, Y(y + 3.76), w + 0.12 * u, 0.76 * u);
+  rect(CREAM, X(COLS / 2) - w / 2, Y(y + 3.7), w, 0.64 * u);
+  ctx.fillStyle = INK;
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.fillText(text, X(COLS / 2), Y(y + 3.38));
+}
+
 // ---- 地上 ----
 
 /** 路地の奥の店と、動かないエレベーター。 */
@@ -553,12 +639,12 @@ function drawPlayer(p, elapsed, title) {
   pose = blendPose(pose, name, 1 - Math.exp(-elapsed * (name === 'rise' ? 38 : 28)));
   const face = p.mode === 'wall' ? -p.side : p.mode === 'air' && p.vx ? Math.sign(p.vx) : p.face;
 
-  if (p.combo > 1 && p.mode === 'air') trail.push([p.x, p.y + 0.5, time]);
+  if ((p.combo > 1 || p.powers.N) && p.mode === 'air') trail.push([p.x, p.y + 0.5, time]);
   trail = trail.filter(([, , at]) => time - at < 0.28);
   for (let i = 1; i < trail.length; i++) {
     if (Math.abs(trail[i][0] - trail[i - 1][0]) > 1) continue;
     const k = 1 - (time - trail[i][2]) / 0.28;
-    ctx.strokeStyle = p.combo >= 10 ? '#ff6b4a' : p.combo >= 5 ? GOLD : CREAM;
+    ctx.strokeStyle = p.powers.N ? '#6fd36a' : p.combo >= 10 ? '#ff6b4a' : p.combo >= 5 ? GOLD : CREAM;
     ctx.globalAlpha = 0.75 * k;
     ctx.lineWidth = 0.5 * k * u;
     ctx.lineCap = 'round';
@@ -569,6 +655,7 @@ function drawPlayer(p, elapsed, title) {
   }
   ctx.globalAlpha = p.safe > 0 && p.alive && time % 0.16 < 0.07 ? 0.35 : 1;
 
+  drawAura(p);
   const breath = p.mode === 'ground' ? Math.sin(time * 4) * 0.02 : 0;
   local(p.x, p.y, () => {
     if (!p.alive) ctx.rotate(-0.5);
@@ -578,6 +665,45 @@ function drawPlayer(p, elapsed, title) {
     drawRunner(ctx, pose, { tail, dead: !p.alive, blink: time % 3.1 < 0.12 });
   }, face);
   ctx.globalAlpha = 1;
+}
+
+/** 効いている薬味を、体のまわりに見せる。切れる前は点滅する。 */
+function drawAura(p) {
+  const shows = (type) => p.alive && p.powers[type] > 0 && (p.powers[type] > POWERS[type] * 0.2 || time % 0.2 < 0.12);
+  local(p.x, p.y + 0.6, () => {
+    if (shows('E')) {
+      ctx.save();
+      ctx.rotate(-time * 3);
+      for (const [r, color] of [[1.18, '#f2a93b'], [1.02, '#ffe98a']]) {
+        ctx.fillStyle = color;
+        ctx.globalAlpha = 0.85;
+        ctx.beginPath();
+        for (let i = 0; i < 20; i++) ctx.lineTo(Math.cos((i / 20) * Math.PI * 2) * (i % 2 ? r : r * 0.82), Math.sin((i / 20) * Math.PI * 2) * (i % 2 ? r : r * 0.82));
+        ctx.fill();
+      }
+      ctx.restore();
+    }
+    if (shows('M')) {
+      ctx.strokeStyle = '#2b8a68';
+      ctx.lineWidth = 0.09;
+      for (let i = 0; i < 3; i++) {
+        const k = 1 - ((time * 1.4 + i / 3) % 1);
+        ctx.globalAlpha = 1 - k;
+        ctx.beginPath(); ctx.arc(0, 0, 0.7 + k * 1.7, 0, 7); ctx.stroke();
+      }
+      ctx.globalAlpha = 1;
+    }
+    if (p.alive && p.powers.R) {
+      for (const [w, h, color] of [[0.62, 3.4, '#ff5a36'], [0.42, 2.5, '#ffa52e'], [0.22, 1.6, '#fff0a0']]) {
+        ctx.fillStyle = color;
+        ctx.beginPath();
+        ctx.moveTo(-w, -0.4);
+        ctx.quadraticCurveTo(-w * 0.9, -h * 0.6, Math.sin(time * 40) * 0.12, -h * (0.9 + Math.sin(time * 55) * 0.1));
+        ctx.quadraticCurveTo(w * 0.9, -h * 0.6, w, -0.4);
+        ctx.fill();
+      }
+    }
+  });
 }
 
 function drawBits() {
@@ -591,6 +717,10 @@ function drawBits() {
       ctx.ellipse(X(b.x), Y(b.y), (1.2 - k) * 0.7 * u, (1.2 - k) * 1.3 * u, 0, 0, 7);
       ctx.stroke();
       ctx.globalAlpha = 1;
+    } else if (b.kind === 'fly') {
+      local(b.x, b.y, () => drawTray(ctx, 0, 0, 0.9));
+    } else if (b.kind === 'paper') {
+      local(b.x, b.y, () => { ctx.rotate(b.turn); ctx.fillStyle = b.color; ctx.fillRect(-0.13, -0.08, 0.26, 0.16 * Math.abs(Math.cos(b.turn * 1.3)) + 0.03); });
     } else if (b.kind === 'tray') {
       local(b.x, b.y, () => { ctx.rotate(b.turn); drawTray(ctx, 0, 0, 0.8); });
     } else if (b.kind === 'feather') {
@@ -671,4 +801,12 @@ function drawTsuyu(level, low) {
     ctx.fill();
   }
   ctx.globalAlpha = 1;
+}
+
+/** 画面の部品に薬味の絵を描く。 */
+export function paintSpice(target, type) {
+  const c = target.getContext('2d');
+  c.setTransform(target.width / 1.16, 0, 0, -target.height / 1.16, target.width / 2, target.height / 2);
+  c.clearRect(-1, -1, 2, 2);
+  drawSpice(c, type);
 }

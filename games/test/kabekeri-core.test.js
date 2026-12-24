@@ -3,8 +3,8 @@ import assert from 'node:assert/strict';
 import { CHUNKS, COLS, Course } from '../public/kabekeri/course.js';
 import { HALF, MAX_TRAYS, PORTION, Player, TALL } from '../public/kabekeri/core.js';
 
-const EMPTY = [{ from: 1, rows: ['.....'] }];
-const onlyRow = (...rows) => [{ from: 1, rows: [...rows, ...Array(12).fill('.....')] }];
+const EMPTY = { chunks: [{ from: 1, rows: ['.....'] }] };
+const onlyRow = (...rows) => ({ chunks: [{ from: 1, rows: [...rows, ...Array(12).fill('.....')] }] });
 
 /** 右の壁に着くまで飛ぶ。hold は押し続ける刻み。 */
 function cross(player, hold) {
@@ -145,10 +145,85 @@ test('トゲは縦に2マスまで', () => {
   }
 });
 
+test('せいろは、ちょうど10枚で身代わりになる', () => {
+  const p = new Player(new Course(1, EMPTY));
+  for (let i = 1; i <= 30; i++) {
+    const event = {};
+    p.addTrays(1, event);
+    assert.equal(!!event.spare, i % 10 === 0, `${i}枚目`);
+  }
+  p.trays = 10;
+  p.hurt('spike', {});
+  assert.ok(p.alive);
+  assert.equal(p.trays, 0);
+  p.trays = 9;
+  p.safe = 0;
+  p.hurt('spike', {});
+  assert.ok(!p.alive);
+});
+
+test('狭くなっている所と、その上下2マスには、トゲも換気扇もない', () => {
+  for (let seed = 1; seed <= 5; seed++) {
+    const course = new Course(seed);
+    course.row(2000);
+    course.rows.forEach((row, y) => {
+      if (!/[xv]/.test(row)) return;
+      for (let d = -2; d <= 2; d++) assert.ok(!/[#S]/.test(course.rows[y + d] ?? ''), `seed ${seed} 高さ ${y}: ${row}`);
+    });
+  }
+});
+
+test('薬味があってもなくても、路地の形は同じ', () => {
+  const [plain, spiced] = [false, true].map((items) => {
+    const course = new Course(9, { items });
+    course.row(1500);
+    return course.rows.slice(0, 1500);
+  });
+  assert.ok(spiced.some((r) => /[RENM]/.test(r)));
+  assert.deepEqual(spiced.map((r) => r.replace(/[RENM]/, '.')), plain);
+});
+
+test('ねぎが効いている間だけ、空中で折り返せる', () => {
+  for (const power of [0, 500]) {
+    const p = new Player(new Course(1, EMPTY));
+    p.step(true, true);
+    for (let i = 0; i < 8; i++) p.step(false, false);
+    p.powers = { ...p.powers, N: power };
+    const way = Math.sign(p.vx);
+    const { kick } = p.step(true, true);
+    assert.equal(!!kick?.inAir, power > 0);
+    assert.equal(Math.sign(p.vx), power ? -way : way);
+  }
+});
+
+test('えび天はトゲを壊し、切れると元に戻る', () => {
+  const course = new Course(1, onlyRow('x...x'));
+  const p = Object.assign(new Player(course), { mode: 'wall', side: -1, x: HALF, y: 10, started: false });
+  p.powers = { ...p.powers, E: 30 };
+  const event = p.step(false, false);
+  assert.ok(event.smash && p.alive);
+  assert.equal(p.trays, 1);
+  p.trays = 0;
+  p.powers = { ...p.powers, E: 0 };
+  p.taken = new Set();
+  p.step(false, false);
+  assert.ok(!p.alive);
+});
+
+test('七味ロケットは、何があっても無傷で上がり、すき間で終わる', () => {
+  for (let seed = 1; seed <= 12; seed++) {
+    const p = Object.assign(new Player(new Course(seed, { level: 80 })), { mode: 'air', x: 1, y: 12 + seed, started: true });
+    p.powers = { ...p.powers, R: 130 };
+    while (p.powers.R) p.step(false, false);
+    assert.ok(p.alive && p.hits === 0 && p.y > 30);
+    assert.ok(!p.inside());
+  }
+});
+
 test('どの形も、身代わりなしで通り抜けられる', () => {
   CHUNKS.forEach((chunk, i) => {
     assert.ok(chunk.rows.every((r) => r.length === COLS), `形 ${i} の幅`);
-    const best = climb(new Course(3, [chunk]), 70);
+    const best = climb(new Course(3, { chunks: [chunk] }), 70);
     assert.ok(best >= 70, `形 ${i} は ${best.toFixed(1)} で行き止まり\n${[...chunk.rows].reverse().join('\n')}`);
   });
 });

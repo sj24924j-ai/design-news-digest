@@ -1,16 +1,18 @@
 // 路地（2つのビルのすき間）の形。下の絵がそのままコースになる。上の行ほど高い場所。左右は自動で反転する。
 // トゲは縦に2マスまで。それより長いと、ふつうの蹴り（約3マス）では抜けられない場所ができる。
+// 出っ張りや看板で狭くなっている所と、その上下2マスには、トゲを置かない（狭い所は、速く蹴り上がる楽しみの場所）。
 //   . 空き   # ビルの出っ張り   S 看板（# と同じく、蹴れるし乗れる）
 //   x 鳥よけのトゲ   p ぬりたてのペンキ（すべる）   v 換気扇（決まった間隔で湯気を吹く）
 //   = 物干しロープ（下からはすり抜け、上から乗ると跳ねる）   b カラス（その行を往復する）   o せいろ
-// from は、その形が出はじめる階。
+// from は、その形が出はじめる階。kind は、注文帳でコースの種類を選ぶための名前。
+// 薬味（七味 R・えび天 E・ねぎ N・のり M）は、形と形の間に置かれる。
 
 export const COLS = 5;             // 壁と壁の間のマス数
 export const FLOOR_ROWS = 4;       // 1階ぶんの高さ（マス）
 const START = 10;                  // 地上のすぐ上は、何も置かない
 
 const CHUNKS = [
-  { from: 1, art: `
+  { from: 1, kind: 'open', art: `
 .....
 ..o..
 .....
@@ -18,7 +20,7 @@ const CHUNKS = [
 .....
 ...o.
 .....` },
-  { from: 1, art: `
+  { from: 1, kind: 'ledge', art: `
 .....
 ...oo
 ...##
@@ -31,7 +33,7 @@ oo...
 ##...
 .....
 .....` },
-  { from: 8, art: `
+  { from: 8, kind: 'spike', art: `
 .....
 .....
 x....
@@ -46,7 +48,7 @@ x.o..
 .....
 .....
 .....` },
-  { from: 1, art: `
+  { from: 1, kind: 'sign', art: `
 .....
 .....
 ...SS
@@ -55,7 +57,7 @@ x.o..
 ...SS
 .....
 .....` },
-  { from: 4, art: `
+  { from: 4, kind: 'center', art: `
 .....
 ..o..
 ..S..
@@ -65,7 +67,7 @@ o.S.o
 ..S..
 .....
 .....` },
-  { from: 8, art: `
+  { from: 8, kind: 'alley', art: `
 .....
 #...#
 #.o.#
@@ -75,7 +77,7 @@ o.S.o
 #.o.#
 #...#
 .....` },
-  { from: 12, art: `
+  { from: 12, kind: 'zigzag', art: `
 .....
 .o...
 ..###
@@ -89,7 +91,7 @@ o.S.o
 ###o.
 .....
 .....` },
-  { from: 12, art: `
+  { from: 12, kind: 'line', art: `
 .....
 ..o..
 ..o..
@@ -99,7 +101,7 @@ o.S.o
 .===.
 .....
 .....` },
-  { from: 12, art: `
+  { from: 12, kind: 'crow', art: `
 .....
 .....
 ..b..
@@ -107,7 +109,7 @@ o.S.o
 .o...
 .....
 .....` },
-  { from: 18, art: `
+  { from: 18, kind: 'spike', art: `
 .....
 x.o.x
 .....
@@ -117,19 +119,24 @@ x.o.x
 .....
 .....
 .....` },
-  { from: 18, art: `
+  { from: 18, kind: 'sign', art: `
 .....
 .....
 ..o..
 ...SS
-x..SS
 ...SS
 ...SS
-...SS
+.o...
+.....
+.....
+SS...
+SS...
+SSo..
+SS...
 .....
 .....
 .....` },
-  { from: 24, art: `
+  { from: 24, kind: 'spike', art: `
 .....
 o...x
 ....x
@@ -141,7 +148,7 @@ x....
 x....
 .....
 .....` },
-  { from: 26, art: `
+  { from: 26, kind: 'paint', art: `
 .....
 ....p
 ..o.p
@@ -153,7 +160,7 @@ p.o..
 p....
 .....
 .....` },
-  { from: 26, art: `
+  { from: 26, kind: 'steam', art: `
 .....
 .....
 v....
@@ -163,7 +170,7 @@ v....
 ....v
 .....
 .....` },
-  { from: 26, art: `
+  { from: 26, kind: 'crow', art: `
 .....
 ..b..
 .....
@@ -173,17 +180,17 @@ v....
 ..b..
 .....
 .....` },
-  { from: 26, art: `
+  { from: 26, kind: 'line', art: `
 .....
 .o.o.
 ..o..
 .....
 .....
 x===x
-x...x
+.....
 .....
 .....` },
-  { from: 34, art: `
+  { from: 34, kind: 'alley', art: `
 .....
 #...#
 #.o.#
@@ -193,7 +200,7 @@ x...x
 #.o##
 #..##
 .....` },
-  { from: 40, art: `
+  { from: 40, kind: 'center', art: `
 .....
 .....
 ..S..
@@ -206,7 +213,7 @@ o.S..
 ..S..
 .....
 .....` },
-  { from: 50, art: `
+  { from: 50, kind: 'paint', art: `
 .....
 p....
 p.o.x
@@ -215,7 +222,7 @@ p....
 .....
 .....
 .....` },
-  { from: 50, art: `
+  { from: 50, kind: 'steam', art: `
 .....
 v....
 .....
@@ -225,12 +232,12 @@ v....
 .....
 ..o..
 .....` },
-  { from: 60, art: `
+  { from: 60, kind: 'zigzag', art: `
 .....
 .o...
 ..###
 ..###
-....v
+.....
 p...p
 ....p
 .....
@@ -239,7 +246,7 @@ p...p
 ###o.
 .....
 .....` },
-  { from: 60, art: `
+  { from: 60, kind: 'spike', art: `
 .....
 .....
 x.o..
@@ -257,19 +264,23 @@ x....
 .....
 .....
 .....` },
-  { from: 75, art: `
+  { from: 75, kind: 'alley', art: `
 .....
 #...#
-#...#
-#..v#
-#...#
 #.o.#
-#v..#
 #...#
+##..#
+##..#
+##o.#
+#...#
+#...#
+#..##
+#..##
+#.o##
 #...#
 .....
 .....` },
-  { from: 75, art: `
+  { from: 75, kind: 'line', art: `
 .....
 ..b..
 .....
@@ -281,7 +292,7 @@ x...x
 x...x
 .....
 .....` },
-].map(({ from, art }) => ({ from, rows: art.trim().split('\n').reverse() }));
+].map(({ from, kind, art }) => ({ from, kind, rows: art.trim().split('\n').reverse() }));
 
 export function random(seed) {
   let a = seed >>> 0;
@@ -293,11 +304,23 @@ export function random(seed) {
   };
 }
 
-/** 1つの路地。同じ seed なら必ず同じ形になる。chunks は試験用。 */
+export const ITEMS = 'RENM';
+
+/**
+ * 1つの路地。同じ seed と設定なら必ず同じ形になる。
+ * items: 薬味を置くか / kinds: 使う形の種類（なければ全部） / level: 何階ぶん難しい所から始めるか
+ * scenery: 景色を何番目から始めるか / chunks: 試験用
+ */
 export class Course {
-  constructor(seed, chunks = CHUNKS) {
+  constructor(seed, { items = false, kinds = null, level = 0, scenery = 0, chunks = CHUNKS } = {}) {
     this.random = random(seed);
-    this.chunks = chunks;
+    this.itemRandom = random(seed ^ 0x5bd1e995);   // 別の乱数。薬味があってもなくても、路地の形は同じ
+    this.items = items;
+    this.chunks = kinds ? chunks.filter((c) => kinds.includes(c.kind)) : chunks;
+    this.level = level;
+    this.scenery = scenery;
+    this.nextItem = 14;            // この高さを過ぎたら、次の薬味を置く
+    this.lastItem = '';
     this.rows = Array(START).fill('.'.repeat(COLS));
     this.rows[4] = '...o.';
     this.rows[7] = '.o...';
@@ -320,7 +343,7 @@ export class Course {
   }
 
   add() {
-    const floor = this.rows.length / FLOOR_ROWS + 1;
+    const floor = this.rows.length / FLOOR_ROWS + 1 + this.level;
     let open = this.chunks.filter((c) => c.from <= floor && c !== this.last);
     if (!open.length) open = this.chunks;
     // 新しく出はじめた形ほど選ばれやすい
@@ -332,7 +355,17 @@ export class Course {
     this.last = chunk;
     this.rows.push(...chunk.rows.map((r) => (flip ? [...r].reverse().join('') : r)));
     this.findSigns(base);
-    this.rows.push('.'.repeat(COLS));
+    this.rows.push(this.gap());
+  }
+
+  /** 形と形の間の1行。薬味は、飛んでいる途中で取れるように真ん中へ置く。 */
+  gap() {
+    if (!this.items || this.rows.length < this.nextItem) return '.'.repeat(COLS);
+    this.nextItem = this.rows.length + 18 + this.itemRandom() * 12;
+    const choices = [...ITEMS].filter((i) => i !== this.lastItem);
+    this.lastItem = choices[Math.floor(this.itemRandom() * choices.length)];
+    const middle = Math.floor(COLS / 2);
+    return '.'.repeat(middle) + this.lastItem + '.'.repeat(COLS - middle - 1);
   }
 
   findSigns(base) {

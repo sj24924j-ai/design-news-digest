@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>かべけり出前</title>
-<meta name="claude:search" content="A one-touch endless climbing arcade game in Japanese. A soba delivery runner wall-kicks up the gap between two buildings with a tower of noodle trays on one hand: tap to kick off the wall, hold to jump higher, avoid spikes, crows, wet paint and steam, and outrun a rising flood of soba broth. Bold flat cartoon look with shop signs, scenery changes every 25 floors. Similar to wall-jump platformers and endless vertical climbers.">
+<meta name="claude:search" content="A one-touch endless climbing arcade game in Japanese. A soba delivery runner wall-kicks up the gap between two buildings with a tower of noodle trays on one hand: tap to kick off the wall, hold to jump higher, avoid spikes, crows, wet paint and steam, and outrun a rising flood of soba broth. Bold flat cartoon look with shop signs, scenery changes every 25 floors. Three modes: endless climb, a power-up mode with spices floating in mid-air, and an order book of ten timed delivery quests with stars. Similar to wall-jump platformers and endless vertical climbers.">
 <meta name="description" content="エレベーターは故障中。壁を蹴って、そばを上の階まで届けるゲーム">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#f7934c">
@@ -25,33 +25,55 @@
 
   <div id="hud">
     <output id="floor">1階</output>
-    <div id="trays" aria-label="せいろの枚数"><i></i><output id="count">0</output></div>
+    <p id="order"></p>
+    <div id="trays"><i></i><output id="count">0/10</output><b id="spare"></b></div>
+    <div id="powers"></div>
   </div>
   <p id="banner" role="status"></p>
   <p id="tip"></p>
 
   <section class="title">
+    <div class="modes" role="group" aria-label="あそびかた">
+      <button id="climb">ひたすら</button>
+      <button id="spice">薬味</button>
+      <button id="book">注文帳</button>
+    </div>
     <p class="start">タップでスタート</p>
-    <p class="how">壁についたらタップで蹴る。長く押すと高くとぶ</p>
+    <p class="how" id="how"></p>
     <p class="best" id="best"></p>
   </section>
+
   <button id="sound" aria-label="サウンド" aria-pressed="true">
     <svg viewBox="0 0 24 24" fill="currentColor"><path d="M2 8.5h4L12 4v16l-6-4.5H2z"/><g id="waves" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M15.5 9q2 3 0 6"/><path d="M18.5 6.5q4 5.5 0 11"/></g><path id="mute" d="M16 9l6 6M22 9l-6 6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>
   </button>
 
-  <section class="paused"><p class="start">ひとやすみ</p><p class="how">タップで再開</p></section>
+  <button id="pause" aria-label="一時停止">
+    <svg viewBox="0 0 24 24" fill="currentColor"><path d="M5 4h5v16H5zM14 4h5v16h-5z"/></svg>
+  </button>
+
+  <section class="paused">
+    <p class="start">ひとやすみ</p>
+    <p class="how">タップで再開</p>
+    <button id="quit">やめる</button>
+  </section>
 
   <section class="result" aria-labelledby="slip-title">
-    <div id="slip">
+    <div class="slip">
       <h2 id="slip-title"></h2>
       <p id="reached"></p>
       <p id="record"></p>
-      <dl>
-        <div><dt>壁を蹴った回数</dt><dd id="kicks"></dd></div>
-        <div><dt>最大ジャスト連続</dt><dd id="combo"></dd></div>
-        <div><dt>残ったせいろ</dt><dd id="left"></dd></div>
-      </dl>
-      <button id="again">もう一度</button>
+      <dl id="lines"></dl>
+      <button id="again" class="main"></button>
+      <div class="row"><button id="retry">もう一度</button><button id="home"></button></div>
+    </div>
+  </section>
+
+  <section class="orders" aria-labelledby="orders-title">
+    <div class="slip">
+      <h2 id="orders-title">注文帳</h2>
+      <p id="stars"></p>
+      <div id="list"></div>
+      <button id="close">とじる</button>
     </div>
   </section>
 </main>

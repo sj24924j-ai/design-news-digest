@@ -1,6 +1,6 @@
 // ゲームのルールだけを持つ部分（描画・音・入力には触れない）。長さの単位はマス、時間は秒。
 // 同じ seed と同じ入力なら必ず同じ結果になる。
-import { COLS, FLOOR_ROWS } from './course.js';
+import { COLS, FLOOR_ROWS, ITEMS } from './course.js';
 
 export const STEP = 1 / 120;       // 物理の刻み幅
 export const HALF = 0.36;          // 体の幅の半分
@@ -26,6 +26,11 @@ export const PORTION = 10;         // せいろ10枚で、1回だけ身代わり
 export const MAX_TRAYS = 30;
 const CROW_TRAYS = 3;
 const SAFE = 150;                  // 身代わりのあと、何にも当たらない長さ（刻み）
+
+// 薬味の効き目の長さ（刻み）
+export const POWERS = { R: 130, E: 620, N: 720, M: 960 };
+const ROCKET_SPEED = 21;
+const MAGNET_ROWS = 5;             // のりが、せいろを引き寄せる距離（マス）
 
 const STEAM = { period: 300, warn: 150, blow: 216 };   // 刻み。warn から震え、blow から吹く
 export const STEAM_REACH = 2.2;
@@ -58,8 +63,12 @@ export function crowAt(course, col, row, t) {
 export const sideOf = (course, col, row) => (course.solid(col - 1, row) ? -1 : 1);
 
 export class Player {
-  constructor(course) {
+  /** rush: つゆの速さの倍率 / goal: 届け先の高さ */
+  constructor(course, { rush = 1, goal = Infinity } = {}) {
     this.course = course;
+    this.rush = rush;
+    this.goal = goal;
+    this.arrived = false;
     this.t = 0;
     this.x = COLS / 2;
     this.y = 0;                    // 足の裏の高さ
@@ -77,10 +86,16 @@ export class Player {
     this.trays = 0;
     this.safe = 0;
     this.started = false;
+    this.time = 0;                 // 飛び出してからの刻み
     this.tsuyu = TSUYU_START;
     this.alive = true;
     this.cause = '';
-    this.taken = new Set();        // 取ったせいろ・踏んだカラス。書き換えず、必ず置き換える（写しと混ざらないように）
+    this.stomps = 0;
+    this.hits = 0;                 // 身代わりを使った回数
+    this.spices = 0;               // 取った薬味の数
+    // 次の2つは、書き換えず必ず置き換える（写しと混ざらないように）
+    this.powers = { R: 0, E: 0, N: 0, M: 0 };   // 効いている薬味の残り（刻み）
+    this.taken = new Set();        // 取ったせいろ・踏んだカラス・壊したトゲ
   }
 
   get floor() { return floorAt(this.best); }
@@ -88,37 +103,78 @@ export class Player {
   /** 1刻み進める。press は押した瞬間、held は押している間。起きたことを返す。 */
   step(press, held) {
     const event = {};
-    if (!this.alive) return event;
+    if (!this.alive || this.arrived) return event;
     this.t++;
+    if (this.started) this.time++;
     this.buffer = press ? BUFFER : Math.max(0, this.buffer - 1);
     if (this.safe > 0) this.safe--;
-    if (this.buffer > 0 && this.mode !== 'air') this.leap(event);
+    this.wearOff();
+    if (this.buffer > 0 && !this.powers.R && (this.mode !== 'air' || (this.powers.N && !this.nearWall()))) this.leap(event);
 
-    if (this.mode === 'wall') this.slide();
+    if (this.powers.R) this.rocket();
+    else if (this.mode === 'wall') this.slide();
     else if (this.mode === 'air') this.fly(held, event);
 
     this.best = Math.max(this.best, this.y);
     this.pickUp(event);
     this.meetHazards(event);
     if (this.started && this.alive) this.riseTsuyu(event);
+    if (this.alive && this.y >= this.goal) {
+      this.arrived = true;
+      event.goal = true;
+    }
     return event;
+  }
+
+  wearOff() {
+    if (!Object.values(this.powers).some(Boolean)) return;
+    const left = Object.fromEntries(Object.entries(this.powers).map(([k, v]) => [k, Math.max(0, v - 1)]));
+    // ロケットは、ビルの中では終わらない
+    if (this.powers.R === 1 && this.inside()) left.R = 1;
+    if (this.powers.R && !left.R) {
+      this.vy = LEAP;
+      this.vx = RUN * this.face;
+      this.safe = Math.max(this.safe, 60);
+    }
+    this.powers = left;
+  }
+
+  inside() {
+    return [this.x - HALF, this.x + HALF].some((x) => this.blocked(Math.floor(x), 0, TALL));
+  }
+
+  /** 七味のロケット。ビルも看板も突き抜けて、まっすぐ上へ。 */
+  rocket() {
+    this.mode = 'air';
+    this.vx = 0;
+    this.vy = ROCKET_SPEED;
+    this.x += (COLS / 2 - this.x) * 0.06;
+    this.y += this.vy * STEP;
+  }
+
+  /** もうすぐ壁に着くか。着く直前のタップは、空中でなく壁を蹴るために取っておく。 */
+  nearWall() {
+    return this.vx !== 0 && this.blocked(Math.floor(this.x + Math.sign(this.vx) * HALF + this.vx * 0.07), 0.1, 0.9);
   }
 
   leap(event) {
     const fromWall = this.mode === 'wall';
     const just = fromWall && this.touched <= JUST;
-    this.combo = just ? this.combo + 1 : 0;
+    this.combo = just ? this.combo + 1 : this.mode === 'air' ? this.combo : 0;
     this.topCombo = Math.max(this.topCombo, this.combo);
+    const inAir = this.mode === 'air';
     if (fromWall) {
       this.face = -this.side;
       this.kicks++;
+    } else if (inAir) {
+      this.face = -(Math.sign(this.vx) || this.face);   // ねぎが効いている間は、空中でも折り返す
     }
     this.vx = RUN * this.face;
     this.vy = just ? JUST_LEAP : LEAP;
     this.mode = 'air';
     this.buffer = 0;
     this.started = true;
-    event.kick = { fromWall, just };
+    event.kick = { fromWall, just, inAir };
   }
 
   /** 体の、下から low〜high の部分が、x の列でビルに重なるか。 */
@@ -214,17 +270,34 @@ export class Player {
   }
 
   pickUp(event) {
-    const col = Math.floor(this.x);
-    for (let row = Math.floor(this.y); row <= Math.floor(this.y + TALL); row++) {
-      for (let c = col - 1; c <= col + 1; c++) {
+    const pull = this.powers.M ? MAGNET_ROWS : 0;
+    const wide = pull || this.powers.R;
+    for (let row = Math.max(0, Math.floor(this.y - pull)); row <= Math.floor(this.y + TALL + pull); row++) {
+      const cells = this.course.row(row);
+      for (let c = 0; c < COLS; c++) {
+        const isTray = cells[c] === 'o';
+        if (!isTray && !ITEMS.includes(cells[c])) continue;
         const id = row * COLS + c;
-        if (this.course.cell(c, row) !== 'o' || this.taken.has(id)) continue;
-        if (Math.abs(c + 0.5 - this.x) > 0.8) continue;
+        const near = Math.abs(c + 0.5 - this.x) <= 0.8 && row >= Math.floor(this.y) && row <= Math.floor(this.y + TALL);
+        if (this.taken.has(id) || !(near || (isTray && wide && (pull || Math.abs(row - this.y) < 1.5)))) continue;
         this.taken = new Set(this.taken).add(id);
-        this.trays = Math.min(MAX_TRAYS, this.trays + 1);
-        event.tray = { x: c + 0.5, y: row + 0.5 };
+        const at = { x: c + 0.5, y: row + 0.5 };
+        if (isTray) {
+          this.addTrays(1, event);
+          event.tray = at;
+        } else {
+          this.powers = { ...this.powers, [cells[c]]: POWERS[cells[c]] };
+          this.spices++;
+          event.item = { ...at, type: cells[c] };
+        }
       }
     }
+  }
+
+  addTrays(count, event) {
+    const before = Math.floor(this.trays / PORTION);
+    this.trays = Math.min(MAX_TRAYS, this.trays + count);
+    if (Math.floor(this.trays / PORTION) > before) event.spare = true;
   }
 
   meetHazards(event) {
@@ -234,9 +307,12 @@ export class Player {
       const cells = this.course.row(Math.max(0, row));
       for (let col = 0; row >= 0 && col < COLS; col++) {
         const c = cells[col];
-        if (c === 'x') {
+        if (c === 'x' && !this.taken.has(row * COLS + col)) {
           const left = sideOf(this.course, col, row) < 0 ? col : col + 0.7;
-          if (touches(left, left + 0.3, row + 0.2, row + 0.8)) this.hurt('spike', event);
+          if (touches(left, left + 0.3, row + 0.2, row + 0.8)) {
+            if (this.powers.E || this.powers.R) this.smash(row * COLS + col, { x: left + 0.15, y: row + 0.5 }, event);
+            else this.hurt('spike', event);
+          }
         } else if (c === 'v') {
           if (steamAt(row, this.t).power < 0.5) continue;
           const left = sideOf(this.course, col, row) < 0 ? col : col + 1 - STEAM_REACH;
@@ -244,9 +320,12 @@ export class Player {
         } else if (c === 'b' && !this.taken.has(row * COLS + col)) {
           const crow = crowAt(this.course, col, row, this.t);
           if (!touches(crow.x - 0.4, crow.x + 0.4, crow.y - 0.28, crow.y + 0.3)) continue;
-          if (this.mode === 'air' && this.vy < 0 && this.y > crow.y - 0.15) {
+          if (this.powers.E || this.powers.R) {
+            this.smash(row * COLS + col, crow, event);
+          } else if (this.mode === 'air' && this.vy < 0 && this.y > crow.y - 0.15) {
             this.taken = new Set(this.taken).add(row * COLS + col);
-            this.trays = Math.min(MAX_TRAYS, this.trays + CROW_TRAYS);
+            this.stomps++;
+            this.addTrays(CROW_TRAYS, event);
             this.vy = STOMP_BOUNCE;
             event.stomp = crow;
           } else {
@@ -257,8 +336,15 @@ export class Player {
     }
   }
 
+  /** えび天・ロケットで、体当たりして壊す。せいろが1枚もらえる。 */
+  smash(id, at, event) {
+    this.taken = new Set(this.taken).add(id);
+    this.addTrays(1, event);
+    event.smash = at;
+  }
+
   riseTsuyu(event) {
-    this.tsuyu = Math.max(this.tsuyu + tsuyuSpeed(this.floor) * STEP, this.y - TSUYU_GAP);
+    this.tsuyu = Math.max(this.tsuyu + tsuyuSpeed(this.floor) * this.rush * STEP, this.y - TSUYU_GAP);
     if (this.y > this.tsuyu - 0.3) return;
     this.safe = 0;
     this.hurt('tsuyu', event);
@@ -270,10 +356,11 @@ export class Player {
   }
 
   hurt(cause, event) {
-    if (this.safe > 0 || !this.alive) return;
+    if (this.safe > 0 || !this.alive || this.powers.R || (this.powers.E && cause !== 'tsuyu')) return;
     if (this.trays >= PORTION) {
       this.trays -= PORTION;
       this.safe = SAFE;
+      this.hits++;
       this.combo = 0;
       event.hurt = cause;
     } else {

@@ -7,7 +7,7 @@ import { HALF, Player } from '../public/kabekeri/core.js';
 CHUNKS.forEach((chunk, i) => {
   if (chunk.rows.some((r) => r.includes('b'))) return;
   test(`形 ${i}: 壁のどこに着いても、ふつうのタイミングの蹴りで無傷で抜けられる`, () => {
-    const course = new Course(3, [chunk]);
+    const course = new Course(3, { chunks: [chunk] });
     const memo = new Map();
     for (const side of [-1, 1]) {
       const col = side < 0 ? 0 : COLS - 1;
