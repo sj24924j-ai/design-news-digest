@@ -4,8 +4,11 @@ import { useTextures } from "../shorts/moon/globe";
 import { Sp } from "../shorts/jupiter3d/world";
 import { Earth } from "../shorts/moon/globe";
 import { EARTH_TEX, facing } from "../toy/globe";
-import { Halo, Stage, mixV, type V3 } from "../toy/kit";
+import { Shore } from "../toy/isle";
+import { Doll, Halo, Stage, mixV, stand, type V3 } from "../toy/kit";
 import { Rock } from "../toy/rock";
+import { Palm } from "../toy/sea";
+import { HERO } from "./island/world";
 
 const line: React.CSSProperties = { fontFamily: FONT, fontWeight: 900, whiteSpace: "pre", lineHeight: 1.12, color: "#fff", WebkitTextStroke: "22px #0A1030", paintOrder: "stroke fill", filter: "drop-shadow(0 8px 14px rgba(0,0,0,.6))" };
 /** サムネイル（1280×720）。右下は再生時間が重なるので空けておく。 */
@@ -27,3 +30,15 @@ export const MeteorThumb: React.FC = () => {
     </AbsoluteFill>
   ) : null;
 };
+export const CastawayThumb: React.FC = () => (
+  <AbsoluteFill style={{ background: "#2F86E4" }}>
+    <Stage pos={[0, 1.5, 6]} look={[0, 1.42, 0]} fov={40}>
+      <Shore t={1.2} k="day" palms={false} />
+      <Palm p={[3.6, 0, -2.2]} h={3.9} t={1} lean={-0.1} />
+      <Doll p={[1.6, -0.85, 1.9]} ry={-0.32} s={1.62} look={HERO} pose={{ ...stand(0), lh: [0.33, 1.48, 0.2], rh: [-0.33, 1.48, 0.2], mouth: "open", brow: 1.7, eyes: 1.5, turn: 0, nod: -0.04 }} t={0} />
+    </Stage>
+    <AbsoluteFill style={{ background: "linear-gradient(0deg, rgba(4,20,48,.38), rgba(4,20,48,0) 45%)" }} />
+    <div style={{ ...line, position: "absolute", left: 44, top: 34, fontSize: 70 }}>もしも<span style={{ color: "#FFD23A" }}>無人島</span>に流されたら？</div>
+    <div style={{ ...line, position: "absolute", left: 40, bottom: 36, fontSize: 164 }}>1人で<br /><span style={{ color: "#FFD23A" }}>何日もつ？</span></div>
+  </AbsoluteFill>
+);
