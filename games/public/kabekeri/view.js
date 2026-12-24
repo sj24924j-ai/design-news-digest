@@ -1,7 +1,7 @@
 // キャンバスへの描画。ゲームの進行には影響しない。
 import { COLS, FLOOR_ROWS, ITEMS } from './course.js';
 import { LINE_TOP, POWERS, STEAM_REACH, crowAt, floorAt, sideOf, steamAt } from './core.js';
-import { INK, blendPose, drawCrow, drawRunner, drawSpice, drawStack, drawTray } from './art.js';
+import { INK, blendPose, drawCrow, drawCushion, drawLantern, drawRunner, drawSpice, drawStack, drawTray } from './art.js';
 import { ZONES, ZONE_FLOORS, zoneAt } from './zones.js';
 
 const FONT = '"Potta One", "Hiragino Maru Gothic ProN", sans-serif';
@@ -11,6 +11,7 @@ const SIGNS = [
 ];
 const WORDS = ['そば', '質', '歯科', '麻雀', '占い', '喫茶', 'ゆ', '薬', '整体', 'すし', '純喫茶', '将棋', '酒', '旅館', '金物店', '写真館', 'うなぎ', '大衆酒場', '家庭料理', '手打ちそば', '天ぷら定食', '二十四時間', '釣具と金魚', '家庭料理の店'];
 const SPICE = { R: '#ff5a36', E: '#ffc531', N: '#49bf5c', M: '#2b8a68' };
+export const COATS = ['#d8437a', '#e07b1f', '#1f9a7a', '#7a4fc0'];   // 分身の法被の色
 const STREET = 5;                  // 地上にいるとき、道路が画面の下に見える高さ（マス）
 
 const stage = document.getElementById('stage');
@@ -99,6 +100,24 @@ export function onEvent(event, p) {
     shake = Math.max(shake, 0.12);
     for (let i = 0; i < 10; i++) spark(event.smash, i % 2 ? '#ff3b30' : CREAM);
   }
+  if (event.lift || event.head) {
+    const at = event.lift ?? event.head;
+    shake = 0.15;
+    squash = -0.4;
+    for (let i = 0; i < 14; i++) spark(at, COATS[at.mate]);
+    bits.push({ kind: 'ring', x: at.x, y: at.y, vx: 0, vy: 0, life: 0.4, age: 0 });
+    pops.push({ text: 'よいしょ！', x: COLS / 2, y: at.y + 1.5, age: 0, big: 0.8 });
+  }
+  if (event.judge) {
+    const { word, x, y } = event.judge;
+    pops = pops.filter((o) => !o.judge);
+    pops.push({ text: word, judge: true, x, y: y - 1.5, age: 0, big: word === '極' ? 1.15 : 0.85, color: word === '不可' ? '#b9b4c8' : word === '良' ? CREAM : GOLD });
+    if (word === '極') bits.push({ kind: 'ring', x, y: y + 0.5, vx: 0, vy: 0, life: 0.35, age: 0 });
+    if (word === '不可') {
+      shake = Math.max(shake, 0.12);
+      for (let i = 0; i < Math.min(8, event.spill); i++) bits.push({ kind: 'tray', x: p.x, y: p.y + 1.5 + i * 0.1, vx: (Math.random() - 0.5) * 11, vy: 5 + Math.random() * 6, turn: 0, spin: (Math.random() - 0.5) * 16, life: 1.2, age: 0 });
+    }
+  }
   if (event.goal) {
     for (let i = 0; i < 46; i++) bits.push({ kind: i % 4 ? 'paper' : 'tray', color: [GOLD, '#e2402b', '#2f4bb0', CREAM][i % 3], x: Math.random() * COLS, y: p.y + 2 + Math.random() * 3, vx: (Math.random() - 0.5) * 7, vy: 3 + Math.random() * 8, turn: Math.random() * 6, spin: (Math.random() - 0.5) * 14, life: 1.8, age: 0 });
   }
@@ -155,7 +174,7 @@ function animate(elapsed, p) {
 // ---- 描画 ----
 
 /** p: 描く位置に補間した Player / best: 自己ベストの高さ / title: タイトル画面か */
-export function draw(p, { course, elapsed, best = 0, title = false, goal = null }) {
+export function draw(p, { course, elapsed, best = 0, title = false, goal = null, team = false, song = null }) {
   if (elapsed) animate(elapsed, p);
   const aim = Math.max(ground, p.y + 0.6);
   camera += (aim - camera) * (1 - Math.exp(-elapsed * (aim > camera ? 7 : 9)));
@@ -174,6 +193,8 @@ export function draw(p, { course, elapsed, best = 0, title = false, goal = null 
   if (best > 8 && best > low && best < high) drawBest(best);
   if (goal && goal.y > low - 3 && goal.y < high) drawGoal(goal);
   if (low < 14) drawNoren();
+  if (team) drawMates(p, low, high);
+  if (song) drawBeats(song, low, high);
   drawPlayer(p, elapsed, title);
   drawBits();
   if (low < 0) drawStreet();
@@ -377,7 +398,7 @@ function drawThings(course, low, high, p) {
       const wall = side < 0 ? x : x + 1;
       if (c === 'x') p.taken.has(y * COLS + x) || local(wall, y, spikes, -side);
       else if (c === 'p') local(wall, y, () => paintPatch(course.cell(x, y + 1) === 'p', course.cell(x, y - 1) === 'p', noise(x, y)), -side);
-      else if (c === 'v') local(wall, y, () => vent(steamAt(y, p.t)), -side);
+      else if (c === 'v') local(wall, y, () => vent(p.taken.has(y * COLS + x) ? { power: 0, warn: false } : steamAt(y, p.t)), -side);
       else if (p.taken.has(y * COLS + x)) continue;
       else if (ITEMS.includes(c)) drawFloatingSpice(c, x + 0.5, y + 0.5);
       else if (c === 'o') local(x + 0.5, y + 0.45 + Math.sin(time * 3 + x + y) * 0.06, () => drawTray(ctx, 0, 0));
@@ -633,6 +654,65 @@ function drawNoren() {
 
 // ---- 人物と演出 ----
 
+/** 前に挑んだ自分たち。飛んでいる間は同じ動きをくり返し、倒れた所まで来たら座布団に座る。 */
+function drawMates(p, low, high) {
+  p.mates.forEach((mate, i) => {
+    const lifted = p.helped.has(`座${i}`);
+    const seat = mate.end;
+    const seatX = Math.max(0.9, Math.min(COLS - 0.9, seat.x));
+    const sitting = p.time >= mate.track.length;
+    if (seat.y > low - 2 && seat.y < high + 1) {
+      ctx.globalAlpha = lifted ? 0.4 : 1;
+      local(seatX, seat.y + (lifted ? 0 : Math.sin(time * 3 + i) * 0.06), () => drawCushion(ctx, COATS[i]));
+      ctx.globalAlpha = 1;
+    }
+    const at = sitting ? { ...seat, x: seatX, y: seat.y + 0.2, mode: 'ground', face: 1, vx: 0, vy: 0 } : mate.track[p.started ? p.time : 0];
+    if (at.y < low - 2 || at.y > high) return;
+    // 地上では横に並び、飛び出したら本当の位置に重なる
+    const spread = p.started ? Math.max(0, 1 - p.time / 30) : 1;
+    const x = at.x + [-0.9, 0.9, -1.7, 1.7][i] * spread;
+    const face = at.mode === 'wall' ? -at.side : at.mode === 'air' && at.vx ? Math.sign(at.vx) : at.face;
+    const name = !p.started || at.mode === 'ground' ? 'stand' : at.mode === 'wall' ? 'wall' : at.vy > -3 ? 'rise' : 'fall';
+    ctx.globalAlpha = sitting || !p.started ? 1 : 0.72;
+    local(x, p.started ? at.y : 0, () => drawRunner(ctx, blendPose(null, name, 1), { tail: [-0.36, 0.05], blink: (time + i) % 2.7 < 0.12, coat: COATS[i] }), face);
+    ctx.globalAlpha = 1;
+    const label = `${i + 1}`;
+    ctx.font = `${0.42 * u}px ${FONT}`;
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillStyle = INK;
+    ctx.beginPath(); ctx.arc(X(x), Y((p.started ? at.y : 0) + 1.65), 0.32 * u, 0, 7); ctx.fill();
+    ctx.fillStyle = CREAM;
+    ctx.fillText(label, X(x), Y((p.started ? at.y : 0) + 1.65));
+  });
+}
+
+/** おはやし出前の提灯と、たたく瞬間に閉じる輪。 */
+function drawBeats(run, low, high) {
+  run.notes.forEach((n, i) => {
+    if (n.y < low - 1 || n.y > high || !i) return;
+    local(n.edge + n.side * 0.42, n.y + 0.55, () => drawLantern(ctx, run.results[i]));
+  });
+  for (let i = run.next; run.alive && i < Math.min(run.notes.length, run.next + 2); i++) {
+    const n = run.notes[i];
+    const wait = n.time - run.time;
+    if (wait > 0.9 || wait < -0.12) continue;
+    const near = i === run.next;
+    ctx.globalAlpha = near ? 1 : 0.45;
+    const [x, y, r] = [X(n.x), Y(n.y + 0.55), (0.75 + Math.max(0, wait) * 2.6) * u];
+    for (const [w, color] of [[0.2, INK], [0.1, near ? GOLD : CREAM]]) {
+      ctx.strokeStyle = color;
+      ctx.lineWidth = w * u;
+      ctx.beginPath(); ctx.arc(x, y, r, 0, 7); ctx.stroke();
+    }
+    ctx.globalAlpha = near ? 0.5 : 0.25;
+    ctx.strokeStyle = CREAM;
+    ctx.lineWidth = 0.07 * u;
+    ctx.beginPath(); ctx.arc(x, y, 0.75 * u, 0, 7); ctx.stroke();
+    ctx.globalAlpha = 1;
+  }
+}
+
 function drawPlayer(p, elapsed, title) {
   if (!p.alive && p.cause === 'tsuyu') return;
   const name = !p.alive ? 'dead' : p.mode === 'ground' ? 'stand' : p.mode === 'wall' ? 'wall' : p.vy > -3 ? 'rise' : 'fall';
@@ -743,7 +823,7 @@ function drawBits() {
     ctx.lineWidth = 0.2 * u;
     ctx.strokeStyle = INK;
     ctx.strokeText(o.text, x, y);
-    ctx.fillStyle = GOLD;
+    ctx.fillStyle = o.color ?? GOLD;
     ctx.fillText(o.text, x, y);
   }
   ctx.globalAlpha = 1;

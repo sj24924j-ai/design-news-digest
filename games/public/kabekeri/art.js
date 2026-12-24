@@ -44,18 +44,18 @@ function shape(ctx, color, points) {
 }
 
 /** 出前の人。p は姿勢、tail は鉢巻きの端がなびく向き [x, y]。 */
-export function drawRunner(ctx, p, { tail = [-0.4, 0.05], dead = false, blink = false } = {}) {
+export function drawRunner(ctx, p, { tail = [-0.4, 0.05], dead = false, blink = false, coat = INDIGO } = {}) {
   // 太い下描きを先に敷いて、どんな背景でも輪郭が見えるようにする
   for (const [grow, only] of [[0.2, CREAM], [0.1, INK], [0, null]]) {
     const c = (color) => only ?? color;
     const g = grow;
-    limb(ctx, [p.neck, p.back], 0.13 + g, c(INDIGO));
+    limb(ctx, [p.neck, p.back], 0.13 + g, c(coat));
     disc(ctx, ...p.back, 0.075 + g / 2, c(SKIN));
     for (const [foot, knee] of [[p.footB, p.kneeB], [p.footA, p.kneeA]]) {
       limb(ctx, [p.hip, knee, foot], 0.15 + g, c('#25367f'));
       limb(ctx, [foot, [foot[0] + 0.1, foot[1]]], 0.13 + g, c(WHITE));
     }
-    limb(ctx, [p.hip, p.neck], 0.36 + g, c(INDIGO));
+    limb(ctx, [p.hip, p.neck], 0.36 + g, c(coat));
     limb(ctx, [[p.hip[0] + 0.05, p.hip[1] - 0.02], [p.hip[0] + 0.09, p.hip[1] + 0.13]], 0.24 + g, c(WHITE));
     // 鉢巻きの結び目
     const [hx, hy] = p.head;
@@ -84,7 +84,7 @@ export function drawRunner(ctx, p, { tail = [-0.4, 0.05], dead = false, blink = 
       // 法被の襟
       limb(ctx, [[p.neck[0] + 0.1, p.neck[1] + 0.03], [p.hip[0] + 0.12, p.hip[1] + 0.22]], 0.045, WHITE);
     }
-    limb(ctx, [[p.neck[0] + 0.03, p.neck[1] - 0.04], p.elbow, p.hand], 0.13 + g, c(INDIGO));
+    limb(ctx, [[p.neck[0] + 0.03, p.neck[1] - 0.04], p.elbow, p.hand], 0.13 + g, c(coat));
     disc(ctx, ...p.hand, 0.085 + g / 2, c(SKIN));
   }
 }
@@ -147,6 +147,26 @@ export function drawTray(ctx, x, y, size = 1) {
   ctx.fillRect(-0.33, -0.09, 0.66, 0.04);
   mound(ctx, 0, -0.03, 0.64);
   ctx.restore();
+}
+
+/** 座布団。size 1 で幅がおよそ1.6マス。 */
+export function drawCushion(ctx, color) {
+  shape(ctx, INK, [[-0.86, -0.2], [-0.72, 0.02], [-0.8, 0.22], [0.8, 0.22], [0.72, 0.02], [0.86, -0.2]]);
+  shape(ctx, color, [[-0.74, -0.13], [-0.64, 0.02], [-0.7, 0.15], [0.7, 0.15], [0.64, 0.02], [0.74, -0.13]]);
+  limb(ctx, [[-0.5, 0.08], [0.5, 0.08]], 0.05, '#ffffff88');
+  for (const x of [-0.78, 0.78]) limb(ctx, [[x, -0.16], [x * 1.08, -0.34]], 0.08, '#ffc531');
+}
+
+/** 壁の提灯。result は出来ばえ（'' はまだ）。 */
+export function drawLantern(ctx, result) {
+  const lit = result === '極' ? '#ffd23f' : result === '良' ? '#ffa64d' : result === '不可' ? '#6d6880' : '#e2402b';
+  if (result === '極' || result === '良') { ctx.globalAlpha = 0.35; disc(ctx, 0, 0, 0.72, '#ffe98a'); ctx.globalAlpha = 1; }
+  shape(ctx, INK, [[-0.2, 0.46], [0.2, 0.46], [0.2, -0.46], [-0.2, -0.46]]);
+  ctx.fillStyle = INK;
+  ctx.beginPath(); ctx.ellipse(0, 0, 0.42, 0.4, 0, 0, 7); ctx.fill();
+  ctx.fillStyle = lit;
+  ctx.beginPath(); ctx.ellipse(0, 0, 0.35, 0.33, 0, 0, 7); ctx.fill();
+  for (const y of [-0.14, 0.02, 0.18]) limb(ctx, [[-0.27, y], [0.27, y]], 0.03, '#1d1a3355');
 }
 
 /** 薬味。白い丸の中に、七味 R・えび天 E・ねぎ N・のり M の絵。size 1 で直径1マス。 */

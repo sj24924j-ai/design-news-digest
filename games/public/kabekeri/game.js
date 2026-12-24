@@ -1,6 +1,8 @@
 import { Course, FLOOR_ROWS } from './course.js';
 import { MAX_TRAYS, PORTION, POWERS, Player, SPICE_MODE, STEP, floorAt } from './core.js';
 import { QUESTS, isOpen, starsOf } from './quests.js';
+import { Team, TEAM_SIZE } from './team.js';
+import { COUNT_IN, SONGS, SONG_GOALS, SongRun, pitchOf, songStars } from './songs.js';
 import { ZONES, zoneAt } from './zones.js';
 import * as view from './view.js';
 import * as sound from './sound.js';
@@ -15,6 +17,13 @@ const CAUSES = {
 const HOW = {
   climb: '壁についたらタップで蹴る。長く押すと高くとぶ',
   spice: '飛んでいる途中で薬味をとると、パワーアップ！',
+  team: '自分5人で同じ路地へ。前の自分が助けてくれる',
+};
+const HELP = {                     // 倒れた自分が、次の自分のためにしてくれたこと
+  spike: 'トゲを1つ折った',
+  crow: 'カラスを追いはらった',
+  steam: '換気扇をふさいだ',
+  tsuyu: 'つゆを飲んで弱めた',
 };
 const SPICES = {
   R: { name: '七味ロケット！', effect: 'なんでも突き抜けて急上昇', color: '#ff5a36' },
@@ -22,6 +31,7 @@ const SPICES = {
   N: { name: 'ねぎ！', effect: '空中でもタップで蹴れる', color: '#49bf5c' },
   M: { name: 'のり！', effect: 'せいろが吸いつく', color: '#2b8a68' },
 };
+const FREE = ['climb', 'spice', 'team'];   // タイトルで選んで、そのまま始まる遊び方
 const FREEZE = 0.07;               // 踏んだときや身代わりのとき、一瞬だけ止める長さ（秒）
 
 const $ = (id) => document.getElementById(id);
@@ -33,8 +43,11 @@ const el = (tag, props = {}, ...children) => {
 };
 
 let screen = 'title';              // title | orders | play | dying | paused | result
-let mode = records.mode();         // climb（ひたすら） | spice（薬味） | quest（注文帳）
+let mode = records.mode();         // climb（ひたすら） | spice（薬味） | team（ひとり大勢） | quest（注文帳） | song（おはやし）
 let quest = null;                  // mode が quest のとき、QUESTS の1つ
+let song = null;                   // mode が song のとき、SONGS の1つ
+let team = null;                   // mode が team のときの Team
+let songTime = 0, late = 0;        // 曲の時刻と、その人のたたくくせ（秒。音や画面の遅れもここで吸収する）
 let player, course, before;
 let pressed = false, held = false;
 let clock = 0, last = 0, freeze = 0, shownAt = 0;
@@ -53,10 +66,21 @@ function newRun() {
   if (mode === 'quest') {
     course = new Course(quest.seed, quest.course);
     player = new Player(course, { rush: quest.rush, goal: goalRow() });
+  } else if (mode === 'song') {
+    player = new SongRun(song);
+    course = player.course;
+    songTime = player.time;
+  } else if (mode === 'team') {
+    team = new Team(Math.floor(Math.random() * 2 ** 32));
+    ({ course, player } = team);
   } else {
     course = new Course(Math.floor(Math.random() * 2 ** 32), { items: mode === 'spice' ? SPICE_MODE.items : 0 });
     player = new Player(course, { rush: mode === 'spice' ? SPICE_MODE.rush : 1 });
   }
+  settle();
+}
+
+function settle() {
   before = { x: player.x, y: player.y, tsuyu: player.tsuyu };
   pressed = held = false;
   clock = freeze = zone = 0;
@@ -65,10 +89,10 @@ function newRun() {
 }
 
 function toTitle() {
-  if (mode === 'quest') mode = records.mode();
-  quest = null;
+  mode = records.mode();
+  quest = song = team = null;
   newRun();
-  for (const id of ['climb', 'spice']) $(id).setAttribute('aria-pressed', id === mode);
+  for (const id of FREE) $(id).setAttribute('aria-pressed', id === mode);
   $('how').textContent = HOW[mode];
   $('best').textContent = records.best(mode) ? `自己ベスト ${floorAt(records.best(mode))}階` : '';
   show('title');
@@ -87,11 +111,13 @@ function advance() {
   before = { x: player.x, y: player.y, tsuyu: player.tsuyu };
   const event = player.step(pressed, held);
   pressed = false;
+  team?.record(event);
   view.onEvent(event, player);
   if (event.kick) sound.kick(player.combo);
   if (event.touch) sound.touch();
   if (event.tray) sound.tray();
-  if (event.line) sound.spring();
+  if (event.line || event.head) sound.spring();
+  if (event.lift) sound.rocket();
   if (event.stomp || event.smash) sound.stomp();
   if (event.stomp) freeze = FREEZE;
   if (event.spare) {
@@ -127,6 +153,8 @@ function die() {
   $('tip').classList.remove('on');
   setTimeout(() => {
     if (quest) showMissed();
+    else if (song) showSong();
+    else if (team && team.finish()) nextMate();
     else showHeight();
   }, 900);
 }
@@ -135,7 +163,55 @@ function arrive() {
   sound.goal();
   banner('お届け！');
   show('dying');
-  setTimeout(showDelivered, 1500);
+  setTimeout(song ? showSong : showDelivered, 1500);
+}
+
+function nextMate() {
+  player = team.next();
+  settle();
+  show('play');
+}
+
+// ---- おはやし出前の進行 ----
+
+function react(event) {
+  view.onEvent(event, player);
+  if (event.judge) {
+    const { word, note } = event.judge;
+    if (word === '不可') sound.thud();
+    else sound.sing(pitchOf(song, note.pitch), note.time, note.gap * song.eighth, word === '極');
+  }
+  if (event.touch) sound.touch();
+  if (event.dead) die();
+  if (event.goal) arrive();
+}
+
+/** 押した瞬間の、曲の時刻でたたく。 */
+function beat() {
+  if (!player.started) {
+    player.started = true;
+    sound.cueSong(song, songTime);
+    return;
+  }
+  const time = songTime + Math.min(0.05, (performance.now() - last) / 1000) - late;
+  const event = player.tap(time);
+  if (event.judge && event.judge.word !== '不可') late = Math.max(-0.08, Math.min(0.08, late + (time - event.judge.note.time) * 0.12));
+  react(event);
+}
+
+function advanceSong(elapsed) {
+  if (!player.started) return;
+  songTime += elapsed;
+  const heard = sound.playSong(song, songTime);
+  const gap = heard - songTime;    // 音とのずれは、小さければなめらかに、大きければ一度に直す
+  songTime += Math.abs(gap) > 0.06 ? gap : gap * 0.1;
+  react(player.advance(songTime - late));
+}
+
+/** 止めたあとは、少し手前から合図つきで再開する。 */
+function resumeSong() {
+  songTime = Math.max(-COUNT_IN * song.eighth, songTime - 8 * song.eighth);
+  sound.cueSong(song, songTime);
 }
 
 // ---- 結果の伝票 ----
@@ -167,13 +243,31 @@ function guard(action) {
   };
 }
 
-function showHeight() {
-  const isBest = records.add(mode, player.best);
+function showSong() {
+  const done = player.arrived;
+  const stars = done ? songStars(player) : records.song(song.id)?.stars ?? [false, false, false];
+  const top = done && records.perform(song.id, player.score, stars);
   showSlip({
-    title: CAUSES[player.cause],
-    big: `${player.floor}階`,
-    record: isBest && player.floor > 1 ? '自己ベスト更新！' : `自己ベスト ${floorAt(records.best(mode))}階`,
+    title: done ? `『${song.name}』を届けました` : CAUSES[player.cause],
+    big: done ? `${player.score}点` : `あと${Math.ceil((1 - player.next / player.notes.length) * 100)}%`,
+    record: !done ? 'はずすと、つゆが近づく' : top ? '最高得点！' : `最高 ${records.song(song.id).score}点`,
     lines: [
+      ...(done ? [[`極 ${player.count('極')}　良 ${player.count('良')}　不可 ${player.count('不可')}`, `最大${player.topCombo}連続`]] : []),
+      ...SONG_GOALS.map((text, i) => [text, '', stars[i]]),
+    ],
+    main: ['もう一度', ready],
+    home: ['曲をえらぶ', openSongs],
+  });
+}
+
+function showHeight() {
+  const height = team ? team.best : player.best;
+  const isBest = records.add(mode, height);
+  showSlip({
+    title: team ? `${TEAM_SIZE}人でここまで登りました` : CAUSES[player.cause],
+    big: `${floorAt(height)}階`,
+    record: isBest && height > 4 ? '自己ベスト更新！' : `自己ベスト ${floorAt(records.best(mode))}階`,
+    lines: team ? team.mates.map((m, i) => [`${i + 1}人目`, `${m.floor}階`, m.best === height]) : [
       ['壁を蹴った回数', `${player.kicks}回`],
       ['最大ジャスト連続', `${player.topCombo}回`],
       mode === 'spice' ? ['とった薬味', `${player.spices}個`] : ['残ったせいろ', `${player.trays}枚`],
@@ -219,6 +313,7 @@ function showDelivered() {
 // ---- 注文帳 ----
 
 function openBook() {
+  $('orders-title').textContent = '注文帳';
   const delivered = records.delivered();
   const won = QUESTS.flatMap((q) => records.quest(q.id)?.stars ?? []).filter(Boolean).length;
   $('stars').textContent = `お届け ${delivered}/${QUESTS.length}件　星 ${won}/${QUESTS.length * 3}`;
@@ -236,8 +331,21 @@ function openBook() {
   show('orders');
 }
 
+function openSongs() {
+  $('orders-title').textContent = 'おはやし出前';
+  $('stars').textContent = '壁につく瞬間にタップ。蹴る音が曲になる';
+  $('list').replaceChildren(...SONGS.map((s) => {
+    const done = records.song(s.id);
+    return el('button', { onclick: () => { sound.button(); mode = 'song'; song = s; quest = team = null; ready(); } },
+      el('strong', { textContent: s.name }), el('span', { textContent: (done?.stars ?? [0, 0, 0]).map((v) => (v ? '★' : '☆')).join('') }),
+      el('small', { textContent: s.level }), el('small', { textContent: done ? `${done.score}点` : '' }));
+  }));
+  show('orders');
+}
+
 function take(next) {
   mode = 'quest';
+  song = team = null;
   quest = next;
   ready();
 }
@@ -253,9 +361,14 @@ function banner(text, small = '') {
 
 /** 注文の条件と、はじめの数回だけの操作の説明。 */
 function coach() {
+  if (screen !== 'play') return;
   const p = player;
   let text = '';
-  if (quest) text = p.started ? '' : `${quest.floor}階の${quest.who}まで\n★ ${quest.par}秒以内\n★ ${quest.extraText}`;
+  if (song) text = p.started ? (p.time < 0 ? '輪が閉じる瞬間にタップ' : '') : `『${song.name}』\nタップで始まります`;
+  else if (team && !p.started && team.mates.length) {
+    const last = team.mates.at(-1);
+    text = `${team.mates.length + 1}人目 / ${TEAM_SIZE}人\n${team.mates.length}人目が${HELP[last.cause]}\n座布団で上へ投げてもらえる`;
+  } else if (quest) text = p.started ? '' : `${quest.floor}階の${quest.who}まで\n★ ${quest.par}秒以内\n★ ${quest.extraText}`;
   else if (records.best('climb') > 40 || records.best('spice') > 40 || p.floor > 7) text = '';
   else if (p.kicks < 2 && p.mode === 'wall') text = 'いま！ タップで壁を蹴る';
   else if (p.kicks >= 2 && p.kicks < 6) text = '長く押すと、高くとぶ';
@@ -275,13 +388,16 @@ $('powers').append(...Object.values(bars));
 
 function drawHud() {
   $('hud').classList.toggle('off', !player.started);
-  $('floor').textContent = `${player.floor}階`;
-  $('order').textContent = quest ? `${quest.floor}階まで　${seconds(player.time * STEP)}` : '';
+  $('floor').textContent = song ? `${player.combo}連続` : `${player.floor}階`;
+  $('order').textContent = quest ? `${quest.floor}階まで　${seconds(player.time * STEP)}`
+    : team ? `${Math.min(TEAM_SIZE, team.mates.length + 1)}人目 / ${TEAM_SIZE}人`
+      : song ? `のこり ${player.notes.length - player.next}` : '';
+  $('trays').hidden = !!song;
   const spare = Math.floor(player.trays / PORTION);
   $('count').textContent = player.trays === MAX_TRAYS ? '満杯' : `${player.trays % PORTION}/${PORTION}`;
   $('spare').textContent = spare ? `身代わり×${spare}` : '';
   for (const [type, bar] of Object.entries(bars)) {
-    bar.style.display = player.powers[type] ? '' : 'none';
+    bar.style.display = player.powers[type] && !team ? '' : 'none';   // 分身の投げ上げは、薬味の表示に出さない
     bar.style.setProperty('--left', player.powers[type] / POWERS[type]);
   }
 }
@@ -294,7 +410,10 @@ function frame(now) {
     freeze -= elapsed;
     elapsed = 0;
   }
-  if (screen === 'play') {
+  if (screen === 'play' && song) {
+    advanceSong(elapsed);
+    coach();
+  } else if (screen === 'play') {
     clock += elapsed;
     while (clock >= STEP && screen === 'play' && freeze <= 0) {
       clock -= STEP;
@@ -304,13 +423,14 @@ function frame(now) {
     sound.playMusic(player.floor);
   }
   const t = screen === 'play' ? clock / STEP : 1;
-  const shown = Object.create(player, Object.fromEntries(['x', 'y', 'tsuyu'].map((k) =>
+  const shown = song ? player : Object.create(player, Object.fromEntries(['x', 'y', 'tsuyu'].map((k) =>
     [k, { value: before[k] + (player[k] - before[k]) * t }])));
   view.draw(shown, {
     course, elapsed,
-    best: quest ? 0 : records.best(mode),
+    best: quest || song ? 0 : records.best(mode),
+    team: !!team, song: song && player,
     title: screen === 'title',
-    goal: quest && { y: goalRow(), floor: quest.floor, who: quest.who },
+    goal: quest ? { y: goalRow(), floor: quest.floor, who: quest.who } : song && { y: player.end.y, floor: floorAt(player.end.y), who: song.who },
   });
   drawHud();
   requestAnimationFrame(frame);
@@ -325,8 +445,12 @@ function press() {
     show('play');
     sound.startMusic();
     pressed = true;
-  } else if (screen === 'play') pressed = true;
-  else if (screen === 'paused') show('play');
+  } else if (screen === 'play' && song) beat();
+  else if (screen === 'play') pressed = player.started || !team?.mates.length || performance.now() - shownAt > 400;   // 倒れた瞬間の連打で、次の人を飛ばさない
+  else if (screen === 'paused') {
+    if (song && player.started) resumeSong();
+    show('play');
+  }
 }
 
 const onPart = (e) => e.target.closest?.('button, .orders .slip');
@@ -365,7 +489,7 @@ document.addEventListener('visibilitychange', () => { if (document.hidden) pause
 window.addEventListener('blur', pause);
 
 const onTap = (id, action) => $(id).addEventListener('click', (e) => { e.currentTarget.blur(); sound.button(); action(); });
-for (const id of ['climb', 'spice']) {
+for (const id of FREE) {
   onTap(id, () => {
     mode = id;
     records.setMode(id);
@@ -373,9 +497,10 @@ for (const id of ['climb', 'spice']) {
   });
 }
 onTap('book', openBook);
+onTap('songs', openSongs);
 onTap('close', toTitle);
 onTap('pause', pause);
-onTap('quit', () => (quest ? openBook() : toTitle()));
+onTap('quit', () => (quest ? openBook() : song ? openSongs() : toTitle()));
 onTap('sound', () => {
   records.setSound(!records.soundOn());
   applySound();

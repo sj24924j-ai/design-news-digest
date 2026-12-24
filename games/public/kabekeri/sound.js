@@ -70,6 +70,50 @@ export const stomp = () => { tone(500, 160, 0.14, 0.2, 'square'); hiss(1800, 0.1
 export const hurt = () => { tone(420, 90, 0.3, 0.2, 'sawtooth'); hiss(1200, 0.25, 0.3); };
 export const over = () => { hurt(); [4, 2, 1, 0].forEach((n, i) => tone(note(n) / 2, note(n) / 2, 0.22, 0.16, 'triangle', audio?.currentTime + 0.3 + i * 0.16)); };
 
+// ---- おはやし出前 ----
+// 伴奏は少し先まで予約し、メロディーは蹴ったときに鳴らす。anchor は、曲の0秒にあたる audio の時刻
+let anchor = null, step = 0;
+const running = () => !!audio && audio.state === 'running';
+export const thud = () => { tone(130, 70, 0.14, 0.2, 'triangle'); hiss(300, 0.1, 0.2); };
+/** 曲を time 秒の所から鳴らす準備をする。 */
+export function cueSong(song, time) {
+  anchor = running() ? audio.currentTime + 0.05 - time : null;
+  step = Math.ceil(time / song.eighth - 1e-6);
+}
+/** 毎フレーム呼ぶ。伴奏を予約し、耳に届いている音に合わせた曲の時刻を返す（音が使えなければ time のまま）。 */
+export function playSong(song, time) {
+  if (!running()) { anchor = null; return time; }
+  if (anchor === null) cueSong(song, time);
+  const total = song.melody.length;
+  while (anchor + step * song.eighth < audio.currentTime + 0.12) {
+    const at = Math.max(audio.currentTime, anchor + step * song.eighth);
+    if (step < 0) {
+      if (step % 2 === 0) { hiss(2600, 0.05, 0.3, at); tone(880, 880, 0.05, 0.08, 'square', at); }
+    } else if (step < total) {
+      const i = step % 8;
+      const base = song.root / 4 * 2 ** (song.bass[Math.floor(step / 8)] / 12);
+      if (i === 0 || i === 3 || i === 6) tone(base, base, 0.3, 0.2, 'triangle', at);
+      if (i === 2 || i === 6) for (const k of [2, 3]) tone(base * k, base * k, 0.14, 0.035, 'square', at);
+      if (i === 0 || i === 4 || i === 7) tone(i ? 120 : 150, i ? 70 : 50, 0.16, i ? 0.16 : 0.26, 'sine', at);
+      if (i % 2 === 1 || i === 4) hiss(4200, 0.03, 0.05, at);
+    } else if (step === total) {
+      for (const k of [1, 2, 3, 4]) tone(song.root / 2 * k, song.root / 2 * k, 1.2, 0.1, 'triangle', at);
+      tone(150, 45, 0.5, 0.3, 'sine', at);
+    }
+    step++;
+  }
+  return audio.currentTime - anchor - Math.min(0.3, audio.outputLatency || 0);
+}
+/** メロディーの1音。早めに蹴っても、鳴るのは拍ちょうど。 */
+export function sing(frequency, time, length, best) {
+  if (!running()) return;
+  const at = anchor === null ? audio.currentTime : Math.max(audio.currentTime, anchor + time);
+  tone(frequency, frequency, Math.min(0.7, length * 1.1), 0.24, 'triangle', at);
+  tone(frequency * 2, frequency * 2, 0.16, 0.06, 'square', at);
+  if (best) tone(frequency * 4, frequency * 4, 0.1, 0.03, 'sine', at);
+  hiss(1800, 0.03, 0.18, at);
+}
+
 // おはやし。1小節16拍。太鼓と鉦だけで、蹴った音がメロディーになる
 const DRUM = 'x..x..x.x..xx.x.', RIM = '..x...x...x...xx';
 let beat = 0, next = 0;

@@ -36,14 +36,14 @@ section { visibility: hidden; }
 #tip { bottom: calc(env(safe-area-inset-bottom) + 9%); padding: 0 1em; font-size: calc(.52 * var(--u)); white-space: pre-line; opacity: 0; transition: opacity .25s; }
 #tip.on { opacity: 1; }
 
-.title { bottom: calc(env(safe-area-inset-bottom) / 2); height: calc(4.6 * var(--u)); }
-.modes { display: flex; justify-content: center; gap: 8px; }
+.title { bottom: calc(env(safe-area-inset-bottom) / 2); height: calc(4.7 * var(--u)); }
+.modes { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; max-width: 330px; margin: 0 auto; }
 .modes button {
-  min-width: 92px; height: 48px; padding: 0 10px; font-size: 17px; background: var(--cream); color: var(--ink);
+  min-width: 92px; height: 44px; padding: 0 9px; font-size: 16px; background: var(--cream); color: var(--ink);
   border: 3px solid var(--ink); box-shadow: 0 4px 0 var(--ink);
 }
 .modes button[aria-pressed=true] { background: var(--gold); transform: translateY(4px); box-shadow: none; }
-.start { font-size: calc(.78 * var(--u)); line-height: 1.3; margin-top: calc(.34 * var(--u)); animation: breathe 1.6s ease-in-out infinite; }
+.start { font-size: calc(.78 * var(--u)); line-height: 1.2; margin-top: calc(.24 * var(--u)); animation: breathe 1.6s ease-in-out infinite; }
 .how { font-size: max(12px, .34 * var(--u)); margin-top: .2em; }
 .title .best { font-size: max(13px, .38 * var(--u)); margin-top: .2em; color: var(--gold); }
 @keyframes breathe { 50% { transform: scale(1.05); } }
@@ -70,7 +70,7 @@ button:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
 [data-screen=result] .result .slip { animation: drop .32s cubic-bezier(.2, 1.3, .5, 1); }
 @keyframes drop { from { transform: translateY(-60vh) rotate(6deg); } }
 .slip h2 { font-size: 17px; font-weight: 400; }
-#reached { font-size: 68px; line-height: 1.15; }
+#reached { white-space: nowrap; font-size: min(68px, 15vw); line-height: 1.15; }
 #record { color: #a52a1a; font-size: 16px; }
 .slip dl { margin: 14px 0 18px; border-top: 2px dashed #1d1a3366; }
 .slip dl div { display: flex; justify-content: space-between; padding: 7px 2px; border-bottom: 2px dashed #1d1a3366; font-size: 15px; }

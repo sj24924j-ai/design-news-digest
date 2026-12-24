@@ -32,6 +32,10 @@ export const POWERS = { R: 130, E: 620, N: 720, M: 960 };
 const ROCKET_SPEED = 21;
 const MAGNET_ROWS = 5;             // のりが、せいろを引き寄せる距離（マス）
 
+// 「ひとり大勢」の分身（team.js）
+const LIFT = 70;                   // 座布団で投げ上げられる長さ（刻み）。約12マス
+const HEAD_BOUNCE = 21;            // 分身の頭を踏んだときの、上向きの速さ
+
 const STEAM = { period: 300, warn: 150, blow: 216 };   // 刻み。warn から震え、blow から吹く
 export const STEAM_REACH = 2.2;
 const CROW_SPEED = 2.4;
@@ -74,11 +78,12 @@ export function crowAt(course, col, row, t) {
 export const sideOf = (course, col, row) => (course.solid(col - 1, row) ? -1 : 1);
 
 export class Player {
-  /** rush: つゆの速さの倍率 / goal: 届け先の高さ */
-  constructor(course, { rush = 1, goal = Infinity } = {}) {
+  /** rush: つゆの速さの倍率 / goal: 届け先の高さ / mates: 前に挑んだ自分（team.js） */
+  constructor(course, { rush = 1, goal = Infinity, mates = [] } = {}) {
     this.course = course;
     this.rush = rush;
     this.goal = goal;
+    this.mates = mates;
     this.arrived = false;
     this.t = 0;
     this.x = COLS / 2;
@@ -101,12 +106,14 @@ export class Player {
     this.tsuyu = TSUYU_START;
     this.alive = true;
     this.cause = '';
+    this.killer = null;            // 倒れた原因のマス
     this.stomps = 0;
     this.hits = 0;                 // 身代わりを使った回数
     this.spices = 0;               // 取った薬味の数
-    // 次の2つは、書き換えず必ず置き換える（写しと混ざらないように）
+    // 次の3つは、書き換えず必ず置き換える（写しと混ざらないように）
     this.powers = { R: 0, E: 0, N: 0, M: 0 };   // 効いている薬味の残り（刻み）
-    this.taken = new Set();        // 取ったせいろ・踏んだカラス・壊したトゲ
+    this.taken = new Set(mates.map((m) => m.killer).filter((id) => id !== null));   // 取ったせいろ・踏んだカラス・壊したトゲ
+    this.helped = new Set();       // もう助けてもらった分身
   }
 
   get floor() { return floorAt(this.best); }
@@ -128,6 +135,7 @@ export class Player {
 
     this.best = Math.max(this.best, this.y);
     this.pickUp(event);
+    if (this.mates.length && this.started) this.meetMates(event);
     this.meetHazards(event);
     if (this.started && this.alive) this.riseTsuyu(event);
     if (this.alive && this.y >= this.goal) {
@@ -305,6 +313,26 @@ export class Player {
     }
   }
 
+  /** 分身に助けてもらう。座布団は、さわると上へ投げてくれる。動いている分身は、頭を踏める。 */
+  meetMates(event) {
+    this.mates.forEach((mate, i) => {
+      for (const [time, id] of mate.stomps) if (time === this.time) this.taken = new Set(this.taken).add(id);
+      if (!this.helped.has(`座${i}`) && Math.abs(this.x - mate.end.x) < 1.1 && Math.abs(this.y - mate.end.y) < 1.3) {
+        this.helped = new Set(this.helped).add(`座${i}`);
+        this.addTrays(mate.trays, event);
+        this.powers = { ...this.powers, R: this.powers.R + LIFT };
+        event.lift = { ...mate.end, mate: i };
+      }
+      const at = mate.track[this.time];
+      if (at && !this.powers.R && !this.helped.has(`頭${i}`) && this.mode === 'air' && this.vy < 0
+        && Math.abs(this.x - at.x) < 0.7 && this.y > at.y + 0.6 && this.y < at.y + TALL + 0.2) {
+        this.helped = new Set(this.helped).add(`頭${i}`);
+        this.vy = HEAD_BOUNCE;
+        event.head = { x: at.x, y: at.y + TALL, mate: i };
+      }
+    });
+  }
+
   addTrays(count, event) {
     const before = Math.floor(this.trays / PORTION);
     this.trays = Math.min(MAX_TRAYS, this.trays + count);
@@ -322,12 +350,12 @@ export class Player {
           const left = sideOf(this.course, col, row) < 0 ? col : col + 0.7;
           if (touches(left, left + 0.3, row + 0.2, row + 0.8)) {
             if (this.powers.E || this.powers.R) this.smash(row * COLS + col, { x: left + 0.15, y: row + 0.5 }, event);
-            else this.hurt('spike', event);
+            else this.hurt('spike', event, row * COLS + col);
           }
-        } else if (c === 'v') {
+        } else if (c === 'v' && !this.taken.has(row * COLS + col)) {
           if (steamAt(row, this.t).power < 0.5) continue;
           const left = sideOf(this.course, col, row) < 0 ? col : col + 1 - STEAM_REACH;
-          if (touches(left, left + STEAM_REACH, row + 0.2, row + 0.8)) this.hurt('steam', event);
+          if (touches(left, left + STEAM_REACH, row + 0.2, row + 0.8)) this.hurt('steam', event, row * COLS + col);
         } else if (c === 'b' && !this.taken.has(row * COLS + col)) {
           const crow = crowAt(this.course, col, row, this.t);
           if (!touches(crow.x - 0.4, crow.x + 0.4, crow.y - 0.28, crow.y + 0.3)) continue;
@@ -338,9 +366,9 @@ export class Player {
             this.stomps++;
             this.addTrays(CROW_TRAYS, event);
             this.vy = STOMP_BOUNCE;
-            event.stomp = crow;
+            event.stomp = { ...crow, id: row * COLS + col };
           } else {
-            this.hurt('crow', event);
+            this.hurt('crow', event, row * COLS + col);
           }
         }
       }
@@ -366,7 +394,7 @@ export class Player {
     this.vx = this.face * 3;
   }
 
-  hurt(cause, event) {
+  hurt(cause, event, id = null) {
     if (this.safe > 0 || !this.alive || this.powers.R || (this.powers.E && cause !== 'tsuyu')) return;
     if (this.trays >= PORTION) {
       this.trays -= PORTION;
@@ -377,6 +405,7 @@ export class Player {
     } else {
       this.alive = false;
       this.cause = cause;
+      this.killer = id;
       event.dead = cause;
     }
   }
