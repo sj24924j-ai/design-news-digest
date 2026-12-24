@@ -65,7 +65,7 @@ def frame(n,t):
     fe=lambda x,y: 3e-4+np.sin(np.clip(np.minimum(np.minimum(x,W-x),np.minimum(y,H-y))/(260 if kind=="ramp" else 110),0,1)*np.pi/2)**2; w0=w0*fe(x0,y0); w1=w1*fe(x1,y1)   # 片方の絵の端が、四角い境目として見えないように
     d0,d1=rm(q0,x0,y0,cv2.INTER_NEAREST),rm(q1,x1,y1,cv2.INTER_NEAREST); r=d0/np.maximum(d1,1e-3); w1=np.where((r<0.93)&(e0<2),w1*0.03,w1); w0=np.where((r>1.075)&(e1<2),w0*0.03,w0)
     k=(w1/(w0+w1)).astype(np.float32); k=cv2.GaussianBlur(k,(0,0),0.8)[...,None]
-    c0,c1=rm(np.minimum(a,40),x0,y0,cv2.INTER_CUBIC),rm(np.minimum(b,40),x1,y1,cv2.INTER_CUBIC); return c0*(1-k)+c1*k,np.where(k[...,0]<0.5,rm(za,x0,y0,cv2.INTER_NEAREST),rm(zb,x1,y1,cv2.INTER_NEAREST))
+    c0,c1=(cv2.remap(np.minimum(q,40),x.astype(np.float32),y.astype(np.float32),cv2.INTER_CUBIC,borderMode=cv2.BORDER_REFLECT_101) for q,x,y in((a,x0,y0),(b,x1,y1))); return c0*(1-k)+c1*k,np.where(k[...,0]<0.5,rm(za,x0,y0,cv2.INTER_NEAREST),rm(zb,x1,y1,cv2.INTER_NEAREST))
 VS=[(np.array([1,-1],np.float32)),(np.array([-1,1],np.float32))]   # Blender の速度の向き → 画像の向き（次のコマへ動く量, 前のコマへ動く量）
 HAZE={"day":((0.56,0.70,0.86),1500),"asm":((0.56,0.70,0.86),1500),"sunset":((0.70,0.42,0.27),1100),"rise":((0.70,0.42,0.27),1100),"night":((0.20,0.10,0.09),900)}
 VIG=(1-0.20*np.clip(np.hypot((XX-CX)/W*1.05,(YY-CY)/H*1.15)*1.35-0.35,0,1)**1.5)[...,None].astype(np.float32)

@@ -11,7 +11,7 @@ def orbit(a0,a1,r0,r1,z0,z1,look,lens,ease=0.6):
     def f(u): v=u*(1-ease)+smooth(u)*ease; a=math.radians(a0+(a1-a0)*v); r=r0+(r1-r0)*v; return np.array([look[0]+r*math.cos(a),look[1]+r*math.sin(a),z0+(z1-z0)*v]),np.array(look,float),lens,0.0
     return f
 SHOTS={
- "A1":("day",0,2.1,5,"depth",line((40,-300,1.1),(32,-295,1.3),(9,-220,15),(8,-220,16),24)),
+ "A1":("day",0,2.1,15,"depth",line((40,-300,1.1),(32,-295,1.3),(9,-220,15),(8,-220,16),24)),
  "A2":("under",2.1,6.85,9,"depth",None),
  "B1":("day",6.85,9.3,5,"depth",line((184,-254,1.6),(196,-246,2.2),(248,-190,16),(248,-190,16),19)),
  "B2":("day",9.3,12.75,4,"depth",orbit(-118,-100,430,410,120,140,(20,-60,8),24)),
