@@ -37,7 +37,10 @@ SHOTS={
 def cam(name,t):
     s=SHOTS[name]
     if name in("H2","N2"): return SHOTS["H2"][5]((t-60.4)/(65.6-60.4)*1.0 if True else 0)
-    return s[5]((t-s[1])/(s[2]-s[1]))
+    p,l,lens,roll=s[5]((t-s[1])/(s[2]-s[1]))
+    if name=="D2" and t<26.15:   # D1 の終わりから、なめらかにつなぐ
+        w=smooth((t-25.15)/1.0); q,m,_,_=SHOTS["D1"][5](1.0); p,l=q*(1-w)+p*w,m*(1-w)+l*w
+    return p,l,lens,roll
 def nkeys(name): s=SHOTS[name]; return int(math.ceil((s[2]-s[1])*s[3]-1e-6))+1
 def mat(name,t):
     """カメラ → 世界の行列（列が 右・上・後ろ・位置）と焦点距離(px)。"""

@@ -96,8 +96,8 @@ def overlay(im,n,t,z):
     if n=="A3": mirror(im,n,t); 
     title(im,t,4.15,6.2,"水に映ると…",[("富士山",AMB),("に！",WHT)],80,150,100)
     a=6.4
-    if a<=t<13.0:
-        e=min(1,(13.0-t)/0.2); k=ease(t-a,0.4)*e; put(im,text_img([("静岡県",WHT)],MI,84,8,16),OW/2,140+20*(1-k),k); put(im,text_img([("富士山世界遺産",WHT)],MI,128,2,18),OW/2,255+20*(1-k),k); put(im,text_img([("センター",WHT)],MI,128,2,18),OW/2,408+20*(1-k),k); k=ease(t-a-0.5,0.4)*e; put(im,text_img([("富士宮市 ｜ 2017年オープン",AMB)],GO,44,3),OW/2,588,k)
+    if a<=t<9.35:
+        e=min(1,(9.35-t)/0.2); k=ease(t-a,0.4)*e; put(im,text_img([("静岡県",WHT)],MI,84,8,16),OW/2,140+20*(1-k),k); put(im,text_img([("富士山世界遺産",WHT)],MI,128,2,18),OW/2,255+20*(1-k),k); put(im,text_img([("センター",WHT)],MI,128,2,18),OW/2,408+20*(1-k),k); k=ease(t-a-0.5,0.4)*e; put(im,text_img([("富士宮市 ｜ 2017年オープン",AMB)],GO,44,3),OW/2,588,k)
     if n=="C1": k=ease(t-13.35,0.35)*min(1,(16.2-t)/0.15); put(im,text_img([("設計",AMB)],GO,46,8),OW/2,170,k); put(im,text_img([("坂 茂",WHT)],MI,150,8,18),OW/2,235+20*(1-k),k)
     if n=="C2": hdim(im,n,t,(-5,-1.5,0.35),(5,-1.5,0.35),17.0,19.4,10,-190); hdim(im,n,t,(-23,0,13.6),(23,0,13.6),20.5,23.6,46,40)
     if n=="D2": big(im,t,27.05,30.9,f"約{int(7000*smooth((t-27.0)/2.9)):,}","個","富士ヒノキの木の部品")
