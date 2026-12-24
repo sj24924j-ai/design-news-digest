@@ -7,7 +7,7 @@ C.EXPO.update(day=0.42,stack=0.42,grow=0.42,night=0.75,sauna=0.30); C.HAZE.clear
 C.DUAL={"A2","D1","G1"}
 PA=np.load(os.path.join(os.path.dirname(os.path.abspath(__file__)),"path.npy"))+np.array([0,0,0.5]); LO=np.load(os.path.join(os.path.dirname(os.path.abspath(__file__)),"loop.npy"))+np.array([0,0,0.5])
 def overlay(im,n,t,z):
-    title(im,t,0.15,3.0,"この公園、",[("地面だけ",AMB),("じゃない",WHT)],96,140)
+    title(im,t,0.15,3.0,"この公園、",[("地面だけ",AMB),("じゃない",WHT)],96,118)
     if n=="A2": path(im,n,t,z,LO,min(1,(t-3.15)/1.5),min(1,(5.35-t)/0.2)); title(im,t,3.1,5.3,"道が、空中を",[("ぐるり！",AMB)],92,170,150,0.8)
     place(im,t,5.6,12.3,"福岡市","明治公園","博多駅のすぐ近く ｜ 2026年リニューアル",168)
     credit(im,t,12.9,16.4,"デザイン監修","藤本 壮介",140)
