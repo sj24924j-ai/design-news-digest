@@ -79,6 +79,6 @@ export function playMusic(floor) {
     const i = beat++ % 16;
     if (DRUM[i] === 'x') tone(i % 8 ? 120 : 150, i % 8 ? 70 : 50, 0.16, i % 8 ? 0.16 : 0.26, 'sine', next);
     if (RIM[i] === 'x') hiss(4200, 0.03, 0.06, next);
-    next += 60 / (118 + Math.min(floor, 120) * 0.35) / 4;
+    next += 60 / (128 + Math.min(floor, 120) * 0.35) / 4;
   }
 }

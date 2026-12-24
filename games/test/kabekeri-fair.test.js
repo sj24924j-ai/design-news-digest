@@ -27,8 +27,8 @@ function escapes(course, p, goal, depth, memo) {
   const key = [p.x.toFixed(1), (p.y * 4).toFixed(0), p.mode, p.side, depth, goal].join('/');
   if (memo.has(key)) return memo.get(key);
   memo.set(key, false);
-  for (const wait of [14, 30, 55, 90, 130]) {
-    for (const hold of [60, 24, 12]) {
+  for (const wait of [14, 50, 70, 90, 110, 140]) {
+    for (const hold of [60, 28, 18, 10]) {
       const next = kick(course, p, wait, hold);
       if (!next || !kick(course, p, wait + 5, hold + 5) || !kick(course, p, wait - 5, hold - 5)) continue;
       if (escapes(course, next, goal, depth - 1, memo)) {

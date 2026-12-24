@@ -3,8 +3,8 @@ import assert from 'node:assert/strict';
 import { CHUNKS, COLS, Course } from '../public/kabekeri/course.js';
 import { HALF, MAX_TRAYS, PORTION, Player, TALL } from '../public/kabekeri/core.js';
 
-const EMPTY = [{ from: 1, rows: ['.......'] }];
-const onlyRow = (...rows) => [{ from: 1, rows: [...rows, ...Array(12).fill('.......')] }];
+const EMPTY = [{ from: 1, rows: ['.....'] }];
+const onlyRow = (...rows) => [{ from: 1, rows: [...rows, ...Array(12).fill('.....')] }];
 
 /** 右の壁に着くまで飛ぶ。hold は押し続ける刻み。 */
 function cross(player, hold) {
@@ -15,7 +15,12 @@ function cross(player, hold) {
 }
 
 test('長く押すほど高く飛び、軽いタップでも少しは登る', () => {
-  const [tap, mid, full] = [6, 20, 99].map((hold) => cross(new Player(new Course(1, EMPTY)), hold));
+  const [tap, mid, full] = [6, 20, 99].map((hold) => {
+    const p = new Player(new Course(1, EMPTY));
+    cross(p, 99);
+    for (let i = 0; i < 15; i++) p.step(false, false);
+    return cross(p, hold);
+  });
   assert.ok(tap > 0.3 && tap < mid && mid < full && full < 5, [tap, mid, full].join());
 });
 
@@ -47,8 +52,8 @@ test('壁に着く少し前のタップも、着いた瞬間に蹴る', () => {
 
 test('ペンキの壁は、ふつうの壁よりずっと速くすべる', () => {
   const drop = (cell) => {
-    const p = new Player(new Course(1, onlyRow(`......${cell}`)));
-    p.course.rows = Array(40).fill(`......${cell}`);
+    const p = new Player(new Course(1, onlyRow(`....${cell}`)));
+    p.course.rows = Array(40).fill(`....${cell}`);
     Object.assign(p, { x: COLS - HALF, y: 30, mode: 'wall', side: 1 });
     for (let i = 0; i < 60; i++) p.step(false, false);
     return 30 - p.y;
@@ -59,7 +64,7 @@ test('ペンキの壁は、ふつうの壁よりずっと速くすべる', () =>
 test('せいろが10枚あれば身代わりになり、なければおしまい', () => {
   for (const trays of [0, PORTION]) {
     const p = new Player(new Course(1, EMPTY));
-    p.course.rows = Array(40).fill('......x');
+    p.course.rows = Array(40).fill('....x');
     Object.assign(p, { y: 5, trays });
     cross(p, 99);
     assert.deepEqual([p.alive, p.trays], [trays > 0, 0]);
@@ -70,8 +75,8 @@ test('せいろが10枚あれば身代わりになり、なければおしまい
 test('カラスは上から踏むと跳ね、横から当たるとやられる', () => {
   const meet = (dy, vy) => {
     const p = new Player(new Course(1, EMPTY));
-    p.course.rows = Array(40).fill('.......');
-    p.course.rows[8] = '...b...';
+    p.course.rows = Array(40).fill('.....');
+    p.course.rows[8] = '..b..';
     Object.assign(p, { y: 8.5 + dy, vy, mode: 'air' });
     for (let i = 0; i < 400 && p.alive && !p.trays; i++) {
       Object.assign(p, { y: 8.5 + dy, vy, mode: 'air', vx: 0, x: COLS / 2 });
@@ -86,9 +91,9 @@ test('カラスは上から踏むと跳ね、横から当たるとやられる',
 
 test('ロープは下からすり抜け、上から乗ると跳ねる', () => {
   const p = new Player(new Course(1, EMPTY));
-  p.course.rows = Array(40).fill('.......');
-  p.course.rows[8] = '..===..';
-  Object.assign(p, { y: 7, vy: 18, mode: 'air' });
+  p.course.rows = Array(40).fill('.....');
+  p.course.rows[8] = '.===.';
+  Object.assign(p, { y: 7, vy: 22, mode: 'air' });
   while (p.vy > 0) assert.ok(!p.step(false, false).line);
   let bounced = false;
   for (let i = 0; i < 200 && !bounced; i++) bounced = !!p.step(false, false).line;

@@ -9,7 +9,7 @@ const CREAM = '#fff6e0', PAINT = '#ff5fa8', PAINT_DARK = '#d63a83', GOLD = '#ffc
 const SIGNS = [
   ['#e2402b', '#fff6e0'], ['#2f4bb0', '#fff6e0'], ['#ffc531', '#1d1a33'], ['#fff6e0', '#e2402b'], ['#18806a', '#fff6e0'],
 ];
-const WORDS = ['そば', '質', '歯科', '麻雀', '占い', '喫茶', 'ゆ', '薬', '整体', 'すし', '純喫茶', '将棋', '酒', '旅館', '金物店', '写真館'];
+const WORDS = ['そば', '質', '歯科', '麻雀', '占い', '喫茶', 'ゆ', '薬', '整体', 'すし', '純喫茶', '将棋', '酒', '旅館', '金物店', '写真館', 'うなぎ', '大衆酒場', '家庭料理', '手打ちそば', '天ぷら定食', '二十四時間', '釣具と金魚', '家庭料理の店'];
 const STREET = 5;                  // 地上にいるとき、道路が画面の下に見える高さ（マス）
 
 const stage = document.getElementById('stage');
@@ -40,7 +40,7 @@ function resize() {
   canvas.width = Math.round(width * ratio);
   canvas.height = Math.round(height * ratio);
   ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
-  u = Math.max(8, Math.floor(Math.min(width / (COLS + 2), height / 15) * ratio)) / ratio;
+  u = Math.max(8, Math.floor(Math.min(width / (COLS + 3), height / 15) * ratio)) / ratio;
   left = Math.round((width - COLS * u) / 2);
   line = height * 0.6;
   ground = (height - STREET * u - line) / u;
@@ -193,7 +193,7 @@ function drawSky(low, high) {
     else if (clouds === 5) { ctx.beginPath(); ctx.arc(X(noise(i, 9) * COLS), y, (0.4 + noise(i, 7)) * u, 0, 7); ctx.fill(); }
     else {
       ctx.globalAlpha = 0.55;
-      const x = X(noise(i, 9) * 4);
+      const x = X(noise(i, 9) * COLS * 0.55);
       const cols = 3 + Math.floor(noise(i, 8) * 3);
       const [w, h] = [cols * 0.6 * u, 7 * u * (1 + noise(i, 7) * 0.6)];
       ctx.fillRect(x, y, w, h);
@@ -299,7 +299,7 @@ function drawWalls(course, low, high) {
 function drawWindows(wall, side, y, edge) {
   const [frame, glass] = wall.window;
   for (let i = 0; i < Math.abs(edge) / 3; i++) {
-    const x = side ? COLS + 1.6 + i * 3 : -3.2 - i * 3;
+    const x = side ? COLS + 1.9 + i * 3 : -3.5 - i * 3;
     const lit = noise(Math.round(x * 5), y) < 0.65;
     rect(frame, X(x) - 0.1 * u, Y(y + 1.9), 1.8 * u, 1.9 * u);
     rect(lit ? glass : '#39405e', X(x), Y(y + 1.8), 1.6 * u, 1.7 * u);
@@ -325,10 +325,10 @@ function drawSign(course, { x, y, w, h, pick }) {
   rect(back, sx + 0.08 * u, sy + 0.08 * u, sw - 0.16 * u, sh - 0.16 * u);
   ctx.strokeStyle = front;
   ctx.lineWidth = 0.06 * u;
-  ctx.strokeRect(sx + 0.2 * u, sy + 0.2 * u, sw - 0.4 * u, sh - 0.4 * u);
-  const fits = WORDS.filter((word) => word.length <= Math.floor(h / Math.min(w * 0.8, 1.6)) && word.length >= h / (w * 1.6));
+  if (w > 1) ctx.strokeRect(sx + 0.2 * u, sy + 0.2 * u, sw - 0.4 * u, sh - 0.4 * u);
+  const fits = WORDS.filter((word) => word.length <= Math.floor(h / Math.min(w * 0.8, 1.6)) && word.length >= Math.floor(h / (w * 1.6)));
   const word = (fits.length ? fits : WORDS)[Math.floor(pick * 7919) % (fits.length || WORDS.length)];
-  const step = Math.min((h - 0.5) / word.length, w * 1.05);
+  const step = Math.min((h - 0.5) / word.length, w === 1 ? 1.4 : w * 1.05);
   ctx.fillStyle = front;
   ctx.font = `${Math.min(step * 0.95, w * 0.78) * u}px ${FONT}`;
   ctx.textAlign = 'center';
@@ -484,18 +484,18 @@ function drawShop() {
   rect('#8a4a35', X(0), Y(3.7), COLS * u, 3.7 * u);
   rect(INK, X(0), Y(4), COLS * u, 0.36 * u);
   // そば屋の入口
-  rect(INK, X(0.35), Y(3), 3.1 * u, 3 * u);
-  rect('#ffdf94', X(0.45), Y(2.9), 2.9 * u, 2.9 * u);
-  for (let i = 0; i <= 8; i++) rect('#6b3524', X(0.45 + i * 0.35), Y(2.9), 0.08 * u, 2.9 * u);
-  rect('#6b3524', X(0.45), Y(1.1), 2.9 * u, 0.1 * u);
-  rect('#6b3524', X(0.45), Y(0.35), 2.9 * u, 0.35 * u);
-  for (let i = 0; i < 4; i++) rect('#2f4bb0', X(0.5 + i * 0.71), Y(3), 0.66 * u, 0.85 * u);
+  rect(INK, X(0.2), Y(3), 2.1 * u, 3 * u);
+  rect('#ffdf94', X(0.3), Y(2.9), 1.9 * u, 2.9 * u);
+  for (let i = 0; i <= 5; i++) rect('#6b3524', X(0.3 + i * 0.364), Y(2.9), 0.08 * u, 2.9 * u);
+  rect('#6b3524', X(0.3), Y(1.1), 1.9 * u, 0.1 * u);
+  rect('#6b3524', X(0.3), Y(0.35), 1.9 * u, 0.35 * u);
+  for (let i = 0; i < 3; i++) rect('#2f4bb0', X(0.33 + i * 0.62), Y(3), 0.58 * u, 0.85 * u);
   // エレベーター
-  rect(INK, X(4.05), Y(3), 2.6 * u, 3 * u);
-  rect('#aab3c4', X(4.15), Y(2.9), 2.4 * u, 2.9 * u);
-  rect('#8a94a8', X(4.4), Y(2.55), 1.9 * u, 2.55 * u);
-  rect(INK, X(5.32), Y(2.55), 0.06 * u, 2.55 * u);
-  local(5.35, 1.55, () => {
+  rect(INK, X(2.6), Y(3), 2.2 * u, 3 * u);
+  rect('#aab3c4', X(2.7), Y(2.9), 2 * u, 2.9 * u);
+  rect('#8a94a8', X(2.9), Y(2.55), 1.6 * u, 2.55 * u);
+  rect(INK, X(3.67), Y(2.55), 0.06 * u, 2.55 * u);
+  local(3.75, 1.6, () => {
     ctx.rotate(0.07);
     ctx.fillStyle = INK;
     ctx.fillRect(-0.87, -0.47, 1.74, 0.94);
@@ -523,10 +523,10 @@ function drawNoren() {
   const low = high - 2.9;
   rect(INK, X(0), Y(high + 0.12), COLS * u, 0.26 * u);
   rect('#c79a4b', X(0), Y(high + 0.06), COLS * u, 0.14 * u);
-  const w = 6.6 / 6;
+  const w = (COLS - 0.3) / TITLE.length;
   TITLE.forEach((char, i) => {
     const swing = Math.sin(time * 1.6 + i * 0.5) * 0.09;
-    const x = X(0.2 + i * w);
+    const x = X(0.18 + i * w);
     const [sw, sh] = [(w - 0.06) * u, (high - low) * u];
     ctx.fillStyle = INK;
     skewed(x - 0.05 * u, Y(high), sw + 0.1 * u, sh + 0.06 * u, swing);
@@ -535,9 +535,9 @@ function drawNoren() {
     ctx.save();
     ctx.translate(x + sw / 2 + swing * 0.55 * u, Y((low + high) / 2 - 0.1));
     ctx.rotate(-swing * 0.3);
-    ctx.scale(1, 1.45);
+    ctx.scale(1, 1.7);
     ctx.fillStyle = CREAM;
-    ctx.font = `${u * 1.02}px ${FONT}`;
+    ctx.font = `${u * w * 0.94}px ${FONT}`;
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
     ctx.fillText(char, 0, 0);
@@ -650,7 +650,7 @@ function drawTsuyu(level, low) {
   }
   // ねぎ・なると
   for (let i = 0; i < 7; i++) {
-    const x = 0.5 + ((i * 1.37 + Math.sin(time * 0.5 + i) * 0.3) % 6);
+    const x = 0.5 + ((i * 1.37 + Math.sin(time * 0.5 + i) * 0.3) % (COLS - 1));
     const [sx, sy] = [X(x), Y(level + wave(x, 0) + 0.02)];
     const [r, naruto] = [i === 3 ? 0.42 : 0.2, i === 3];
     ctx.fillStyle = INK;
@@ -667,7 +667,7 @@ function drawTsuyu(level, low) {
     const k = (time * 0.35 + i / 6) % 1;
     ctx.globalAlpha = 0.3 * Math.sin(k * Math.PI);
     ctx.beginPath();
-    ctx.arc(X(0.6 + i * 1.15 + Math.sin(time + i) * 0.2), Y(level + 0.3 + k * 1.8), (0.25 + k * 0.4) * u, 0, 7);
+    ctx.arc(X(0.4 + i * COLS / 6 + Math.sin(time + i) * 0.2), Y(level + 0.3 + k * 1.8), (0.25 + k * 0.4) * u, 0, 7);
     ctx.fill();
   }
   ctx.globalAlpha = 1;

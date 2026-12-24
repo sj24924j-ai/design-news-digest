@@ -7,10 +7,10 @@ export const HALF = 0.36;          // 体の幅の半分
 export const TALL = 1.15;          // 体の高さ
 
 const RUN = 13;                    // 壁を蹴ったときの横の速さ
-const LEAP = 13;                   // 同じく上向きの速さ
-const JUST_LEAP = 14.4;            // ジャストで蹴ったとき
+const LEAP = 14.6;                   // 同じく上向きの速さ
+const JUST_LEAP = 16;            // ジャストで蹴ったとき
 const HOLD_GRAVITY = 26;           // 押し続けている間の、上昇中の重力（弱いので高く飛ぶ）
-const RISE_GRAVITY = 62;           // 離したあとの、上昇中の重力
+const RISE_GRAVITY = 105;           // 離したあとの、上昇中の重力
 const FALL_GRAVITY = 45;
 const FALL_MAX = 20;
 const GRIP = 30;                   // 壁に着いてからこの刻みまでは、ずり落ちない（ペンキの壁では効かない）
@@ -28,12 +28,12 @@ const CROW_TRAYS = 3;
 const SAFE = 150;                  // 身代わりのあと、何にも当たらない長さ（刻み）
 
 const STEAM = { period: 300, warn: 150, blow: 216 };   // 刻み。warn から震え、blow から吹く
-export const STEAM_REACH = 2.6;
+export const STEAM_REACH = 2.2;
 const CROW_SPEED = 2.4;
 
 const TSUYU_START = -7;
 const TSUYU_GAP = 12;              // つゆは、これ以上は引き離せない
-const tsuyuSpeed = (floor) => Math.min(4.4, 1.6 + floor * 0.028);
+const tsuyuSpeed = (floor) => Math.min(7.2, 2.2 + floor * 0.05);
 
 export const floorAt = (y) => Math.max(1, Math.floor(y / FLOOR_ROWS) + 1);
 
