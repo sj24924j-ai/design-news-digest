@@ -144,6 +144,24 @@ npm run short -- sleep    # ずっと眠らなかったら
 - 立体・富士山: 電車・車・停電の目安は [内閣府の報告（国交省掲載）](https://www.mlit.go.jp/mizukokudo/sewerage/content/001574779.pdf) と [東京都の資料](https://www.bousai.metro.tokyo.lg.jp/_res/projects/default_project/_page_/001/030/932/0325_05.pdf)、約3時間・2週間・都心約10cmは [SoftBank News](https://www.softbank.jp/sbnews/entry/20240925_02)、1707年の16日間は [国立公文書館](https://www.archives.go.jp/exhibition/digital/tenkataihen/earthquake/contents/21/index.html)、灰がガラスや鉱物のかけらであることは [内閣府の資料](https://www.bousai.go.jp/kazan/kouikikouhaiworking/pdf/syutosanko_01.pdf)、24時間の監視は [気象庁](https://www.jma.go.jp/jma/kishou/know/kazan/volmonita/volmonita.html)、目は洗い流すことは [熊本県](https://www.pref.kumamoto.jp/soshiki/44/5022.html)。風が東へ吹いた場合の想定で、必ずそうなるという意味ではない
 - 立体・光の速さ: 空気との衝突は [xkcd](https://what-if.xkcd.com/1/)、星が前に集まることは [PopSci](https://www.popsci.com/science/lightspeed-human-body/)、宇宙ステーションの時計は [Space.com](https://www.space.com/33411-astronaut-scott-kelly-relativity-twin-brother-ages.html)。光の99.99%での時間の遅れ約70倍・1秒に約7.5周・プロキシマまで約22日・体重65kgのエネルギーは自前の計算
 - 立体・木星: イオの距離・火山は [NASA](https://science.nasa.gov/jupiter/jupiter-moons/io/facts/)、噴煙の高さと放射線は [Wikipedia](https://en.wikipedia.org/wiki/Io_(moon))。見かけの大きさ21度（月の約41倍）・明るさ約6800倍・1.54日で1周・日食約2時間・潮の力約2万5900倍は、木星を月の平均距離に置いた自前の計算
+- 巨大隕石: [NSF（穴の大きさ・地震）](https://www.nsf.gov/science-matters/moment-changed-world) / [Smithsonian（熱・津波）](https://www.smithsonianmag.com/science-nature/what-happened-seconds-hours-weeks-after-dino-killing-asteroid-hit-earth-180960032/) / [Nature Geoscience（ちりと光合成）](https://www.nature.com/articles/s41561-023-01290-4) / [Nature（DARTの効果）](https://www.nature.com/articles/s41586-023-05878-z.pdf) / [ESA（Heraの到着）](https://www.esa.int/Space_Safety/Hera/ESA_s_Hera_targets_early_arrival_at_Didymos_asteroids) / [NASA（見つかった小惑星の数）](https://science.nasa.gov/science-research/planetary-science/planetary-defense/near-earth-asteroids) / [ALLFED（日光に頼らない食べ物）](https://allfed.info/resilient-foods)。富士山の約2.6倍・東京〜大阪20秒・重さ約30万倍・体当たり約100万回分・月の距離から約5時間は、直径10km・秒速20kmとしたこちらの計算
+
+## 横型の長い動画（3〜5分）
+
+通常投稿用の 1920×1080。章立てにして、1本で「何が起きるか」と「なぜか」を順番に追います。1本目は「もしも巨大隕石が地球に向かってきたら？」（約3分52秒）。
+
+```bash
+.venv/bin/python tools/narrate.py --script stories/long-meteor.json --out public/meteor  # 音声と timeline.json
+.venv/bin/python tools/short_sound.py public/meteor  # 音楽・効果音・合成（mix.wav）
+bash tools/make_long.sh Meteor meteor                          # 章ごとに書き出して、つなぐ
+bash tools/make_long.sh Meteor meteor 3                        # 3番目のかたまりだけ描き直す（0から数える）
+```
+
+- 台本: 場面に `"chapter": ["第1章","発見"]` を書くと、章カードが出ます。`"gap"` で前の間（秒）、`"prog"` で和音の流れ、`"arp"` でベルの間隔を決めます
+- 画面の枠（章カード・場所・カウントダウン・字幕・フラッシュ）: `src/wide/Film.tsx`。場面は `src/wide/<名前>/`、隕石や探査機や恐竜の部品は `src/toy/rock.tsx`
+- 横型は字幕が下の約2割を使います。名札とゲージは、左上（場所）と右上（カウントダウン）をよけて置きます
+- サムネイル: `src/wide/Thumb.tsx`（右下は再生時間が重なるので空けます）
+- 説明文の章の時刻は `public/<名前>/timeline.json` の章の始まりから作ります
 
 ## YouTube のアイコンとバナー
 
