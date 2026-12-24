@@ -7,6 +7,9 @@
 | 題 | 台本 | 長さ |
 | --- | --- | --- |
 | 埼玉に現れた巨大な岩（角川武蔵野ミュージアム） | `stories/kadokawa.json` | 約66秒 |
+| 逆さまの建物（静岡県富士山世界遺産センター） | `stories/fuji.json` | 約57秒 |
+| ごみの上に生まれた公園（モエレ沼公園） | `stories/moere.json` | 約54秒 |
+| 道が空中をぐるり（福岡市・明治公園） | `stories/meiji.json` | 約52秒 |
 
 ## 作り方
 
@@ -20,6 +23,8 @@
 
 `render.py <カット> --test` で小さな試し描き、`comp.py --still <秒,秒> 出力.jpg` で字幕つきの静止画を作れる。
 
+2本目からは、動画ごとのフォルダ（`blender/fuji`・`moere`・`meiji`）に、建物 `model.py`・カメラ `cams.py`・描画 `render.py`・仕上げ `fcomp.py`／`mcomp.py` がある。本描画は `fuji/farm.sh` と `farm34.sh`、仕上げは `finish3.sh <仕上げスクリプト> <音のフォルダ> <出力.mp4>`。3本目からの共通部品は `common.py`（描画）と `shorts.py`（仕上げ）。
+
 ## 仕組み
 
 - 全コマを描くと十数時間かかるので、1秒に4〜9枚だけ本描画し、間は奥行きとカメラの動きから計算して補う。水面の映り込みは、鏡の向こうの建物として動かす
@@ -32,3 +37,12 @@
 - 地形に近づける意図: [美術手帖の隈研吾インタビュー](https://bijutsutecho.com/magazine/interview/22261)
 - 本棚劇場の高さ約8m・投影: [Forbes JAPAN](https://forbesjapan.com/articles/detail/37972)、[KAI-YOU](https://kai-you.net/article/78513)。冊数は資料で2万〜5万と差があるため、動画では言わない
 - 「ビルなら10階建てくらい」は 36m ÷ 1階 約3.6m の自分の計算
+
+2本目・静岡県富士山世界遺産センター
+- らせんの坂道193m: [Arup](https://www.arup.com/projects/mt-fuji-world-heritage-centre-shizuoka)、[インターネットミュージアム](https://www.museum.or.jp/report/1007)（190mとする記事もある）。地面で直径約10m・上で約46m・木の部品 約7000: [建築の解説記事](https://christinayan01.jp/architecture/archives/7973)、[シェルター](https://www.shelter.inc/works/8498982770)（部品の数は8000や4300とする記事もある）。わき水を冷暖房に使ってから池へ: [静岡県の資料](https://www.pref.shizuoka.jp/_res/projects/default_project/_page_/001/042/566/h30sekaiisannsennta-.pdf)
+
+3本目・モエレ沼公園（園内の配置は見せやすいように整理してあり、地図どおりではない）
+- ごみ270万トン・模型の直後にノグチが死去: [公式のよくある質問](https://moerenumapark.jp/faq/)。モエレ山52m: [札幌市](https://www.city.sapporo.jp/city/mayor/interview/documents/moereyama.pdf)。ピラミッド高さ32.3m・一辺51.2m: [札幌市](https://www.city.sapporo.jp/city/mayor/interview/documents/piramiddo.pdf)。雪の冷房: [札幌市](https://www.city.sapporo.jp/s076/46089.html)。噴水の最高25mは動画の説明文だけで確認
+
+4本目・福岡市の明治公園（まわりのビルとサウナの内装は架空）
+- 226m・160本・7店・4階建て・3572平方メートル・藤本壮介監修: [東京建物](https://tatemono.com/news/20260526.html)、[PR TIMES](https://prtimes.jp/main/html/rd/p/000000578.000052843.html)、[文化ネット](https://bunganet.tokyo/meijipark/)、[公式](https://meiji-park.jp/)

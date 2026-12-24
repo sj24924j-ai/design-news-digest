@@ -1,0 +1,23 @@
+"""3本目（モエレ沼公園）の仕上げ。使い方: (k3d フォルダで) python moere/mcomp.py <始まり秒> <終わり秒> <出力.mp4> / --still <秒,…> <出力.jpg>"""
+import sys,os
+os.environ.setdefault("KOUT","../keys3"); os.environ.setdefault("PUB","../pub3"); sys.path.append(os.path.join(os.path.dirname(os.path.abspath(__file__)),".."))
+from shorts import *
+D=(0.56,0.70,0.86)
+C.EXPO.update(day=0.42,under=0.42,spray=0.42,clay=0.30,winter=0.35,sunset=0.55); C.HAZE.clear(); C.HAZE.update({k:(D,4200) for k in("day","spray","under")}); C.HAZE["sunset"]=((0.62,0.40,0.28),3600); C.HAZE["winter"]=((0.66,0.74,0.86),3600)
+def snow(im,t,al):
+    r=np.random.default_rng(5); n=170; x=r.random(n)*OW; y=r.random(n)*OH; s=r.uniform(2,8,n); v=60+s*34; ov=Image.new("RGBA",(OW,OH)); d=ImageDraw.Draw(ov)
+    for i in range(n): Y=(y[i]+v[i]*t)%(OH+20)-10; X=(x[i]+26*math.sin(t*0.9+i)+t*30)%OW; d.ellipse([X-s[i]/1.3,Y-s[i]/1.3,X+s[i]/1.3,Y+s[i]/1.3],fill=(255,255,255,int((120+12*s[i])*al)))
+    im.alpha_composite(ov)
+def overlay(im,n,t,z):
+    if n=="F2": snow(im,t,min(1,(t-44.3)/0.5) if t>44.3 else 0)
+    title(im,t,0.15,2.1,"この、",[("美しい公園",WHT)],96,150)
+    if 4.35<=t<6.85: k=min(1,(6.85-t)/0.15); q=ease(t-4.35,0.3)*k; put(im,text_img([(f"{int(270*ease(t-4.35,0.9))}",WHT),("万トン",AMB)],GO,170,sh=18),OW/2,190,q,1.2-0.2*q); q=ease(t-5.2,0.3)*k; put(im,text_img([("のごみ！",WHT)],MI,120,4,16),OW/2,410,q)
+    place(im,t,7.0,12.6,"北海道 札幌市","モエレ沼公園","ごみの埋め立て地から生まれた公園",148)
+    credit(im,t,13.1,16.0,"デザイン","イサム・ノグチ",128)
+    if n=="C3": tag(im,t,19.6,23.4,"1988年")
+    tag(im,t,23.7,27.3,"2005年 完成")
+    if n=="D1": dim(im,n,t,(0,0,0.2),52,27.9,30.55,"52m",1)
+    if n=="E1": dim(im,n,t,(-262.5,-152,0.6),25,34.9,38.05,"25m",1)
+    if n=="F1": dim(im,n,t,(276.5,-190,1.0),32,40.4,42.7,"32m",-1)
+    tag(im,t,42.9,44.35,"夏"); tag(im,t,44.5,46.6,"冬")
+main(overlay,{0,2},{"C4":(22.95,1.1),"F2":(43.95,0.9)},54.0)

@@ -94,7 +94,7 @@ def caption(im,t):
 def overlay(im,n,t,z):
     title(im,t,0.15,2.3,"この建物、",[("逆さま",AMB),("です",WHT)],96,160)
     if n=="A3": mirror(im,n,t); 
-    title(im,t,4.15,6.2,"水の中では、",[("富士山",AMB),("！",WHT)],80,150,100)
+    title(im,t,4.15,6.2,"水に映ると…",[("富士山",AMB),("に！",WHT)],80,150,100)
     a=6.4
     if a<=t<13.0:
         e=min(1,(13.0-t)/0.2); k=ease(t-a,0.4)*e; put(im,text_img([("静岡県",WHT)],MI,84,8,16),OW/2,140+20*(1-k),k); put(im,text_img([("富士山世界遺産",WHT)],MI,128,2,18),OW/2,255+20*(1-k),k); put(im,text_img([("センター",WHT)],MI,128,2,18),OW/2,408+20*(1-k),k); k=ease(t-a-0.5,0.4)*e; put(im,text_img([("富士宮市 ｜ 2017年オープン",AMB)],GO,44,3),OW/2,588,k)
