@@ -50,7 +50,7 @@ def building(night=False,anim=False):
         o=plants([np.r_[oval(SL[f],[a],-0.85)[0],z+0.1] for a in np.linspace(0,2*math.pi,260) if (math.sin(a*3+f)+0.6*math.sin(a*7+f*2))>0.15],seed=f,h=(.35,.95),per=9); G[f].append(o)
     for k in range(3):
         P=stairpath(k); f=STAIRS[k][1]; o=[]; S=side(P,False); hw=0.95; o.append(ribbon("stund",P,hw,-hw,-0.42,-0.42,sf)); [o.append(ribbon("stsd",P,s*hw,s*hw,-0.42,0.22,w,flip=s<0)) for s in(-1,1)]; B=Boxes(); n=24; s=np.r_[0,np.cumsum(np.linalg.norm(np.diff(P,axis=0),axis=1))]
-        for i in range(n): u=s[-1]*(i+.5)/n; p=[np.interp(u,s,P[:,j]) for j in range(3)]; j=min(len(P)-1,int(np.searchsorted(s,u))); B.add((p[0],p[1],p[2]-0.06),(s[-1]/n*1.05,2*hw,0.20),rot=math.atan2(S[j][0],-S[j][1]))
+        for i in range(n): u=s[-1]*(i+.5)/n; p=[np.interp(u,s,P[:,j]) for j in range(3)]; j=min(len(P)-1,int(np.searchsorted(s,u))); B.add((p[0],p[1],p[2]-0.06),(s[-1]/n*1.05,2*hw-0.30,0.20),rot=math.atan2(S[j][0],-S[j][1]))
         o.append(B.obj("steps",dk)); R=Boxes(); [rail(R,P+S*q*hw*0.96+np.array([0,0,0.15])) for q in(-1,1)]; o.append(R.obj("strail",w)); G[f]+=o
     B=Boxes(); B.add((30.5,4.5,17.2),(5.5,7,3.0),rot=0.03); B.obj("pent",w); G[4].append(bpy.data.objects["pent"]); return G
 def plants(pts,seed=1,h=(.3,.8),per=8):
@@ -69,7 +69,7 @@ def walkway(night=False):
         for s in(-1,1): p=P[i]+S[i]*s*1.0; q=p+np.array([rng.uniform(-.7,.7),rng.uniform(-.7,.7),0]); tube("col",[(q[0],q[1],0),(p[0],p[1],p[2]-.3),(p[0],p[1],p[2]-.29)],0.15,w,14,False)
     o.append(plants([P[i]+S[i]*s*(hw-.42)+np.array([0,0,.02]) for i in range(0,400) for s in(-1,1) if math.sin(i*.075+s)+.5*math.sin(i*.21)>.05],11,(.3,.85),8))
     for a,b,wd in GST:
-        a,b=np.array(a),np.array(b); u=np.linspace(0,1,20)[:,None]; Q=a*(1-u)+b*u; n=26; L=np.linalg.norm((b-a)[:2]); r=math.atan2(b[1]-a[1],b[0]-a[0]); B=Boxes(); [B.add((*(a+(b-a)*(i+.5)/n)[:2],b[2]*(i+1)/n-.09),(L/n*1.08,wd,.18),rot=r) for i in range(n)]; o.append(B.obj("gst",dk)); o.append(ribbon("gb",Q,wd/2,-wd/2,-.35,-.35,sf)); T=side(Q,False); R=Boxes(); [rail(R,Q+T*s*wd*.48+np.array([0,0,.1])) for s in(-1,1)]; o.append(R.obj("gr",w)); [o.append(ribbon("gs",Q,s*wd/2,s*wd/2,-.35,.18,w,flip=s<0)) for s in(-1,1)]
+        a,b=np.array(a),np.array(b); u=np.linspace(0,1,20)[:,None]; Q=a*(1-u)+b*u; n=26; L=np.linalg.norm((b-a)[:2]); r=math.atan2(b[1]-a[1],b[0]-a[0]); B=Boxes(); [B.add((*(a+(b-a)*(i+.5)/n)[:2],b[2]*(i+1)/n-.09),(L/n*1.08,wd-.10,.18),rot=r) for i in range(n)]; o.append(B.obj("gst",dk)); o.append(ribbon("gb",Q,wd/2,-wd/2,-.35,-.35,sf)); T=side(Q,False); R=Boxes(); [rail(R,Q+T*s*wd*.48+np.array([0,0,.1])) for s in(-1,1)]; o.append(R.obj("gr",w)); [o.append(ribbon("gs",Q,s*wd/2,s*wd/2,-.35,.18,w,flip=s<0)) for s in(-1,1)]
     return o
 CLEAR=[((-30,8),(-9,17),5.2),((-9,17),(4,13),5.2),((-9,13),(4,11),4.0),((-34,-5),(-6,-1),3.6),((4,-19),(12,-13),4.5),((-7,-20),(4,-14),5.0),((-35,17.6),(-24,14.5),3.8),((-15,-9),(-2,-5),3.5)]   # カメラの通り道には木を植えない
 def segd(x,y,a,b):
