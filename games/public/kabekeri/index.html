@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<title>かべけり出前</title>
+<meta name="claude:search" content="A one-touch endless climbing arcade game in Japanese. A soba delivery runner wall-kicks up the gap between two buildings with a tower of noodle trays on one hand: tap to kick off the wall, hold to jump higher, avoid spikes, crows, wet paint and steam, and outrun a rising flood of soba broth. Bold flat cartoon look with shop signs, scenery changes every 25 floors. Similar to wall-jump platformers and endless vertical climbers.">
+<meta name="description" content="エレベーターは故障中。壁を蹴って、そばを上の階まで届けるゲーム">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#f7934c">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="かべけり出前">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Potta+One&display=swap">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main id="stage" data-screen="title">
+  <h1 class="unseen">かべけり出前</h1>
+  <canvas id="view" role="img" aria-label="ゲーム画面"></canvas>
+
+  <div id="hud">
+    <output id="floor">1階</output>
+    <div id="trays" aria-label="せいろの枚数"><i></i><output id="count">0</output></div>
+  </div>
+  <p id="banner" role="status"></p>
+  <p id="tip"></p>
+
+  <section class="title">
+    <p class="start">タップでスタート</p>
+    <p class="how">壁についたらタップで蹴る。長く押すと高くとぶ</p>
+    <p class="best" id="best"></p>
+  </section>
+  <button id="sound" aria-label="サウンド" aria-pressed="true">
+    <svg viewBox="0 0 24 24" fill="currentColor"><path d="M2 8.5h4L12 4v16l-6-4.5H2z"/><g id="waves" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M15.5 9q2 3 0 6"/><path d="M18.5 6.5q4 5.5 0 11"/></g><path id="mute" d="M16 9l6 6M22 9l-6 6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>
+  </button>
+
+  <section class="paused"><p class="start">ひとやすみ</p><p class="how">タップで再開</p></section>
+
+  <section class="result" aria-labelledby="slip-title">
+    <div id="slip">
+      <h2 id="slip-title"></h2>
+      <p id="reached"></p>
+      <p id="record"></p>
+      <dl>
+        <div><dt>壁を蹴った回数</dt><dd id="kicks"></dd></div>
+        <div><dt>最大ジャスト連続</dt><dd id="combo"></dd></div>
+        <div><dt>残ったせいろ</dt><dd id="left"></dd></div>
+      </dl>
+      <button id="again">もう一度</button>
+    </div>
+  </section>
+</main>
+<script type="module" src="game.js"></script>
+</body>
+</html>

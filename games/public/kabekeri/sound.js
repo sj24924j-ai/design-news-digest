@@ -1,0 +1,84 @@
+// 効果音とおはやしは、すべてその場で合成する（音声ファイルなし）。
+let audio, out, noise, on = true;
+
+export function enable(value) {
+  on = value;
+  if (out) out.gain.value = on ? 1 : 0;
+}
+
+/** ブラウザの制限で、最初のタップの中で呼ぶ必要がある。 */
+export function unlock() {
+  try {
+    if (!audio) {
+      audio = new (window.AudioContext || window.webkitAudioContext)();
+      out = audio.createGain();
+      out.gain.value = on ? 1 : 0;
+      out.connect(audio.createDynamicsCompressor()).connect(audio.destination);
+      noise = audio.createBuffer(1, audio.sampleRate / 2, audio.sampleRate);
+      const data = noise.getChannelData(0);
+      for (let i = 0; i < data.length; i++) data[i] = Math.random() * 2 - 1;
+    }
+    if (audio.state !== 'running') audio.resume().catch(() => {});
+  } catch { /* 音なしで続行 */ }
+}
+
+function tone(from, to, length, volume, type = 'sine', at = audio?.currentTime) {
+  if (!on || !audio) return;
+  const [wave, gain] = [audio.createOscillator(), audio.createGain()];
+  wave.type = type;
+  wave.frequency.setValueAtTime(from, at);
+  wave.frequency.exponentialRampToValueAtTime(to, at + length);
+  gain.gain.setValueAtTime(volume, at);
+  gain.gain.exponentialRampToValueAtTime(0.0001, at + length);
+  wave.connect(gain).connect(out);
+  wave.start(at);
+  wave.stop(at + length);
+}
+function hiss(pitch, length, volume, at = audio?.currentTime) {
+  if (!on || !audio) return;
+  const [source, filter, gain] = [audio.createBufferSource(), audio.createBiquadFilter(), audio.createGain()];
+  source.buffer = noise;
+  filter.type = 'bandpass';
+  filter.frequency.value = pitch;
+  gain.gain.setValueAtTime(volume, at);
+  gain.gain.exponentialRampToValueAtTime(0.0001, at + length);
+  source.connect(filter).connect(gain).connect(out);
+  source.start(at);
+  source.stop(at + length);
+}
+
+const SCALE = [0, 2, 4, 7, 9];     // ヨナ抜き音階
+const note = (i) => 330 * 2 ** (Math.floor(i / 5) + SCALE[i % 5] / 12);
+
+export const button = () => { unlock(); tone(660, 660, 0.1, 0.12, 'triangle'); };
+/** ジャストが続くほど、音が1つずつ高くなる。 */
+export function kick(combo) {
+  hiss(900, 0.07, 0.35);
+  if (!combo) return tone(220, 330, 0.09, 0.14, 'triangle');
+  const f = note(Math.min(combo - 1, 14));
+  tone(f, f, 0.28, 0.2, 'triangle');
+  tone(f * 2, f * 2, 0.12, 0.06, 'square');
+}
+export const touch = () => hiss(400, 0.05, 0.2);
+export const tray = () => { tone(990, 990, 0.07, 0.1, 'square'); tone(1320, 1320, 0.16, 0.1, 'square', audio?.currentTime + 0.06); };
+export const spring = () => tone(220, 880, 0.25, 0.2, 'triangle');
+export const stomp = () => { tone(500, 160, 0.14, 0.2, 'square'); hiss(1800, 0.1, 0.2); };
+export const hurt = () => { tone(420, 90, 0.3, 0.2, 'sawtooth'); hiss(1200, 0.25, 0.3); };
+export const over = () => { hurt(); [4, 2, 1, 0].forEach((n, i) => tone(note(n) / 2, note(n) / 2, 0.22, 0.16, 'triangle', audio?.currentTime + 0.3 + i * 0.16)); };
+
+// おはやし。1小節16拍。太鼓と鉦だけで、蹴った音がメロディーになる
+const DRUM = 'x..x..x.x..xx.x.', RIM = '..x...x...x...xx';
+let beat = 0, next = 0;
+export function startMusic() { beat = 0; next = 0; }
+/** 毎フレーム呼ぶ。floor が上がるほど少しずつ速くなる。 */
+export function playMusic(floor) {
+  if (!audio || audio.state !== 'running') return;
+  const now = audio.currentTime;
+  if (next < now) next = now + 0.02;
+  while (next < now + 0.12) {
+    const i = beat++ % 16;
+    if (DRUM[i] === 'x') tone(i % 8 ? 120 : 150, i % 8 ? 70 : 50, 0.16, i % 8 ? 0.16 : 0.26, 'sine', next);
+    if (RIM[i] === 'x') hiss(4200, 0.03, 0.06, next);
+    next += 60 / (118 + Math.min(floor, 120) * 0.35) / 4;
+  }
+}

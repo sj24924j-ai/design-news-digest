@@ -1,0 +1,174 @@
+// 人物・せいろ・カラスなど、動くものの絵。座標はマス単位で、y は上向き。
+export const INK = '#1d1a33';
+const CREAM = '#fff6e0';
+const INDIGO = '#2f4bb0', SKIN = '#ffcf9e', RED = '#e2402b', WHITE = '#ffffff';
+const LACQUER = '#b5301f', SOBA = '#b79a7a', NORI = '#26332b';
+
+// 関節の位置。足の裏の中心が原点で、進む向き（壁と反対）が +x
+const POSES = {
+  stand: { hip: [0, 0.45], neck: [0.02, 0.82], head: [0.05, 1.1], hand: [0.3, 1.42], elbow: [0.4, 1.0], back: [-0.3, 0.62], footA: [0.16, 0.05], kneeA: [0.14, 0.26], footB: [-0.16, 0.05], kneeB: [-0.12, 0.26] },
+  wall: { hip: [-0.02, 0.4], neck: [0.1, 0.76], head: [0.17, 1.02], hand: [0.42, 1.36], elbow: [0.5, 0.94], back: [-0.32, 1.02], footA: [-0.3, 0.02], kneeA: [0.12, 0.12], footB: [-0.3, 0.44], kneeB: [0.02, 0.6] },
+  rise: { hip: [-0.06, 0.46], neck: [0.12, 0.84], head: [0.2, 1.1], hand: [0.4, 1.46], elbow: [0.5, 1.05], back: [-0.28, 0.78], footA: [-0.52, 0.02], kneeA: [-0.28, 0.2], footB: [0.12, 0.12], kneeB: [0.26, 0.42] },
+  fall: { hip: [0, 0.44], neck: [0.04, 0.8], head: [0.1, 1.06], hand: [0.32, 1.45], elbow: [0.46, 1.04], back: [-0.42, 1.0], footA: [0.3, 0.16], kneeA: [0.28, 0.42], footB: [-0.28, 0.04], kneeB: [-0.04, 0.2] },
+  dead: { hip: [0, 0.5], neck: [0, 0.84], head: [0, 1.12], hand: [0.46, 1.2], elbow: [0.26, 0.98], back: [-0.46, 1.2], footA: [0.4, 0.05], kneeA: [0.22, 0.32], footB: [-0.4, 0.05], kneeB: [-0.22, 0.32] },
+};
+
+/** 姿勢をなめらかにつなぐ。rate は 0〜1。 */
+export function blendPose(pose, name, rate) {
+  const goal = POSES[name];
+  if (!pose) return structuredClone(goal);
+  for (const k in goal) for (const i of [0, 1]) pose[k][i] += (goal[k][i] - pose[k][i]) * rate;
+  return pose;
+}
+
+function limb(ctx, points, width, color) {
+  ctx.strokeStyle = color;
+  ctx.lineWidth = width;
+  ctx.lineCap = ctx.lineJoin = 'round';
+  ctx.beginPath();
+  for (const [x, y] of points) ctx.lineTo(x, y);
+  ctx.stroke();
+}
+function disc(ctx, x, y, r, color) {
+  ctx.fillStyle = color;
+  ctx.beginPath();
+  ctx.arc(x, y, r, 0, Math.PI * 2);
+  ctx.fill();
+}
+function shape(ctx, color, points) {
+  ctx.fillStyle = color;
+  ctx.beginPath();
+  for (const [x, y] of points) ctx.lineTo(x, y);
+  ctx.closePath();
+  ctx.fill();
+}
+
+/** 出前の人。p は姿勢、tail は鉢巻きの端がなびく向き [x, y]。 */
+export function drawRunner(ctx, p, { tail = [-0.4, 0.05], dead = false, blink = false } = {}) {
+  // 太い下描きを先に敷いて、どんな背景でも輪郭が見えるようにする
+  for (const [grow, only] of [[0.2, CREAM], [0.1, INK], [0, null]]) {
+    const c = (color) => only ?? color;
+    const g = grow;
+    limb(ctx, [p.neck, p.back], 0.13 + g, c(INDIGO));
+    disc(ctx, ...p.back, 0.075 + g / 2, c(SKIN));
+    for (const [foot, knee] of [[p.footB, p.kneeB], [p.footA, p.kneeA]]) {
+      limb(ctx, [p.hip, knee, foot], 0.15 + g, c('#25367f'));
+      limb(ctx, [foot, [foot[0] + 0.1, foot[1]]], 0.13 + g, c(WHITE));
+    }
+    limb(ctx, [p.hip, p.neck], 0.36 + g, c(INDIGO));
+    limb(ctx, [[p.hip[0] + 0.05, p.hip[1] - 0.02], [p.hip[0] + 0.09, p.hip[1] + 0.13]], 0.24 + g, c(WHITE));
+    // 鉢巻きの結び目
+    const [hx, hy] = p.head;
+    limb(ctx, [[hx - 0.24, hy + 0.1], [hx - 0.24 + tail[0] * 0.5, hy + 0.14 + tail[1] * 0.4], [hx - 0.24 + tail[0], hy + 0.1 + tail[1]]], 0.08 + g, c(RED));
+    limb(ctx, [[hx - 0.24, hy + 0.1], [hx - 0.24 + tail[0] * 0.7, hy + 0.02 + tail[1]]], 0.07 + g, c(RED));
+    disc(ctx, hx, hy, 0.28 + g / 2, c(SKIN));
+    if (!only) {
+      // 髪・鉢巻き・顔
+      ctx.fillStyle = INK;
+      ctx.beginPath();
+      ctx.arc(hx, hy, 0.285, 0.3, Math.PI * 1.13);
+      ctx.closePath();
+      ctx.fill();
+      shape(ctx, RED, [[hx - 0.285, hy + 0.05], [hx + 0.285, hy + 0.05], [hx + 0.24, hy + 0.18], [hx - 0.24, hy + 0.18]]);
+      if (dead) {
+        for (const ex of [hx + 0.02, hx + 0.19]) {
+          limb(ctx, [[ex - 0.04, hy - 0.08], [ex + 0.04, hy]], 0.035, INK);
+          limb(ctx, [[ex - 0.04, hy], [ex + 0.04, hy - 0.08]], 0.035, INK);
+        }
+        disc(ctx, hx + 0.1, hy - 0.17, 0.05, INK);
+      } else {
+        for (const ex of [hx + 0.04, hx + 0.2]) limb(ctx, [[ex, hy - 0.06], [ex, hy + (blink ? -0.055 : 0)]], 0.055, INK);
+        limb(ctx, [[hx + 0.08, hy - 0.15], [hx + 0.17, hy - 0.15]], 0.035, '#b0412c');
+      }
+      disc(ctx, hx - 0.04, hy - 0.12, 0.045, '#ff9f80');
+      // 法被の襟
+      limb(ctx, [[p.neck[0] + 0.1, p.neck[1] + 0.03], [p.hip[0] + 0.12, p.hip[1] + 0.22]], 0.045, WHITE);
+    }
+    limb(ctx, [[p.neck[0] + 0.03, p.neck[1] - 0.04], p.elbow, p.hand], 0.13 + g, c(INDIGO));
+    disc(ctx, ...p.hand, 0.085 + g / 2, c(SKIN));
+  }
+}
+
+const TRAY_H = 0.105;
+/** 手の上に積んだせいろ。lean は一番下から10枚目までの、横へのずれ（マス）。 */
+export function drawStack(ctx, [x, y], count, lean) {
+  const at = (i) => x + lean * (i / 10) ** 1.5;
+  const h = count * TRAY_H;
+  if (!count) return;
+  for (const [grow, color] of [[0.1, CREAM], [0.05, INK]]) {
+    ctx.fillStyle = color;
+    for (let i = 0; i < count; i++) ctx.fillRect(at(i) - 0.33 - grow, y + 0.07 + i * TRAY_H - grow, 0.66 + grow * 2, TRAY_H + grow * 2);
+  }
+  for (let i = 0; i < count; i++) {
+    const [cx, cy] = [at(i), y + 0.07 + i * TRAY_H];
+    ctx.fillStyle = i % 10 === 9 ? '#ffc531' : LACQUER;      // 10枚ごとに金の段
+    ctx.fillRect(cx - 0.33, cy, 0.66, TRAY_H - 0.015);
+    ctx.fillStyle = SOBA;
+    ctx.fillRect(cx - 0.27, cy + TRAY_H * 0.5, 0.54, TRAY_H * 0.36);
+  }
+  mound(ctx, at(count - 1), y + 0.07 + h - 0.02, 0.62);
+}
+
+function mound(ctx, x, y, w) {
+  ctx.fillStyle = INK;
+  ctx.beginPath();
+  ctx.ellipse(x, y, w / 2, 0.2, 0, 0, Math.PI);
+  ctx.fill();
+  ctx.fillStyle = '#cdb08d';
+  ctx.beginPath();
+  ctx.ellipse(x, y, w / 2 - 0.05, 0.15, 0, 0, Math.PI);
+  ctx.fill();
+  ctx.strokeStyle = '#94765a';
+  ctx.lineWidth = 0.022;
+  for (const k of [0.45, 0.75]) {
+    ctx.beginPath();
+    ctx.ellipse(x, y, (w / 2 - 0.05) * k, 0.15 * k, 0, 0, Math.PI);
+    ctx.stroke();
+  }
+  ctx.fillStyle = NORI;
+  for (const [dx, dy] of [[-0.09, 0.1], [0.02, 0.12], [0.1, 0.08], [-0.02, 0.06]]) ctx.fillRect(x + dx, y + dy, 0.07, 0.025);
+}
+
+/** 路地に浮いている、1枚のせいろ。 */
+export function drawTray(ctx, x, y, size = 1) {
+  ctx.save();
+  ctx.translate(x, y);
+  ctx.scale(size, size);
+  ctx.fillStyle = CREAM;
+  ctx.fillRect(-0.4, -0.27, 0.8, 0.29);
+  ctx.beginPath();
+  ctx.ellipse(0, 0, 0.36, 0.25, 0, 0, Math.PI);
+  ctx.fill();
+  ctx.fillStyle = INK;
+  ctx.fillRect(-0.365, -0.235, 0.73, 0.22);
+  ctx.fillStyle = LACQUER;
+  ctx.fillRect(-0.33, -0.2, 0.66, 0.15);
+  ctx.fillStyle = '#e06a45';
+  ctx.fillRect(-0.33, -0.09, 0.66, 0.04);
+  mound(ctx, 0, -0.03, 0.64);
+  ctx.restore();
+}
+
+/** カラス。くちばしが進む向き。 */
+export function drawCrow(ctx, x, y, dir, time) {
+  const flap = Math.sin(time * 14);
+  ctx.save();
+  ctx.translate(x, y + flap * 0.03);
+  ctx.scale(dir, 1);
+  for (const [g, only] of [[0.14, CREAM], [0, null]]) {
+    const c = (color) => only ?? color;
+    limb(ctx, [[-0.3, 0.02], [-0.5, 0.08]], 0.16 + g, c('#262244'));
+    ctx.fillStyle = c('#262244');
+    ctx.beginPath();
+    ctx.ellipse(0, 0, 0.34 + g / 2, 0.23 + g / 2, 0, 0, Math.PI * 2);
+    ctx.fill();
+    disc(ctx, 0.28, 0.13, 0.17 + g / 2, c('#262244'));
+    ctx.lineJoin = 'round';
+    limb(ctx, [[0.42, 0.13], [0.56, 0.08]], 0.11 + g, c('#ffb020'));
+    limb(ctx, [[-0.02, 0.06], [-0.16, 0.06 + flap * 0.36], [-0.32, 0.04 + flap * 0.44]], 0.17 + g, c('#4b4580'));
+  }
+  disc(ctx, 0.33, 0.17, 0.055, WHITE);
+  disc(ctx, 0.35, 0.17, 0.03, '#e2402b');
+  limb(ctx, [[0.24, 0.27], [0.4, 0.22]], 0.035, '#262244');
+  ctx.restore();
+}
