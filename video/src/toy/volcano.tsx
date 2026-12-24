@@ -20,6 +20,8 @@ export const Plume: React.FC<{ at: V3; t: number; q: number; h?: number; w?: num
   return <><primitive object={m} />{glow > 0 && q > 0 ? <Halo p={[at[0], at[1] + h * 0.04, at[2]]} s={w * 3.4 * (0.9 + 0.12 * Math.sin(t * 31))} c="#FF8A3A" o={0.85 * glow * clamp01(q * 3)} /> : null}</>;
 };
 /** 富士山。高さ約5.4。横腹（南東側）に宝永の火口がある。 */
+/** 富士山の高さ（中心からの距離 r=0.72〜13）。 */
+export const fujiY = (r: number) => 5.5 * Math.max(0, 1 - (r - 0.72) / 12.3) ** 2.5;
 export const HOEI: V3 = [2.35, 3.55, 1.7];
 export const Fuji: React.FC<{ p?: V3; s?: number; t: number; q?: number; snow?: number; hole?: boolean; plume?: Partial<React.ComponentProps<typeof Plume>>; low?: string; mid?: string }> = ({ p, s = 1, t, q = 0, snow = 1, hole = true, plume, low = "#6FA36A", mid = "#5F7FA8" }) => {
   const g = useMemo(() => {

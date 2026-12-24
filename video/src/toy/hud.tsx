@@ -26,8 +26,8 @@ export const Clock: React.FC<{ face: ClockFace; top: number }> = ({ face: { labe
   );
 };
 /** 横に伸びる目盛り（気圧・水位など）。 */
-export const Gauge: React.FC<{ label: string; k: number; value: string; o: number; top?: number; color?: string }> = ({ label, k, value, o, top = 560, color = "#7FE9FF" }) => (
-  <div style={{ position: "absolute", left: 64, top, width: 500, opacity: o }}>
+export const Gauge: React.FC<{ label: string; k: number; value: string; o: number; top?: number; color?: string; w?: number }> = ({ label, k, value, o, top = 560, color = "#7FE9FF", w = 500 }) => (
+  <div style={{ position: "absolute", left: 64, top, width: w, opacity: o }}>
     <div style={{ ...base, fontSize: 36, display: "flex", justifyContent: "space-between", alignItems: "baseline" }}><span>{label}</span><span style={{ fontSize: 60, color, fontVariantNumeric: "tabular-nums" }}>{value}</span></div>
     <div style={{ height: 26, borderRadius: 13, background: "rgba(10,18,52,.75)", border: "3px solid #fff", overflow: "hidden", marginTop: 4 }}><div style={{ height: "100%", width: `${100 * k}%`, background: color }} /></div>
   </div>

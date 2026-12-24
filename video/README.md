@@ -146,6 +146,7 @@ npm run short -- sleep    # ずっと眠らなかったら
 - 立体・木星: イオの距離・火山は [NASA](https://science.nasa.gov/jupiter/jupiter-moons/io/facts/)、噴煙の高さと放射線は [Wikipedia](https://en.wikipedia.org/wiki/Io_(moon))。見かけの大きさ21度（月の約41倍）・明るさ約6800倍・1.54日で1周・日食約2時間・潮の力約2万5900倍は、木星を月の平均距離に置いた自前の計算
 - 巨大隕石: [NSF（穴の大きさ・地震）](https://www.nsf.gov/science-matters/moment-changed-world) / [Smithsonian（熱・津波）](https://www.smithsonianmag.com/science-nature/what-happened-seconds-hours-weeks-after-dino-killing-asteroid-hit-earth-180960032/) / [Nature Geoscience（ちりと光合成）](https://www.nature.com/articles/s41561-023-01290-4) / [Nature（DARTの効果）](https://www.nature.com/articles/s41586-023-05878-z.pdf) / [ESA（Heraの到着）](https://www.esa.int/Space_Safety/Hera/ESA_s_Hera_targets_early_arrival_at_Didymos_asteroids) / [NASA（見つかった小惑星の数）](https://science.nasa.gov/science-research/planetary-science/planetary-defense/near-earth-asteroids) / [ALLFED（日光に頼らない食べ物）](https://allfed.info/resilient-foods)。富士山の約2.6倍・東京〜大阪20秒・重さ約30万倍・体当たり約100万回分・月の距離から約5時間は、直径10km・秒速20kmとしたこちらの計算
 - 無人島（検索結果の要約で確認）: [CBS（33日間の3人）](https://www.cbsnews.com/amp/news/anguilla-cay-bahamas-us-coast-guard-rescue) / [NPR（HELPの3人）](https://www.npr.org/2024/04/12/1244265417/men-rescued-island-leaves-coast-guard) / [国土地理院（島の数）](https://www.gsi.go.jp/kihonjohochousa/pressrelease20230228.html) / [NOAA（海水）](https://oceanservice.noaa.gov/facts/drinksw.html) / [CDC（ふっとう1分）](https://www.cdc.gov/water-emergency/about/) / [CDC（シガテラ）](https://wwwnc.cdc.gov/travel/page/fish-poisoning-ciguatera-scombroid) / [World History（セルカーク）](https://www.worldhistory.org/Alexander_Selkirk/) / [StatPearls（急に食べる危険）](https://ncbi.nlm.nih.gov/books/NBK564513) / [政府広報（118番）](https://www.gov-online.go.jp/article/201608/entry-9827.html)。97%・10リットル・ヤシの実10個・ごま粒の比較は自分の計算
+- 富士山のくわしい版（検索結果の要約で確認）: [山梨県（5600年で180回以上）](https://www.pref.yamanashi.jp/kazan/2025kazanbousai.html) / [気象庁（警戒レベルと前ぶれ）](https://www.data.jma.go.jp/vois/data/filing/level_kijunn/314_level_kaisetsu.pdf) / [静岡県（ハザードマップ）](https://www.pref.shizuoka.jp/bosaikinkyu/sonae/kazanfunka/fujisankazan/1030190.html) / [気象庁（火砕流・溶岩）](https://www.jma.go.jp/jma/kishou/know/kazan/volsaigai/saigai.html) / [国交省（青木ヶ原・西湖・精進湖）](https://www.mlit.go.jp/tagengo-db/en/R2-00069.html) / [内閣府（30cm以上は避難）](https://www.bousai.go.jp/kazan/shiryo/pdf/gaiyou.pdf) / [内閣府（灰の量）](https://www.bousai.go.jp/kazan/shutokenkouhai/pdf/kentokai2kai/shiryo2-4.pdf) / [内閣府（須走村）](https://www.bousai.go.jp/kyoiku/kyokun/kyoukunnokeishou/rep/1707_houei_fujisan_funka/pdf/1707-houei-fujisanFUNKA_12_sheet.pdf)。1m四方・30cmの重さ（300kg以上＝お相撲さん約2人分）は自分たちの計算
 
 ## 横型の長い動画（3〜5分）
 
@@ -155,6 +156,7 @@ npm run short -- sleep    # ずっと眠らなかったら
 | --- | --- | --- | --- |
 | もしも巨大隕石が地球に向かってきたら？ | `stories/long-meteor.json` | `make_long.sh Meteor meteor` | 約3分52秒 |
 | もしも無人島に1人で流されたら？ | `stories/long-island.json` | `make_long.sh Castaway island` | 約3分24秒 |
+| もしも富士山が噴火したら？（ショートのくわしい版） | `stories/long-fuji.json` | `make_long.sh Eruption fuji` | 約4分46秒 |
 
 ```bash
 .venv/bin/python tools/narrate.py --script stories/long-meteor.json --out public/meteor  # 音声と timeline.json
