@@ -118,10 +118,10 @@ def dim(im,n,t,p,h,a,b,label,side,ticks=0,tick_t=0):
     """建物にくっつく寸法線。"""
     if not a<=t<b: return
     g=ease(t-a,1.0); x0,y0,_=P2(n,t,p); x1,y1,_=P2(n,t,(p[0],p[1],p[2]+h*g)); ov=Image.new("RGBA",(OW*2,OH*2)); d=ImageDraw.Draw(ov); q=lambda *v:[c*2 for c in v]; al=int(255*min(1,(b-t)/0.15))
-    for col,w in(((8,10,16,int(al*0.45)),22),((*AMB,al),9)):
+    for col,w in(((8,10,16,int(al*0.5)),30),((255,255,255,al),14)):
         d.line(q(x0,y0,x1,y1),fill=col,width=w); d.line(q(x0-24,y0,x0+24,y0),fill=col,width=w); d.line(q(x1-24,y1,x1+24,y1),fill=col,width=w)
         for k in range(1,ticks):
-            if t>tick_t+k*0.07: xa,ya,_=P2(n,t,(p[0],p[1],p[2]+h*k/ticks)); d.line(q(xa,ya,xa+side*34,ya),fill=col if w<20 else (8,10,16,60),width=max(5,w-3))
+            if t>tick_t+k*0.07: xa,ya,_=P2(n,t,(p[0],p[1],p[2]+h*k/ticks)); d.line(q(xa,ya,xa+side*34,ya),fill=col if w<20 else (8,10,16,60),width=max(8,w-5))
     im.alpha_composite(ov.resize((OW,OH),Image.LANCZOS)); num=f"{h*g:.0f}m"; o=text_img([(num,(255,255,255))],GO,104,sh=14); put(im,o,x1+side*(o.width/2-20),(y0+y1)/2-90,al/255)
 TRI=None
 def edges(im,n,t,z,al):
@@ -146,7 +146,7 @@ def overlay(im,n,t,z):
         k=ease(t-a,0.4)*min(1,(12.3-t)/0.2); put(im,text_img([("角川武蔵野",(255,255,255))],MI,138,6,18),OW/2,150+20*(1-k),k); put(im,text_img([("ミュージアム",(255,255,255))],MI,138,0,18),OW/2,310+20*(1-k),k)
         k=ease(t-a-0.5,0.4)*min(1,(12.3-t)/0.2); put(im,text_img([("埼玉県 所沢市 ｜ 2020年開館",AMB)],GO,42,3),OW/2,492,k)
     if n=="C1": k=ease(t-12.9,0.35)*min(1,(15.65-t)/0.15); put(im,text_img([("設計",AMB)],GO,46,8),OW/2,170,k); put(im,text_img([("隈 研吾",(255,255,255))],MI,150,8,18),OW/2,235+20*(1-k),k)
-    if n=="C2": dim(im,n,t,(8.6,-31.5,0),36,16.5,20.5,"36m",1,10,18.55)
+    if n=="C2": dim(im,n,t,(5.5,-28.4,0),36,16.5,20.5,"36m",1,10,18.55)
     if n in("D1","D2"):
         c=int(61*min(1,max(0,(t-20.75)/3.6))); 
         if n=="D1": big(im,t,20.75,25.15,str(c),"枚","の三角形でできている")

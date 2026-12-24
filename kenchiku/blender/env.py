@@ -1,5 +1,5 @@
 """建物のまわり：水盤・白い広場・隣の白い建物・神社・木・街・空。"""
-import math, random
+import math, os, random
 import numpy as np
 from lib import *
 
@@ -67,7 +67,9 @@ def forest(places,seed=1,h=(7,11),n=2600,kinds=4):
         c=bpy.data.collections.new(f"tree{seed}{k}"); tree_mesh(rng,leaf,bark,8.0,c,n); protos.append(c)
     for x,y in places:
         e=bpy.data.objects.new("t",None); e.instance_type="COLLECTION"; e.instance_collection=rng.choice(protos)
-        s=rng.uniform(*h)/8.0; e.location=(x,y,0); e.rotation_euler[2]=rng.random()*6.28; e.scale=(s,s,s*rng.uniform(0.9,1.15)); link(e)
+        s=rng.uniform(*h)/8.0; e.location=(x,y,0); e.rotation_euler[2]=rng.random()*6.28; e.scale=(s,s,s*rng.uniform(0.9,1.15))
+        if 24<x<58 and -104<y<-60 and not os.environ.get("KEEPTREES"): continue   # カメラの通り道をふさぐ木は置かない（乱数の順番は保つ）
+        link(e)
 
 def white_building(night=False):
     """隣の白い建物：ジグザグの白い帯が重なる。"""
@@ -101,7 +103,7 @@ def shrine():
     F=[(6,9,5,4),(7,4,5,8),(0,1,4),(2,3,5),(0,4,6),(1,7,4)]
     o=mesh_obj("shrine",V,F,plain("dglass",(0.03,0.045,0.055),0.08,spec=1.0)); o.location=(-78,34,0); o.rotation_euler[2]=0.7
 
-def town(seed=2,night=False):
+def town(seed=2,night=False,hole=(10,0,150,125)):
     rng=random.Random(seed); walls=Boxes(); roofsV=[]; roofsF=[]; rc=[]; trees=[]
     def house(x,y):
         w,d,h=rng.uniform(7,11),rng.uniform(7,10),rng.uniform(5,7); a=rng.choice((0,0.08,-0.06))+0.3
@@ -111,7 +113,7 @@ def town(seed=2,night=False):
     for i in range(-46,47):
         for j in range(-20,47):
             x,y=i*14+rng.uniform(-2,2),j*14+rng.uniform(-2,2)
-            if (x-10)**2/150**2+(y-0)**2/125**2<1 or rng.random()<0.12: continue
+            if (x-hole[0])**2/hole[2]**2+(y-hole[1])**2/hole[3]**2<1 or rng.random()<0.12: continue
             if rng.random()<0.022: h=rng.uniform(10,24); walls.add((x,y,h/2),(rng.uniform(12,24),12,h),rot=0.3,col=(rng.uniform(0.1,0.9),rng.random(),0,1)); continue
             if rng.random()<0.16: trees.append((x,y)); continue
             house(x,y); 
