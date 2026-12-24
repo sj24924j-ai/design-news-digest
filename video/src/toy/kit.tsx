@@ -121,7 +121,7 @@ const Limb: React.FC<{ a: V3; b: V3; r: number; c: string; bend: V3; len: number
 };
 export type Look = { skin: string; hair: string; top: string; top2: string; pants: string; shoe: string; long?: boolean; cap?: string };
 /** まるっこい人形。足もとが原点、立って約1.75。 */
-export const Doll: React.FC<{ p: V3; ry?: number; s?: number; look: Look; pose: Pose; t: number; hold?: React.ReactNode }> = ({ p, ry = 0, s = 1, look: k, pose: q, t, hold }) => {
+export const Doll: React.FC<{ p: V3; ry?: number; s?: number; look: Look; pose: Pose; t: number; hold?: React.ReactNode; /** 頭に付けるもの（ひげなど） */ face?: React.ReactNode }> = ({ p, ry = 0, s = 1, look: k, pose: q, t, hold, face }) => {
   const hip = q.hip ?? 0.8, blink = q.eyes !== undefined && q.eyes > 1.1 ? 1 : (t * 0.37) % 1 > 0.965 ? 0.1 : 1, e = (q.eyes ?? 1) * blink, br = Math.sin(t * 2.1) * 0.006;
   return (
     <group position={p} rotation={[0, ry, 0]} scale={s}>
@@ -148,7 +148,7 @@ export const Doll: React.FC<{ p: V3; ry?: number; s?: number; look: Look; pose: 
               <Rod a={[d * 0.07, 0.085 + (q.brow ?? 0) * 0.035, 0.262]} b={[d * 0.142, 0.078 + (q.brow ?? 0) * 0.012, 0.248]} r={0.0085} c={k.hair} />
               <mesh position={[d * 0.165, -0.065, 0.228]} rotation={[0, d * 0.62, 0]} scale={[1, 0.7, 1]}><circleGeometry args={[0.04, 20]} /><meshStandardMaterial color="#F08A7A" transparent opacity={0.5} roughness={1} /></mesh>
             </group>)}
-            <Ball p={[0, -0.04, 0.279]} a={0.021} c={k.skin} rough={0.9} />
+            <Ball p={[0, -0.04, 0.279]} a={0.021} c={k.skin} rough={0.9} />{face}
             {q.mouth === "open" ? <Ball p={[0, -0.118, 0.247]} s={[0.85, 1.1, 0.4]} a={0.042} c="#7A2420" /> : q.mouth === "flat" ? <Rod a={[-0.035, -0.115, 0.258]} b={[0.035, -0.115, 0.258]} r={0.008} c="#7A2420" /> : <mesh position={[0, -0.088, 0.256]} rotation={[0.2, 0, Math.PI]}><torusGeometry args={[0.046, 0.009, 8, 20, Math.PI]} /><Mat c="#7A2420" /></mesh>}
           </group>
         </group>
