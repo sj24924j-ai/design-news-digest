@@ -46,8 +46,8 @@ def warp(n,i,tk,t,Mt,ft):
         while len(_vz)>5: _vz.pop(next(iter(_vz)))
         _vz[n,i]=vdepth(n,Mk,fk,z)
     vz=_vz[n,i]; x,y=XX.copy(),YY.copy()
-    for it in range(6):
-        a,b,_=proj(Mt,ft,unproj(Mk,fk,x,y,rm(vz,x,y,cv2.INTER_NEAREST if it>3 else cv2.INTER_LINEAR))); ex,ey=XX-a,YY-b; x+=np.clip(ex,-60,60); y+=np.clip(ey,-60,60)
+    for it in range(10):
+        a,b,_=proj(Mt,ft,unproj(Mk,fk,x,y,rm(vz,x,y,cv2.INTER_NEAREST if it>7 else cv2.INTER_LINEAR))); ex,ey=XX-a,YY-b; q=0.75 if it<8 else 1.0; x+=np.clip(ex*q,-90,90); y+=np.clip(ey*q,-90,90)
     return x,y,np.hypot(ex,ey),vz
 def frame(n,t):
     kind,t0,t1,kps,mode,_=SHOTS[n]; u=max(0,(t-t0)*kps); i=min(int(u),cams.nkeys(n)-2); s=u-i; Mt,ft=cams.mat(n,t); a,za,va=key(n,i)

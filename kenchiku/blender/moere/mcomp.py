@@ -4,6 +4,11 @@ os.environ.setdefault("KOUT","../keys3"); os.environ.setdefault("PUB","../pub3")
 from shorts import *
 D=(0.56,0.70,0.86)
 C.EXPO.update(day=0.42,under=0.42,spray=0.42,clay=0.30,winter=0.35,sunset=0.55); C.HAZE.clear(); C.HAZE.update({k:(D,4200) for k in("day","spray","under")}); C.HAZE["sunset"]=((0.62,0.40,0.28),3600); C.HAZE["winter"]=((0.66,0.74,0.86),3600)
+def _vd(n,M,f,z):
+    """近くの芝は、葉ではなく地面の奥行きで動かす（葉のこまかい凹凸で計算が乱れるため）。"""
+    if n not in("A1","B1","C1","F1"): return z
+    q=cv2.morphologyEx(z,cv2.MORPH_CLOSE,np.ones((15,9),np.uint8)); q=np.where((q-z<0.5+0.03*z)&(z<30)&(C.YY>H*0.55),q,z); s=cv2.GaussianBlur(q,(0,0),3); return np.where((np.abs(s-q)<0.1*q)&(z<30)&(C.YY>H*0.55),s,z).astype(np.float32)
+C.vdepth=_vd
 def snow(im,t,al):
     r=np.random.default_rng(5); n=170; x=r.random(n)*OW; y=r.random(n)*OH; s=r.uniform(2,8,n); v=60+s*34; ov=Image.new("RGBA",(OW,OH)); d=ImageDraw.Draw(ov)
     for i in range(n): Y=(y[i]+v[i]*t)%(OH+20)-10; X=(x[i]+26*math.sin(t*0.9+i)+t*30)%OW; d.ellipse([X-s[i]/1.3,Y-s[i]/1.3,X+s[i]/1.3,Y+s[i]/1.3],fill=(255,255,255,int((120+12*s[i])*al)))
