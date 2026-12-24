@@ -115,10 +115,10 @@ def P2(n,t,p):
 def big(im,t,a,b,num,unit,sub,y=185):
     if not a<=t<b: return
     k=ease(t-a,0.3)*min(1,(b-t)/0.15); put(im,text_img([(num,(255,255,255)),(unit,AMB)],GO,150,sh=16),OW/2,y+20*(1-k),k); put(im,text_img([(sub,(255,255,255))],GO,46,4),OW/2,y+192,k)
-def dim(im,n,t,p,h,a,b,label,side,ticks=0,tick_t=0):
+def dim(im,n,t,p,h,a,b,label,side,ticks=0,tick_t=0,vh=None):
     """建物にくっつく寸法線。"""
     if not a<=t<b: return
-    g=ease(t-a,1.0); x0,y0,_=P2(n,t,p); x1,y1,_=P2(n,t,(p[0],p[1],p[2]+h*g)); ov=Image.new("RGBA",(OW*2,OH*2)); d=ImageDraw.Draw(ov); q=lambda *v:[c*2 for c in v]; al=int(255*min(1,(b-t)/0.15))
+    g=ease(t-a,1.0); x0,y0,_=P2(n,t,p); x1,y1,_=P2(n,t,(p[0],p[1],p[2]+(vh or h)*g)); ov=Image.new("RGBA",(OW*2,OH*2)); d=ImageDraw.Draw(ov); q=lambda *v:[c*2 for c in v]; al=int(255*min(1,(b-t)/0.15))
     for col,w in(((8,10,16,int(al*0.5)),30),((255,255,255,al),14)):
         d.line(q(x0,y0,x1,y1),fill=col,width=w); d.line(q(x0-24,y0,x0+24,y0),fill=col,width=w); d.line(q(x1-24,y1,x1+24,y1),fill=col,width=w)
         for k in range(1,ticks):

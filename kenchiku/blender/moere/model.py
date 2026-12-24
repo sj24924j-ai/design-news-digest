@@ -119,7 +119,11 @@ def park(kind,kps=None):
         for j in range(-3,4):
             if (i+j)%2==0 and math.hypot(i*9,j*9)<30: B.add((TET[0]+i*9,TET[1]+j*9,0.15),(9,9,0.05))
     B.obj("tplaza",st); a=np.linspace(0,2*math.pi,60,endpoint=False); env.poly("tpl",[(TET[0]+36*math.cos(q),TET[1]+36*math.sin(q)) for q in a],0.12,road)
-    if clay: conifers(places(),5,(8,13),2,500,((0.70,0.68,0.64),(0.76,0.74,0.70)))
+    if clay:   # 模型の木は、小さな円すい
+        rng=random.Random(5); V=[];F=[]
+        for x,y in places():
+            h=rng.uniform(8,13); r=h*0.24; k=len(V); q=rng.random(); V+=[(x+r*math.cos(q+i*math.pi/6),y+r*math.sin(q+i*math.pi/6),0.2) for i in range(12)]+[(x,y,h)]; F+=[(k+i,k+(i+1)%12,k+12) for i in range(12)]
+        mesh_obj("cones",V,F,plain("clay4",(0.76,0.74,0.70),0.75))
     else: conifers(places(),5,(9,15),4,2600,snow=0.8 if kind=="winter" else 0)
     if clay: return
     if kind!="winter":
