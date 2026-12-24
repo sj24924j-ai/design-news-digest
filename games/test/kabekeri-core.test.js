@@ -19,12 +19,14 @@ test('長く押すほど高く飛び、軽いタップでも少しは登る', ()
   assert.ok(tap > 0.3 && tap < mid && mid < full && full < 5, [tap, mid, full].join());
 });
 
-test('壁では、ゆっくりずり落ち、タップで反対の壁へ飛ぶ', () => {
+test('壁では、少しとどまってからゆっくりずり落ち、タップで反対の壁へ飛ぶ', () => {
   const p = new Player(new Course(1, EMPTY));
   cross(p, 99);
   assert.deepEqual([p.mode, p.side, p.x], ['wall', 1, COLS - HALF]);
   const { y } = p;
-  for (let i = 0; i < 60; i++) p.step(false, false);
+  for (let i = 0; i < 29; i++) p.step(false, false);
+  assert.ok(p.y >= y, '着いてすぐは落ちない');
+  for (let i = 0; i < 70; i++) p.step(false, false);
   assert.ok(y - p.y > 0.3 && y - p.y < 1.5);
   p.step(true, true);
   assert.equal(p.combo, 0, '遅い蹴りはジャストにならない');
@@ -127,6 +129,14 @@ test('でたらめに押しても、ビルにめり込まない', () => {
         }
       }
     }
+  }
+});
+
+test('トゲは縦に2マスまで', () => {
+  const course = new Course(7);
+  course.row(2000);
+  for (let x = 0; x < COLS; x++) {
+    assert.ok(!course.rows.map((r) => (r[x] === 'x' ? 'x' : '.')).join('').includes('xxx'), `${x}列目`);
   }
 });
 

@@ -13,6 +13,7 @@ const HOLD_GRAVITY = 26;           // 押し続けている間の、上昇中の
 const RISE_GRAVITY = 62;           // 離したあとの、上昇中の重力
 const FALL_GRAVITY = 45;
 const FALL_MAX = 20;
+const GRIP = 30;                   // 壁に着いてからこの刻みまでは、ずり落ちない（ペンキの壁では効かない）
 const SLIDE = { speed: 2.2, gravity: 12 };
 const PAINT = { speed: 9, gravity: 34 };
 const BUFFER = 14;                 // 壁に着く前のタップを覚えておく長さ（刻み）
@@ -132,7 +133,7 @@ export class Player {
     this.touched++;
     const wet = this.course.cell(Math.floor(this.x), Math.floor(this.y + 0.5)) === 'p';
     const { speed, gravity } = wet ? PAINT : SLIDE;
-    this.vy = this.vy > 0 ? Math.max(0, this.vy - RISE_GRAVITY * STEP) : Math.max(-speed, this.vy - gravity * STEP);
+    this.vy = this.vy > 0 ? Math.max(0, this.vy - RISE_GRAVITY * STEP) : !wet && this.touched <= GRIP ? 0 : Math.max(-speed, this.vy - gravity * STEP);
     this.moveY();
     if (this.mode === 'wall' && !this.blocked(Math.floor(this.x + this.side * (HALF + 0.05)), 0.1, 0.9)) {
       this.mode = 'air';           // 壁が途切れたら、その側へ流れる
@@ -235,7 +236,7 @@ export class Player {
         const c = cells[col];
         if (c === 'x') {
           const left = sideOf(this.course, col, row) < 0 ? col : col + 0.7;
-          if (touches(left, left + 0.3, row + 0.12, row + 0.88)) this.hurt('spike', event);
+          if (touches(left, left + 0.3, row + 0.2, row + 0.8)) this.hurt('spike', event);
         } else if (c === 'v') {
           if (steamAt(row, this.t).power < 0.5) continue;
           const left = sideOf(this.course, col, row) < 0 ? col : col + 1 - STEAM_REACH;
