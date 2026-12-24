@@ -57,7 +57,7 @@ export const TwoCaption: React.FC<{ line: Line | undefined; t: number }> = ({ li
 /** ものを指す名札。 */
 export const Tag: React.FC<{ x: number; y: number; dx?: number; dy?: number; o: number; color?: string; children: React.ReactNode }> = ({ x, y, dx = 0, dy = -110, o, color = "#fff", children }) => (
   <div style={{ position: "absolute", inset: 0, opacity: o }}>
-    <svg width="1080" height="1920" style={{ position: "absolute" }}><line x1={x} y1={y} x2={x + dx} y2={y + dy} stroke={color} strokeWidth="5" /><circle cx={x} cy={y} r="11" fill={color} /></svg>
+    <svg width="1080" height="1920" style={{ position: "absolute", overflow: "visible" }}><line x1={x} y1={y} x2={x + dx} y2={y + dy} stroke={color} strokeWidth="5" /><circle cx={x} cy={y} r="11" fill={color} /></svg>
     <div style={{ position: "absolute", left: x + dx, top: y + dy, transform: "translate(-50%,-50%)", padding: "8px 26px 12px", borderRadius: 18, background: "rgba(10,18,52,.86)", border: `4px solid ${color}`, fontFamily: FONT, fontWeight: 900, fontSize: 42, color: "#fff", whiteSpace: "nowrap" }}>{children}</div>
   </div>
 );

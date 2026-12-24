@@ -1,6 +1,7 @@
 import { ThreeCanvas } from "@remotion/three";
 import { useThree } from "@react-three/fiber";
 import { useLayoutEffect, useMemo } from "react";
+import { useVideoConfig } from "remotion";
 import * as THREE from "three";
 import { RoundedBoxGeometry } from "three/examples/jsm/geometries/RoundedBoxGeometry.js";
 import { rand } from "../shorts/util";
@@ -25,13 +26,13 @@ const Cam: React.FC<{ pos: V3; look: V3; fov: number; roll?: number }> = ({ pos,
   return null;
 };
 /** 1カット分の立体の舞台。 */
-export const Stage: React.FC<{ pos: V3; look: V3; fov?: number; roll?: number; exposure?: number; fog?: [string, number, number]; children: React.ReactNode }> = ({ pos, look, fov = 40, roll, exposure = 1, fog, children }) => (
-  <ThreeCanvas width={1080} height={1920} shadows="soft" gl={{ antialias: true, toneMappingExposure: exposure }} style={{ position: "absolute", inset: 0 }}>
+export const Stage: React.FC<{ pos: V3; look: V3; fov?: number; roll?: number; exposure?: number; fog?: [string, number, number]; children: React.ReactNode }> = ({ pos, look, fov = 40, roll, exposure = 1, fog, children }) => { const { width, height } = useVideoConfig(); return (
+  <ThreeCanvas width={width} height={height} shadows="soft" gl={{ antialias: true, toneMappingExposure: exposure }} style={{ position: "absolute", inset: 0 }}>
     <Cam pos={pos} look={look} fov={fov} roll={roll} />
     {fog ? <fog attach="fog" args={fog} /> : null}
     {children}
   </ThreeCanvas>
-);
+); };
 
 export const Mat: React.FC<{ c: string; rough?: number; metal?: number; glow?: string; gi?: number; flat?: boolean; o?: number }> = ({ c, rough = 0.78, metal = 0, glow, gi = 1, flat, o = 1 }) => (
   <meshStandardMaterial color={c} roughness={rough} metalness={metal} emissive={glow ?? "#000"} emissiveIntensity={glow ? gi : 0} flatShading={flat} transparent={o < 1} opacity={o} />
@@ -193,13 +194,13 @@ export const Pines: React.FC<{ at: [number, number, number][]; c?: string; y?: n
 };
 
 /** 立体の点が、画面のどこ(px)に映るか。名札を付けるのに使う。 */
-export const project = (cam: { pos: V3; look: V3; fov: number }, pt: V3): [number, number] => {
-  const c = new THREE.PerspectiveCamera(cam.fov, 1080 / 1920, 0.05, 900);
+export const project = (cam: { pos: V3; look: V3; fov: number }, pt: V3, [w, h]: [number, number] = [1080, 1920]): [number, number] => {
+  const c = new THREE.PerspectiveCamera(cam.fov, w / h, 0.05, 900);
   c.position.set(...cam.pos);
   c.lookAt(...cam.look);
   c.updateMatrixWorld();
   const q = v(pt).project(c);
-  return [540 + q.x * 540, 960 - q.y * 960];
+  return [w / 2 + (q.x * w) / 2, h / 2 - (q.y * h) / 2];
 };
 /** 立っている姿勢。 */
 export const stand = (t: number, k = 0): Pose => ({ hip: 0.89, lh: [0.36, 0.84 + Math.sin(t * 1.6 + k) * 0.01, 0.06], rh: [-0.36, 0.84, 0.06], lf: [0.12, 0.06, 0], rf: [-0.12, 0.06, 0], turn: Math.sin(t * 0.8 + k) * 0.3, tilt: Math.sin(t * 1.1 + k) * 0.05, mouth: "smile" });

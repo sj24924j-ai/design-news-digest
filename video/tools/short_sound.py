@@ -149,12 +149,22 @@ def main() -> None:
     for si, s in enumerate(scenes):
         a, b = max(0.0, s["start"] - 0.6), min(total, s["end"] + 0.6)
         t = tt(b - a)
-        for k, m in enumerate(s["chord"]):
-            for side in (-1, 1):
-                f = hz(m) * (1 + side * 0.0025)
-                x = sum(np.sin(2 * np.pi * f * h * t + h * k) / h**1.7 for h in range(1, 7))
-                x *= env(len(t), 1.0, 1.0) * (1 + 0.25 * np.sin(2 * np.pi * (0.11 + 0.03 * k) * t + k))
-                put(music, x, a, 0.05 if k else 0.09, side * 0.7)
+        # prog があれば和音を順に替える（長い動画で同じ響きが続かないように）。無ければ chord を鳴らし続ける
+        chords = s.get("prog") or [s["chord"]]
+        count = max(1, round((b - a) / 5.6)) if len(chords) > 1 else 1
+        step = (b - a) / count
+        for ci in range(count):
+            t = tt(step + (1.0 if count > 1 else 0.0))
+            for k, m in enumerate(chords[ci % len(chords)]):
+                for side in (-1, 1):
+                    f = hz(m) * (1 + side * 0.0025)
+                    x = sum(np.sin(2 * np.pi * f * h * t + h * k) / h**1.7 for h in range(1, 7))
+                    x *= env(len(t), 1.0, 1.0) * (1 + 0.25 * np.sin(2 * np.pi * (0.11 + 0.03 * k) * t + k))
+                    put(music, x, a + ci * step, 0.05 if k else 0.09, side * 0.7)
+            if s.get("arp"):  # 和音の音を1つずつ、鈴で静かにたどる
+                notes = chords[ci % len(chords)][1:]
+                for j in range(int(step / s["arp"])):
+                    put(music, bell(hz(notes[j % len(notes)] + 12)), a + ci * step + j * s["arp"], 0.045, (-1) ** j * 0.5)
         if s.get("pulse"):
             q = s["start"]
             while q < s["end"] - 0.4:

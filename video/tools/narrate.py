@@ -123,8 +123,9 @@ def main() -> None:
     scenes_out = []
     for si, scene in enumerate(script["scenes"]):
         if si > 0:
-            chunks.append(np.zeros(int(scene_gap * SR)))
-            t += scene_gap
+            gap = float(scene.get("gap", scene_gap))  # 章の変わり目だけ長くできる
+            chunks.append(np.zeros(int(gap * SR)))
+            t += gap
         scene_start = t
         lines_out = []
         for li, line in enumerate(scene["lines"]):
