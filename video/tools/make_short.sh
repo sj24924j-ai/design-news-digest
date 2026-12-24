@@ -1,8 +1,9 @@
 #!/bin/sh
 # 「もしも」ショートを1本作る。使い方: npm run short -- spin
 set -eu
-name=${1:?"space3d / ring3d / deep3d / giant3d / ice3d / blackout3d / hole3d / friction3d / gravity3d / oxygen3d / oxygen / tiny / insect / dino / mars / hole / ocean / sleep / spin / human / sun / moon のどれかを指定してください"}
+name=${1:?"invisible3d / cube3d / fuji3d / light3d / jupiter3d / space3d / ring3d / deep3d / giant3d / ice3d / blackout3d / hole3d / friction3d / gravity3d / oxygen3d / oxygen / tiny / insect / dino / mars / hole / ocean / sleep / spin / human / sun / moon のどれかを指定してください"}
 case $name in
+  invisible3d) id=Invisible3D ;; cube3d) id=Cube3D ;; fuji3d) id=Fuji3D ;; light3d) id=Light3D ;; jupiter3d) id=Jupiter3D ;;
   space3d) id=Space3D ;; ring3d) id=Ring3D ;; deep3d) id=Deep3D ;; giant3d) id=Giant3D ;; ice3d) id=Ice3D ;;
   blackout3d) id=Blackout3D ;; hole3d) id=Hole3D ;; friction3d) id=Friction3D ;; gravity3d) id=Gravity3D ;; oxygen3d) id=Oxygen3D ;; oxygen) id=WhatIfOxygen ;; tiny) id=WhatIfTiny ;; insect) id=WhatIfInsect ;; dino) id=WhatIfDino ;; mars) id=WhatIfMars ;;
   hole) id=WhatIfHole ;; ocean) id=WhatIfOcean ;; sleep) id=WhatIfSleep ;;

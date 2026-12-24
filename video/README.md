@@ -82,6 +82,11 @@ npm run short -- giant3d    # 立体版（体が10倍に巨大化したら）
 npm run short -- deep3d     # 立体版（深海のいちばん底まで沈んだら）
 npm run short -- ring3d     # 立体版（地球に土星のような輪があったら）
 npm run short -- space3d    # 立体版（宇宙服なしで宇宙に出たら）
+npm run short -- invisible3d # 立体版（透明人間になれたら）
+npm run short -- cube3d     # 立体版（地球が四角かったら）
+npm run short -- fuji3d     # 立体版（富士山が噴火したら）
+npm run short -- light3d    # 立体版（光の速さで走れたら）
+npm run short -- jupiter3d  # 立体版（月の場所に木星があったら）
 npm run short -- tiny     # 体が1センチに縮んだら
 npm run short -- insect   # 虫が全部消えたら
 npm run short -- dino     # 恐竜が絶滅しなかったら
@@ -98,6 +103,9 @@ npm run short -- sleep    # ずっと眠らなかったら
 - 立体版: `src/shorts/oxygen3d/` がカット割り、`src/toy/` が部品（`kit.tsx` 人形・犬・木・空・カメラ、`camp.tsx` 湖のキャンプ場、`sky.tsx` 旅客機・雲・オゾン層、`hud.tsx` 時計・場所・二段の字幕・名札）。行の `sub` は理由をそえる小さな字幕です
 - 立体版の新しい動画は `src/toy/Toy.tsx` に「カットの一覧・時計・題名を縮める秒」を渡して作る。各動画の `index.tsx` がカット割り、`world.tsx` が舞台。町の部品（車・家・店・ビル・木・街灯・空）は `src/toy/town.tsx` にある。小さな字幕は台本の `sub` に書く
 - 海と南極の部品（波・ペンギン・氷の崖・ゴムボート・クジラ・カモメ・ヤシ）は `src/toy/sea.tsx`、地球儀の上の都市の位置と向きは `src/toy/globe.ts`。潜水艇と深海の生き物は `deep3d/world.tsx`、輪の見え方と影は `ring3d/ring.tsx`（緯度と時刻から計算）、宇宙ステーションと宇宙服は `space3d/world.tsx`
+- 透ける体・部屋・食卓・かさ・雨や灰は `src/toy/props.tsx`、四角い地球（丸い地球への変形つき）は `src/toy/cube.tsx`、富士山と噴煙は `src/toy/volcano.tsx`、木星と「見かけの角度から空に置く」計算は `src/toy/jupiter.tsx`
+- 台本を書いたら `.venv/bin/python tools/readings.py whatif-<名前>` で読み上げのカナを確かめる（「はちじゅっさい」が「ワチジュッサイ」になるような読み間違いを見つける）
+- 立体の場面で面に細かい網目が出たら、2つの面がぴったり重なっている。少しずらす。`Stars` の size は画素の大きさ（ふつう 4）
 - 素材: `tools/space_textures.py` が月面と天の川を生成します。地球は npm の three-globe に入っている NASA の画像です
 - 音: `tools/short_sound.py`（月だけ `tools/moon_sound.py`）。声がまわりの音に埋もれないよう、自動で下げます
 - 新しい題材を足すとき: 台本と `src/shorts/<名前>/scenes.tsx` を作り、`src/shorts/Root.tsx` と `tools/make_short.sh` に追加します
@@ -131,6 +139,11 @@ npm run short -- sleep    # ずっと眠らなかったら
 - 立体・深海: 光は [NOAA](https://oceanservice.noaa.gov/facts/light_travel.html)、332mは [Guinness](https://www.guinnessworldrecords.com/news/2014/9/ahmed-gabr-breaks-record-for-deepest-scuba-dive-at-more-than-1000-feet-60537.html)、8,336mの魚は [ロンドン自然史博物館](https://nhm.ac.uk/discover/news/2023/april/deepest-ever-fish-filmed-depth-8336-metres.html)、ヨコエビは [JAMSTEC](https://www.jamstec.go.jp/j/about/press_release/archive/1998/19980729.pdf)、プラスチックは [CNN](https://www.cnn.co.jp/fringe/35136886.html)、人数は [Wikipedia](https://en.wikipedia.org/wiki/List_of_people_who_descended_to_Challenger_Deep)（2022年まで。その後は増えている可能性がある）、発泡スチロールのカップは [Live Science](https://www.livescience.com/62782-styrofoam-cups-deep-sea-shrunkencupoff.html)。1平方センチに約1トンは自前の計算
 - 立体・地球の輪: 緯度ごとの見え方と、氷が消えて岩が残ることは [Live Science](https://www.livescience.com/what-if-earth-had-rings.html)、厚さ約10mは [NASA](https://science.nasa.gov/mission/cassini/science/rings/)、4億6600万年前の輪は [Monash 大学](https://www.monash.edu/science/news-events/news/2024/earth-may-have-had-a-ring-system-466-million-years-ago)（仮説）。アーチの高さ・冬至の影・日ざし3割・秒速5〜7キロ・満月より明るいことは、土星の輪を地球の大きさに縮めた自前の計算
 - 立体・宇宙服なし: 10〜15秒で気を失う・爆発しないことは [Live Science](https://www.livescience.com/human-body-no-spacesuit)、息を止める危険は [Scientific American](https://www.scientificamerican.com/article/survival-in-space-unprotected-possible/)、日焼けは [Harvard](https://sites.harvard.edu/sitn//flash/2013/space-human-body)、約90秒は [Wikipedia](https://en.wikipedia.org/wiki/Space_exposure)、1966年の事故は [Guinness](https://guinnessworldrecords.com/world-records/447311-highest-equivalent-altitude-exposure-survived)（1965年とする資料もある）
+- 立体・透明人間: 透明だと見えないことは [Atlas Obscura](https://atlasobscura.com/articles/the-problem-with-invisibility-is-the-blindness)、グラスフロッグが寝ている間に赤血球の約9割を肝臓へしまうことは [Duke](https://pratt.duke.edu/news/glassfrogs-hide-red-blood-cells-their-liver-become-transparent/) と [NPR](https://www.npr.org/2022/12/26/1145523973/glassfrog-hides-its-blood-glass-frogs)、マウスの皮ふ（2024年、人では未確認）は [Stanford](https://news.stanford.edu/stories/2024/09/using-a-common-food-dye-researchers-made-mouse-skin-transparent)
+- 立体・四角い地球: 6つの海・分かれた空気・せまい岸辺は [arXiv 1206.3857](https://arxiv.org/pdf/1206.3857) と [Gizmodo](https://gizmodo.com/how-gravity-would-be-different-if-the-world-were-a-cube-1492018223)、丸くなる大きさは [Sky at Night](https://www.skyatnightmagazine.com/space-science/potato-radius)。角の高さ約3760km・重力0.64倍・ふちの坂45度は、地球と同じ体積の立方体（1辺約1万270km）で数えた自前の計算
+- 立体・富士山: 電車・車・停電の目安は [内閣府の報告（国交省掲載）](https://www.mlit.go.jp/mizukokudo/sewerage/content/001574779.pdf) と [東京都の資料](https://www.bousai.metro.tokyo.lg.jp/_res/projects/default_project/_page_/001/030/932/0325_05.pdf)、約3時間・2週間・都心約10cmは [SoftBank News](https://www.softbank.jp/sbnews/entry/20240925_02)、1707年の16日間は [国立公文書館](https://www.archives.go.jp/exhibition/digital/tenkataihen/earthquake/contents/21/index.html)、目は洗い流すことは [熊本県](https://www.pref.kumamoto.jp/soshiki/44/5022.html)。風が東へ吹いた場合の想定で、必ずそうなるという意味ではない
+- 立体・光の速さ: 空気との衝突は [xkcd](https://what-if.xkcd.com/1/)、星が前に集まることは [PopSci](https://www.popsci.com/science/lightspeed-human-body/)、宇宙ステーションの時計は [Space.com](https://www.space.com/33411-astronaut-scott-kelly-relativity-twin-brother-ages.html)。光の99.99%での時間の遅れ約70倍・1秒に約7.5周・プロキシマまで約22日・体重65kgのエネルギーは自前の計算
+- 立体・木星: イオの距離・火山は [NASA](https://science.nasa.gov/jupiter/jupiter-moons/io/facts/)、噴煙の高さと放射線は [Wikipedia](https://en.wikipedia.org/wiki/Io_(moon))。見かけの大きさ21度（月の約41倍）・明るさ約6800倍・1.54日で1周・日食約2時間・潮の力約2万5900倍は、木星を月の平均距離に置いた自前の計算
 
 ## YouTube のアイコンとバナー
 
