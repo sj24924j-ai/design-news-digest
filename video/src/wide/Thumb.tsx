@@ -1,0 +1,62 @@
+import { AbsoluteFill } from "remotion";
+import { FONT } from "../shorts/moon/hud";
+import { useTextures } from "../shorts/moon/globe";
+import { Sp } from "../shorts/jupiter3d/world";
+import { Earth } from "../shorts/moon/globe";
+import { EARTH_TEX, facing } from "../toy/globe";
+import { Shore } from "../toy/isle";
+import { Doll, Halo, Stage, mixV, stand, type V3 } from "../toy/kit";
+import { Rock } from "../toy/rock";
+import { Palm } from "../toy/sea";
+import { HERO } from "./island/world";
+import { PAPA } from "../shorts/gravity3d/world";
+import { Daylight } from "../toy/town";
+import { Fuji } from "../toy/volcano";
+
+const line: React.CSSProperties = { fontFamily: FONT, fontWeight: 900, whiteSpace: "pre", lineHeight: 1.12, color: "#fff", WebkitTextStroke: "22px #0A1030", paintOrder: "stroke fill", filter: "drop-shadow(0 8px 14px rgba(0,0,0,.6))" };
+/** サムネイル（1280×720）。右下は再生時間が重なるので空けておく。 */
+export const MeteorThumb: React.FC = () => {
+  const tex = useTextures([...EARTH_TEX]), m: V3 = [2.75, 0.55, 1], b: V3 = [8.2, 4.4, -3];
+  return tex ? (
+    <AbsoluteFill style={{ background: "#040818" }}>
+      <Stage pos={[0, 0, 8]} look={[0, 0, 0]} fov={40}>
+        <Sp sun={[-6, 5, 7]}>
+          <Earth tex={tex} pos={[-3.3, -1.5, -1.5]} r={2.5} tilt={0} spin={facing(138)} drift={0.2} sun={[-0.3, 0.5, 0.8]} bright={1.3} />
+          <Halo p={[-3.3, -1.5, -3]} s={8} c="#4C9BFF" o={0.4} />
+          {Array.from({ length: 26 }, (_, i) => <Halo key={i} p={mixV(m, b, i / 26)} s={5.2 * (1 - i / 60)} c={i < 2 ? "#FFC060" : i < 9 ? "#FF8A2C" : "#FF4A1E"} o={0.5 * (1 - i / 34)} />)}
+          <Rock p={m} r={1.45} rot={[0.1, 2.1, 0.3]} c="#A08C78" />
+        </Sp>
+      </Stage>
+      <AbsoluteFill style={{ background: "linear-gradient(0deg, rgba(4,8,24,.75), rgba(4,8,24,0) 55%)" }} />
+      <div style={{ ...line, position: "absolute", left: 44, top: 34, fontSize: 74 }}>もしも<span style={{ color: "#FFD23A" }}>巨大隕石</span>が来たら？</div>
+      <div style={{ ...line, position: "absolute", left: 40, bottom: 36, fontSize: 168 }}>人類は<br /><span style={{ color: "#FFD23A" }}>止められる？</span></div>
+    </AbsoluteFill>
+  ) : null;
+};
+export const CastawayThumb: React.FC = () => (
+  <AbsoluteFill style={{ background: "#2F86E4" }}>
+    <Stage pos={[0, 1.5, 6]} look={[0, 1.42, 0]} fov={40}>
+      <Shore t={1.2} k="day" palms={false} />
+      <Palm p={[3.6, 0, -2.2]} h={3.9} t={1} lean={-0.1} />
+      <Doll p={[1.6, -0.85, 1.9]} ry={-0.32} s={1.62} look={HERO} pose={{ ...stand(0), lh: [0.33, 1.48, 0.2], rh: [-0.33, 1.48, 0.2], mouth: "open", brow: 1.7, eyes: 1.5, turn: 0, nod: -0.04 }} t={0} />
+    </Stage>
+    <AbsoluteFill style={{ background: "linear-gradient(0deg, rgba(4,20,48,.38), rgba(4,20,48,0) 45%)" }} />
+    <div style={{ ...line, position: "absolute", left: 44, top: 34, fontSize: 70 }}>もしも<span style={{ color: "#FFD23A" }}>無人島</span>に流されたら？</div>
+    <div style={{ ...line, position: "absolute", left: 40, bottom: 36, fontSize: 164 }}>1人で<br /><span style={{ color: "#FFD23A" }}>何日もつ？</span></div>
+  </AbsoluteFill>
+);
+export const EruptionThumb: React.FC = () => (
+  <AbsoluteFill style={{ background: "#2A2030" }}>
+    <Stage pos={[0, 1.5, 6]} look={[0, 1.42, 0]} fov={40}>
+      <Daylight area={8} top="#241A3A" mid="#A8405A" low="#FFB46A" k={0.85} />
+      <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, -1, 0]}><planeGeometry args={[300, 300]} /><meshStandardMaterial color="#4A5A4A" /></mesh>
+      <Fuji p={[-1.6, -1.2, -19]} s={1.12} t={40} q={60} low="#4A5A5E" mid="#4A5078" plume={{ h: 4.6, w: 1.25, wind: [3, 0.2, 0], life: 7, n: 320, c: ["#4A4042", "#C9A89A"] }} />
+      <Halo p={[1.0, 2.9, -16.6]} s={5} c="#FF7A2E" o={0.9} />
+      <directionalLight position={[-2, 3, 8]} intensity={1.3} color="#FFE6CC" />
+      <Doll p={[1.8, -1.0, 1.9]} ry={-0.4} s={1.62} look={PAPA} pose={{ ...stand(0), lh: [0.33, 1.48, 0.2], rh: [-0.33, 1.48, 0.2], mouth: "open", brow: 1.7, eyes: 1.5, turn: 0, nod: -0.04 }} t={0} />
+    </Stage>
+    <AbsoluteFill style={{ background: "linear-gradient(0deg, rgba(20,8,24,.5), rgba(20,8,24,0) 45%)" }} />
+    <div style={{ ...line, position: "absolute", left: 44, top: 34, fontSize: 70 }}>もしも<span style={{ color: "#FFD23A" }}>富士山</span>が噴火したら？</div>
+    <div style={{ ...line, position: "absolute", left: 40, bottom: 36, fontSize: 164 }}>東京は<br /><span style={{ color: "#FFD23A" }}>どうなる？</span></div>
+  </AbsoluteFill>
+);
