@@ -119,7 +119,7 @@ const Limb: React.FC<{ a: V3; b: V3; r: number; c: string; bend: V3; len: number
   const e: V3 = [m.x, m.y, m.z];
   return <><Rod a={a} b={e} r={r} c={c} /><Rod a={e} b={b} r={r * 0.94} c={c} /></>;
 };
-export type Look = { skin: string; hair: string; top: string; top2: string; pants: string; shoe: string; long?: boolean; cap?: string };
+export type Look = { skin: string; hair: string; top: string; top2: string; pants: string; shoe: string; long?: boolean; cap?: string; /** 前髪を付けない（まげなどを face で付けるとき） */ bare?: boolean };
 /** まるっこい人形。足もとが原点、立って約1.75。 */
 export const Doll: React.FC<{ p: V3; ry?: number; s?: number; look: Look; pose: Pose; t: number; hold?: React.ReactNode; /** 頭に付けるもの（ひげなど） */ face?: React.ReactNode }> = ({ p, ry = 0, s = 1, look: k, pose: q, t, hold, face }) => {
   const hip = q.hip ?? 0.8, blink = q.eyes !== undefined && q.eyes > 1.1 ? 1 : (t * 0.37) % 1 > 0.965 ? 0.1 : 1, e = (q.eyes ?? 1) * blink, br = Math.sin(t * 2.1) * 0.006;
@@ -139,7 +139,7 @@ export const Doll: React.FC<{ p: V3; ry?: number; s?: number; look: Look; pose: 
             <Ball a={0.29} s={[1, 0.97, 0.96]} c={k.skin} rough={0.62} seg={36} />
             {[-1, 1].map((d) => <Ball key={d} p={[d * 0.285, -0.02, 0]} s={[0.5, 1, 0.8]} a={0.065} c={k.skin} />)}
             <mesh rotation={[-0.42, 0, 0]} position={[0, 0.012, -0.012]} castShadow><sphereGeometry args={[0.312, 36, 20, 0, 6.2832, 0, 1.42]} /><meshStandardMaterial color={k.hair} roughness={0.6} side={THREE.DoubleSide} /></mesh>
-            {(k.cap ? [] : [-0.14, -0.05, 0.05, 0.14]).map((d, i) => <Ball key={d} p={[d, 0.19 - Math.abs(d) * 0.2, 0.215 - Math.abs(d) * 0.3]} r={[0.5, 0, d * 3]} s={[0.9, 0.62, 0.6]} a={0.095 + (i % 2) * 0.008} c={k.hair} rough={0.6} />)}
+            {(k.cap || k.bare ? [] : [-0.14, -0.05, 0.05, 0.14]).map((d, i) => <Ball key={d} p={[d, 0.19 - Math.abs(d) * 0.2, 0.215 - Math.abs(d) * 0.3]} r={[0.5, 0, d * 3]} s={[0.9, 0.62, 0.6]} a={0.095 + (i % 2) * 0.008} c={k.hair} rough={0.6} />)}
             {k.long ? <><Ball p={[0, -0.06, -0.14]} s={[1.02, 1.1, 0.7]} a={0.29} c={k.hair} rough={0.6} /><Ball p={[0.24, -0.16, 0]} s={[0.55, 1.5, 0.8]} a={0.11} c={k.hair} rough={0.6} /><Ball p={[-0.24, -0.16, 0]} s={[0.55, 1.5, 0.8]} a={0.11} c={k.hair} rough={0.6} /></> : null}
             {k.cap ? <><mesh rotation={[-0.2, 0, 0]} position={[0, 0.04, 0]} castShadow><sphereGeometry args={[0.33, 32, 16, 0, 6.2832, 0, 1.3]} /><meshStandardMaterial color={k.cap} roughness={0.9} side={THREE.DoubleSide} /></mesh><mesh position={[0, 0.115, 0.03]} rotation={[Math.PI / 2 - 0.2, 0, 0]} castShadow><torusGeometry args={[0.305, 0.042, 12, 36]} /><Mat c="#F4EBDD" rough={0.95} /></mesh><Ball p={[0, 0.39, -0.06]} a={0.075} c="#F4EBDD" rough={0.95} /></> : null}
             {[-1, 1].map((d) => <group key={d}>

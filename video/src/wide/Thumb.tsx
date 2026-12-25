@@ -13,6 +13,8 @@ import { HERO } from "./island/world";
 import { PAPA } from "../shorts/gravity3d/world";
 import { Daylight } from "../toy/town";
 import { Fuji } from "../toy/volcano";
+import { Edo as EdoMan, HeroD, wow } from "./edo/parts";
+import { Street } from "./edo/world";
 
 const line: React.CSSProperties = { fontFamily: FONT, fontWeight: 900, whiteSpace: "pre", lineHeight: 1.12, color: "#fff", WebkitTextStroke: "22px #0A1030", paintOrder: "stroke fill", filter: "drop-shadow(0 8px 14px rgba(0,0,0,.6))" };
 /** サムネイル（1280×720）。右下は再生時間が重なるので空けておく。 */
@@ -69,5 +71,15 @@ export const BodyTripThumb: React.FC = () => (
     <AbsoluteFill style={{ background: "linear-gradient(0deg, rgba(40,0,8,.5), rgba(40,0,8,0) 45%)" }} />
     <div style={{ ...line, position: "absolute", left: 44, top: 34, fontSize: 70 }}>もしも<span style={{ color: "#FFD23A" }}>体の中</span>を旅したら？</div>
     <div style={{ ...line, position: "absolute", left: 40, bottom: 36, fontSize: 164 }}>無事に<br /><span style={{ color: "#FFD23A" }}>出られる？</span></div>
+  </AbsoluteFill>
+);
+export const EdoThumb: React.FC = () => (
+  <AbsoluteFill style={{ background: "#2C78D6" }}>
+    <Stage pos={[0, 1.7, 5.0]} look={[0, 1.42, 0]} fov={42} exposure={1.1}>
+      <Street t={3.2} u={0}><HeroD p={[0.95, 0, 1.55]} ry={-0.2} pose={{ ...wow(3.2), turn: -0.05 }} t={3.2} /><EdoMan p={[2.25, 0, 0.5]} ry={-0.55} kind="samurai" c="#3F5FA0" obi="#E9B44C" pose={{ ...wow(5), lh: [0.34, 0.86, 0.1], rh: [-0.1, 1.3, 0.34], turn: -0.2 }} t={5} /><EdoMan p={[-0.35, 0, -0.4]} ry={0.35} kind="woman" c="#E0708A" obi="#5A3F78" pose={{ ...stand(4), lh: [0.12, 1.42, 0.33], mouth: "open", eyes: 1.4, turn: 0.1 }} t={4} /></Street>
+    </Stage>
+    <AbsoluteFill style={{ background: "linear-gradient(0deg, rgba(8,14,40,.6), rgba(8,14,40,0) 50%)" }} />
+    <div style={{ ...line, position: "absolute", left: 44, top: 34, fontSize: 70 }}>もしも<span style={{ color: "#FFD23A" }}>江戸時代</span>に行ったら？</div>
+    <div style={{ ...line, position: "absolute", left: 40, bottom: 36, fontSize: 164 }}>1日<br /><span style={{ color: "#FFD23A" }}>くらせる？</span></div>
   </AbsoluteFill>
 );

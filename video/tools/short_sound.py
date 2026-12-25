@@ -111,6 +111,10 @@ FX = {
     "shrink": lambda: glide(320, 2300, 0.8, 2.2) * env(int(0.8 * SR), 0.03, 0.35) * 0.7,
     "roar": lambda: filt(np.sign(np.sin(2 * np.pi * np.cumsum(72 + 46 * np.sin(np.pi * tt(1.9) / 1.9) + 9 * np.sin(2 * np.pi * 23 * tt(1.9))) / SR)) * 0.6 + noise(1.9) * 0.5, "band", [90, 1300]) * env(int(1.9 * SR), 0.18, 0.9),
     "howl": lambda: (lambda t: np.sin(2 * np.pi * np.cumsum(330 + 210 * np.sin(np.pi * np.clip(t / 2.4, 0, 1)) ** 0.6 + 5 * np.sin(2 * np.pi * 5 * t)) / SR) * env(len(t), 0.4, 1.0))(tt(2.8)),
+    # お寺の鐘・火事を知らせる半鐘・拍子木
+    "temple": lambda: sum(np.sin(2 * np.pi * 98 * m * tt(4.5)) * np.exp(-tt(4.5) * d) * g for m, d, g in [(1, 0.7, 1), (1.012, 0.7, 0.7), (2.02, 1.1, 0.6), (2.74, 1.6, 0.4), (4.1, 3.0, 0.25)]) * env(int(4.5 * SR), 0.004, 0.8) * 0.5,
+    "hansho": lambda: sum(np.pad(sum(np.sin(2 * np.pi * 780 * m * tt(0.7)) * np.exp(-tt(0.7) * d) for m, d in [(1, 5), (2.32, 8), (3.7, 14)]) * 0.35, (int(i * 0.22 * SR), int((5 - i) * 0.22 * SR))) for i in range(6)),
+    "clap": lambda: sum(np.pad((np.sin(2 * np.pi * 1650 * tt(0.12)) + 0.6 * np.sin(2 * np.pi * 2900 * tt(0.12))) * np.exp(-tt(0.12) * 55), (int(i * 0.32 * SR), int((1 - i) * 0.32 * SR))) for i in range(2)) * 0.7,
 }
 
 
