@@ -34,6 +34,13 @@ def conifers(places,seed=1,h=(9,15),kinds=4,n=2600,col=((0.012,0.030,0.014),(0.0
         mesh_obj("nd",V,F,lf.m,co,col=C); protos.append(co)
     for p in places:
         x,y=p[:2]; e=bpy.data.objects.new("con",None); e.instance_type="COLLECTION"; e.instance_collection=rng.choice(protos); s=rng.uniform(*h)/10; e.location=(x,y,zf(x,y) if zf else 0); e.rotation_euler[2]=rng.random()*6.28; e.scale=(s*rng.uniform(.85,1.15),)*2+(s,); link(e)
+def scatter(name,P,S,cols,seed=1):
+    """点の表にそって、株を置く（ジオメトリノードの複製なので軽い）。"""
+    me=bpy.data.meshes.new(name); me.from_pydata(P.tolist(),[],[]); rng=np.random.default_rng(seed)
+    for k,ty,v in(("sc","FLOAT",S),("rz","FLOAT",rng.random(len(P))*6.283),("ix","INT",rng.integers(0,len(cols),len(P)))): a=me.attributes.new(k,ty,"POINT"); a.data.foreach_set("value",np.asarray(v,np.float32 if ty=="FLOAT" else np.int32))
+    o=link(bpy.data.objects.new(name,me)); T=bpy.data.node_groups.new(name,"GeometryNodeTree"); T.interface.new_socket("G",in_out="INPUT",socket_type="NodeSocketGeometry"); T.interface.new_socket("G",in_out="OUTPUT",socket_type="NodeSocketGeometry"); I=T.nodes.new("NodeGroupInput"); Ou=T.nodes.new("NodeGroupOutput"); lk=T.links.new; par=bpy.data.collections.new(name+"_c"); [par.children.link(c) for c in cols]
+    def at(k,ty): x=T.nodes.new("GeometryNodeInputNamedAttribute"); x.data_type=ty; x.inputs[0].default_value=k; return next(s for s in x.outputs if s.enabled and s.name=="Attribute")
+    ci=T.nodes.new("GeometryNodeCollectionInfo"); ci.inputs[0].default_value=par; ci.inputs["Separate Children"].default_value=True; ci.inputs["Reset Children"].default_value=True; ip=T.nodes.new("GeometryNodeInstanceOnPoints"); lk(I.outputs[0],ip.inputs["Points"]); lk(ci.outputs[0],ip.inputs["Instance"]); ip.inputs["Pick Instance"].default_value=True; lk(at("ix","INT"),ip.inputs["Instance Index"]); cz=T.nodes.new("ShaderNodeCombineXYZ"); lk(at("rz","FLOAT"),cz.inputs[2]); er=T.nodes.new("FunctionNodeEulerToRotation"); lk(cz.outputs[0],er.inputs[0]); lk(er.outputs[0],ip.inputs["Rotation"]); lk(at("sc","FLOAT"),ip.inputs["Scale"]); lk(ip.outputs[0],Ou.inputs[0]); md=o.modifiers.new("i","NODES"); md.node_group=T; return o
 def run(cams,scene,SAMPLES,EXPO,names,OUT,test=False,bounces=7,diffuse={}):
     """名前のカットを順に描く。scene(kind,kps) は (scene, 毎コマの更新) を返す。"""
     cur=None
