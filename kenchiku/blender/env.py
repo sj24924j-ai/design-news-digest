@@ -35,7 +35,7 @@ def grass_mat():
     f=n.n("TexNoise",{"Vector":p,"Scale":9.0,"Detail":4.0}).outputs[0]
     n.bsdf(color=n.ramp(t,[(0.32,(0.045,0.075,0.02)),(0.68,(0.13,0.17,0.05))]),rough=0.9,normal=n.n("Bump",{"Height":f,"Strength":0.8,"Distance":0.1}).outputs[0]); return n.m
 
-def tree_mesh(rng,leaf,bark,h=8.0,coll=None,n=2600,blossom=False):
+def tree_mesh(rng,leaf,bark,h=8.0,coll=None,n=2600,blossom=False,ls=1.0):
     """幹・枝と、葉を1枚ずつ。"""
     bx=Boxes(); tips=[]
     def limb(p,d,L,r,lv):
@@ -50,7 +50,7 @@ def tree_mesh(rng,leaf,bark,h=8.0,coll=None,n=2600,blossom=False):
     V=[];F=[];C=[]
     for _ in range(n):
         c,L=rng.choice(tips); p=c+Vector((rng.gauss(0,1),rng.gauss(0,1),rng.gauss(0,0.8)))*h*0.062
-        u=Vector((rng.gauss(0,1),rng.gauss(0,1),rng.gauss(0,.6))).normalized(); w=u.cross(Vector((rng.gauss(0,1),rng.gauss(0,1),rng.gauss(0,1)))).normalized(); s=h*rng.uniform(0.013,0.026)
+        u=Vector((rng.gauss(0,1),rng.gauss(0,1),rng.gauss(0,.6))).normalized(); w=u.cross(Vector((rng.gauss(0,1),rng.gauss(0,1),rng.gauss(0,1)))).normalized(); s=h*rng.uniform(0.013,0.026)*ls
         b=len(V); V+=[p-u*s*1.5,p+w*s*0.8,p+u*s*1.5,p-w*s*0.8]; F.append((b,b+1,b+2,b+3)); C.append((rng.random(),rng.random(),0,1))
     l=mesh_obj("leaves",V,F,leaf,coll,col=C)
     return t,l
