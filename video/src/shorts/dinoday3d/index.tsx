@@ -1,6 +1,6 @@
 import type { Timeline } from "../../types";
 import { Gauge, Tag, inOut } from "../../toy/hud";
-import { Stage, mixV, type V3 } from "../../toy/kit";
+import { Stage, mixV, project, type V3 } from "../../toy/kit";
 import { Toy, type ToyDef } from "../../toy/Toy";
 import { lerp, smooth } from "../util";
 import { After, Arrive, Flowers, Fly, Hook, Horns, Impact, North, Now, Orion, Run, Small, Still, Stomp, Sunset } from "./world";
@@ -23,7 +23,7 @@ const def: ToyDef = {
         { from: 0, place: "恐竜の時代（想像図）", view: (_, p) => <Stage {...cam([0.2, 1.75, 8.2], [0.1, 1.7, 7.2], [0.1, 1.55, 0], [0.15, 1.6, 0], p, 48)}><Hook t={t} k={smooth(t, at("go") + 0.1, at("go") + 1.5)} /></Stage> },
         { from: S("arrive"), place: HELL, view: (_, p) => <Stage {...cam([0.4, 5.2, 10.8], [0.1, 3.4, 9.0], [0, 0.55, -1], [0, 0.75, -1], p, 48)}><Arrive t={t} /></Stage> },
         { from: S("flower"), place: HELL, view: (u, p) => <Stage {...cam([0.5, 1.5, 4.3], [0.4, 1.35, 3.7], [0.12, 0.5, 0], [0.15, 0.55, 0], p, 46)}><Flowers t={t} u={u} /></Stage> },
-        { from: S("quetz"), place: HELL, view: (u, p) => <Stage {...cam([0.3, 1.0, 7.6], [0.2, 0.9, 7.2], [0, 2.3, -4], [0, 2.2, -4], p, 56)}><Fly t={t} u={u} /></Stage>, over: (u) => <Tag x={560} y={830} dx={200} dy={120} o={inOut(u, 1.4, 99)}>つばさ 約10m</Tag> },
+        { from: S("quetz"), place: HELL, view: (u, p) => <Stage {...cam([0.3, 1.0, 7.6], [0.2, 0.9, 7.2], [0, 2.3, -4], [0, 2.2, -4], p, 56)}><Fly t={t} u={u} /></Stage>, over: (u, p) => { const [x, y] = project(cam([0.3, 1.0, 7.6], [0.2, 0.9, 7.2], [0, 2.3, -4], [0, 2.2, -4], p, 56), [lerp(3.0, -1.2, u / 3.6), 5.0, lerp(-10, -4.6, u / 3.6)]); return <Tag x={x} y={y + 20} dx={-190} dy={170} o={inOut(u, 1.2, 99)}>つばさ 約10m</Tag>; } },
         { from: S("tri"), place: HELL, view: (_, p) => <Stage {...cam([0.8, 1.8, 9.4], [0.6, 1.7, 8.6], [0.15, 1.45, 0], [0.15, 1.45, 0], p, 46)}><Horns t={t} /></Stage>, over: (u) => { const k = smooth(u, 0.2, 1.8); return <Gauge label="体重（推定）" k={k} value={k > 0.99 ? "6〜12トン" : `${(6 * k).toFixed(1)}トン`} o={inOut(u, 0.1, 99)} top={480} w={560} color="#BFE07A" />; } },
         { from: S("rex"), place: HELL, view: (u, p) => { const sh = Math.exp(-((u * 1.66) % 1) * 5) * 0.05 * (u < 2 ? 1 : 0); return <Stage pos={mixV([-0.5, 1.4 + sh, 8.6], [-0.3, 1.4 + sh, 7.9], p)} look={[0, 2.0 + sh, 0]} fov={50}><Stomp t={t} u={u} /></Stage>; } },
         { from: S("still"), place: HELL, view: (u, p) => <Stage {...cam([-0.2, 1.7, 7.9], [-0.15, 1.6, 7.1], [0.1, 1.35, 0], [0.1, 1.2, 0], p, 46)}><Still t={t} u={u} /></Stage> },
