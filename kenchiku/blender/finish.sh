@@ -7,5 +7,5 @@ seq 0 $((N-1)) | xargs -P 4 -I{} "$PY" -c "
 import subprocess,sys; i={}; d=float('$DUR'); n=$N; f=round(d*30); a,b=f*i//n,f*(i+1)//n
 sys.exit(subprocess.call(['$PY','comp.py',str(a/30),str(b/30),'$T/%02d.mp4'%i]))"
 for f in "$T"/*.mp4; do echo "file '$f'"; done > "$T/l.txt"
-ffmpeg -v error -y -f concat -safe 0 -i "$T/l.txt" -i "$P/mix.wav" -map 0:v -map 1:a -af "alimiter=limit=0.82:level=disabled" -c:v copy -c:a aac -b:a 192k -movflags +faststart -shortest "$OUT"
+ffmpeg -v error -y -f concat -safe 0 -i "$T/l.txt" -i "$P/mix.wav" -map 0:v -map 1:a -af "alimiter=limit=0.82:level=disabled" -c:v libx264 -preset slow -crf 20 -maxrate 14M -bufsize 28M -pix_fmt yuv420p -colorspace bt709 -color_primaries bt709 -color_trc bt709 -c:a aac -b:a 192k -movflags +faststart -shortest "$OUT"
 rm -rf "$T"; echo "done $OUT"
