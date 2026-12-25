@@ -1,0 +1,91 @@
+import { useMemo } from "react";
+import * as THREE from "three";
+import { People, block, onBall, type Man } from "../../toy/crowd";
+import { EARTH_TEX, facing, globeAt } from "../../toy/globe";
+import { Ball, Box, Dog, Doll, Halo, Mat, Puff, Rod, SkyDome, Stage, Stars, floaty, stand, type Pose, type V3 } from "../../toy/kit";
+import { Sea } from "../../toy/sea";
+import { Jet } from "../../toy/sky";
+import { Clouds, Daylight, Tower } from "../../toy/town";
+import { clamp01 } from "../kit";
+import { Phone } from "../friction3d/world";
+import { GIRL, PAPA } from "../gravity3d/world";
+import { Earth, useTextures } from "../moon/globe";
+import { ease, lerp, rand, smooth } from "../util";
+
+type Cam = { pos: V3; look: V3; fov: number };
+const SUN: V3 = [0.5, 0.55, 0.75];
+/** 宇宙に浮かぶ地球と人。dy: 地球のずれ、hop: 人の高さ(地球の半径=1) */
+export const World: React.FC<{ c: Cam; t: number; R: number; men?: Man[]; hop?: number; dy?: number; lon?: number; squat?: number; arms?: number; dawn?: boolean; children?: React.ReactNode }> = ({ c, t, R, men, hop = 0, dy = 0, lon = 140, squat = 0, arms = 0, children }) => {
+  const tex = useTextures(EARTH_TEX);
+  if (!tex) return null;
+  return <Stage {...c}><SkyDome top="#0A1240" mid="#223C86" low="#5C7CC8" r={500} /><Stars n={900} full size={4} r={450} /><hemisphereLight args={["#DCE8FF", "#7A8CC8", 1.35]} /><directionalLight position={[8, 10, 13]} intensity={2.7} color="#FFF3DC" castShadow shadow-mapSize={[2048, 2048]} shadow-camera-left={-4} shadow-camera-right={4} shadow-camera-top={4} shadow-camera-bottom={-4} shadow-bias={-0.0006} shadow-normalBias={0.02} /><Earth tex={tex} pos={[0, dy, 0]} r={R} tilt={0.3} spin={facing(lon) - t * 0.05} drift={0.4} sun={SUN} bright={1.25} />{men ? <People men={men} hop={() => hop} squat={squat} arms={arms} /> : null}{children}</Stage>;
+};
+export const useGlobeMen = (n: number, R: number, s: number) => useMemo(() => onBall(n, R, s, 7), [n, R, s]);
+export const GlobeCrowd: React.FC<{ c: Cam; t: number; hop: number; squat: number; arms: number }> = ({ c, t, hop, squat, arms }) => <World c={c} t={t} R={1.35} men={useGlobeMen(150, 1.35, 0.27)} hop={hop} squat={squat} arms={arms} />;
+
+const crouch = (t: number): Pose => ({ ...stand(t), hip: 0.68, lean: 0.28, lh: [0.36, 0.72, -0.28], rh: [-0.36, 0.72, -0.28], mouth: "smile", nod: -0.1, brow: 0.6 });
+/** 群衆の中の女の子たち。squat: しゃがみ、y: とんだ高さ、mood: きもち */
+export const Crowd: React.FC<{ t: number; squat?: number; y?: number; dust?: number; mood?: "gather" | "lost" | "ready"; stream?: number }> = ({ t, squat = 0, y = 0, dust = 0, mood = "ready", stream = 0 }) => {
+  const men = useMemo(() => block(27, 40, 0.86, 1.2, 3, [[-0.6, 0.9, 0.62], [0.7, 0.7, 0.72], [0.05, 1.4, 0.7], [0, 2.4, 1]]), []);
+  const lost = useMemo(() => men.map((m) => ({ ...m, face: m.k * 40 })), [men]);
+  const h = (m: Man) => (mood === "ready" ? Math.max(0, y * (0.85 + m.k * 0.3)) : stream ? Math.abs(Math.sin(t * 7 + m.k * 40)) * 0.09 * stream : 0);
+  const g: Pose = mood === "lost" ? { ...stand(t), lh: [0.5, 1.25, 0.25], rh: [-0.5, 1.25, 0.25], turn: 0.6 * Math.sin(t * 2.2), mouth: "flat", brow: 1.5, eyes: 1.2 } : y > 0.03 ? { ...floaty(t * 0.5), lh: [0.46, 1.8, 0.1], rh: [-0.46, 1.8, 0.1], eyes: 1.2, brow: 0.8, turn: 0 } : squat > 0.4 ? crouch(t) : { ...stand(t), rh: [-0.4, 1.75 + Math.sin(t * 6) * 0.06, 0.12], mouth: "open", eyes: 1.1 };
+  return <><Daylight area={13} at={[0, 0, -4]} /><Clouds t={t} seed={4} y={40} /><mesh rotation={[-Math.PI / 2, 0, 0]} receiveShadow><planeGeometry args={[400, 400]} /><Mat c="#9CCB7C" rough={1} /></mesh>{Array.from({ length: 9 }, (_, i) => <Tower key={i} p={[(i - 4) * 15, 0, -62 - ((i * 37) % 11)]} floors={7 + ((i * 29) % 9)} cols={3} wall={["#F1E3CF", "#DDE7EE", "#E9D8D0"][i % 3]} seed={i + 2} />)}
+    <People men={mood === "lost" ? lost : men} hop={h} squat={squat} arms={mood === "ready" && y > 0.03 ? 0.9 : 0} /><Doll p={[-0.6, Math.max(0, y), 0.9]} ry={0.15} s={0.84} look={GIRL} pose={g} t={t} /><Doll p={[0.7, Math.max(0, y * 0.95), 0.7]} ry={-0.15} look={PAPA} pose={{ ...g, turn: -(g.turn ?? 0) }} t={t + 1} /><Dog p={[0.05, Math.max(0, y * 1.1), 1.5]} t={t} alert={y > 0 ? 1 : 0.4} />
+    {dust > 0 ? Array.from({ length: 40 }, (_, i) => <Puff key={i} p={[Math.sin(i * 2.4) * (1 + (i % 9) * 0.55), 0.12 + dust * 0.5 * ((i % 5) / 5), 2.2 - (i % 11) * 0.75]} s={0.7 + dust * 1.6} c="#E9DCC0" o={0.6 * (1 - dust)} />) : null}</>;
+};
+
+const TK: [number, number][] = [[138.945, 35.855], [139.02, 35.9], [139.15, 35.87], [139.27, 35.83], [139.4, 35.79], [139.47, 35.795], [139.55, 35.75], [139.65, 35.785], [139.75, 35.79], [139.82, 35.82], [139.9, 35.78], [139.92, 35.7], [139.88, 35.64], [139.8, 35.62], [139.79, 35.54], [139.72, 35.55], [139.67, 35.59], [139.6, 35.61], [139.55, 35.645], [139.46, 35.63], [139.47, 35.54], [139.42, 35.55], [139.37, 35.6], [139.27, 35.61], [139.18, 35.65], [139.1, 35.67], [139.02, 35.72], [138.96, 35.78]];
+const TP = TK.map(([x, y]) => new THREE.Vector2((x - 139.45) * 0.813 * 6.6, (y - 35.71) * 6.6));
+const inside = (x: number, y: number) => { let c = false; for (let i = 0, j = TP.length - 1; i < TP.length; j = i++) { const a = TP[i], b = TP[j]; if (a.y > y !== b.y > y && x < ((b.x - a.x) * (y - a.y)) / (b.y - a.y) + a.x) c = !c; } return c; };
+const DOT = ["#EF5B4C", "#F6B93B", "#4C9F70", "#4A78C2", "#FFFDF5", "#9B6BC4", "#EF8FA8"];
+/** 東京都の模型の上に、色とりどりの人の粒。k: うまった割合、wave: ゆれの輪 */
+export const Tokyo: React.FC<{ t: number; k: number; wave?: number }> = ({ t, k, wave }) => {
+  const g = useMemo(() => new THREE.ExtrudeGeometry(new THREE.Shape(TP), { depth: 0.22, bevelEnabled: true, bevelSize: 0.03, bevelThickness: 0.03, bevelSegments: 3 }), []);
+  const pt = useMemo(() => { const R = rand(4), o: number[][] = []; while (o.length < 2600) { const x = (R() - 0.5) * 6, y = (R() - 0.5) * 3; if (inside(x, y)) o.push([x, y, (x + 2.9) / 5.8 + R() * 0.2]); } return o; }, []);
+  const m = useMemo(() => { const x = new THREE.InstancedMesh(new THREE.SphereGeometry(0.038, 8, 6), new THREE.MeshStandardMaterial({ roughness: 0.7 }), 2600), c = new THREE.Color(); x.frustumCulled = false; x.castShadow = true; for (let i = 0; i < 2600; i++) x.setColorAt(i, c.set(DOT[i % 7])); return x; }, []);
+  const M = new THREE.Matrix4(); pt.forEach(([x, y, q], i) => { const f = clamp01((k * 1.45 - q) * 5); M.makeScale(f || 0.0001, f || 0.0001, f || 0.0001); const r = Math.hypot(x, y), z = wave === undefined ? 0 : 0.1 * Math.max(0, Math.sin((r * 5 - wave * 14))) * Math.exp(-wave * 0.5); M.setPosition(x, y, 0.29 + (1 - f) * 1.4 + z); m.setMatrixAt(i, M); });
+  m.instanceMatrix.needsUpdate = true;
+  return <><SkyDome top="#2C78D6" mid="#7FBDF2" low="#E3F2FB" /><hemisphereLight args={["#F2F7FF", "#A9BEDF", 1.6]} /><directionalLight position={[4, 9, 6]} intensity={2.4} color="#FFF1D6" castShadow shadow-mapSize={[2048, 2048]} shadow-camera-left={-5} shadow-camera-right={5} shadow-camera-top={5} shadow-camera-bottom={-5} shadow-bias={-0.0005} shadow-normalBias={0.02} />
+    <group rotation={[-Math.PI / 2, 0, 0]}><mesh position={[0, 0, -0.02]} receiveShadow><planeGeometry args={[40, 40]} /><Mat c="#C9DDB4" rough={1} /></mesh><mesh position={[3.1, -2.2, -0.012]} scale={[1.5, 1.75, 1]}><circleGeometry args={[1, 48]} /><Mat c="#5DB4E8" rough={0.4} /></mesh><mesh position={[2.55, -3.6, -0.008]} scale={[1.7, 1.8, 1]}><circleGeometry args={[1, 48]} /><Mat c="#5DB4E8" rough={0.4} /></mesh><mesh geometry={g} castShadow receiveShadow><Mat c="#7DBB62" /></mesh><primitive object={m} />
+      {wave === undefined ? null : [0, 1, 2, 3].map((i) => { const r = wave * 2.6 - i * 0.8; return r > 0.05 ? <mesh key={i} position={[0, 0, 0.36]}><torusGeometry args={[r, 0.035, 8, 80]} /><meshBasicMaterial color="#FFD04A" transparent opacity={Math.max(0, 0.9 - r * 0.13)} /></mesh> : null; })}</group>
+    <group position={[0, -t * 0, 0]} /></>;
+};
+/** 片側に集まった人が、地球をける。y: 人の高さ、dy: 地球の動き(大げさ)、mode: 矢印の向き */
+export const Push: React.FC<{ c: Cam; t: number; y: number; dy: number; arrow: number; back?: boolean }> = ({ c, t, y, dy, arrow, back }) => {
+  const men = useMemo(() => onBall(900, 1.6, 0.2, 5).filter((m) => m.up![1] > 0.86), []);
+  const A = (p: V3, d: number, col: string, k: number) => <group position={p} scale={Math.max(0.001, k)}><Rod a={[0, 0, 0]} b={[0, d * 0.75, 0]} r={0.075} c={col} glow={col} gi={0.6} /><mesh position={[0, d * 0.98, 0]} rotation={[d > 0 ? 0 : Math.PI, 0, 0]}><coneGeometry args={[0.2, 0.36, 24]} /><Mat c={col} glow={col} gi={0.6} /></mesh></group>;
+  return <World c={c} t={t} R={1.6} dy={dy}><group position={[0, dy, 0]}><People men={men} hop={() => y - dy} arms={y > 0.03 ? 1 : 0} squat={0} shadow={false} /></group>
+    {A([1.5, back ? 2.9 : 1.75, 0.5], back ? -1 : 1, "#FFC23A", arrow)}{A([-1.72, back ? -1.75 : -0.9, 0.6], back ? 1 : -1, "#7FE9FF", arrow)}</World>;
+};
+/** 水素原子の模型と、動いたきょり。 */
+export const Atom: React.FC<{ t: number; k: number }> = ({ t, k }) => { const q = useMemo(() => { const R = rand(3); return Array.from({ length: 420 }, () => { const y = R() * 2 - 1, a = R() * 6.283, s = Math.sqrt(1 - y * y), r = 1.62 * R() ** 0.45; return [Math.cos(a) * s * r, y * r, Math.sin(a) * s * r, R()]; }); }, []); return (
+  <><SkyDome top="#0E1A4A" mid="#2B3F8F" low="#5E6FC0" /><hemisphereLight args={["#DCE8FF", "#5A6CB8", 1.4]} /><directionalLight position={[4, 7, 8]} intensity={2.3} color="#FFF3DC" castShadow />
+    <group position={[0, 0.3, 0]} scale={0.95}><Halo p={[0, 0, -0.4]} s={5.2} c="#6FA8FF" o={0.55} />{q.map(([x, y, z, o], i) => <Halo key={i} p={[x, y, z]} s={0.13 + o * 0.1} c={o > 0.5 ? "#9FDCFF" : "#C9B8FF"} o={0.35 + 0.35 * Math.sin(t * 5 + i)} />)}<mesh renderOrder={4}><sphereGeometry args={[1.66, 56, 40]} /><meshStandardMaterial color="#9FC8FF" transparent opacity={0.13} roughness={0.1} depthWrite={false} /></mesh><Ball a={0.05} c="#FFD36A" glow="#FFB030" gi={2} /><Halo p={[0, 0, 0.1]} s={0.5} c="#FFD36A" o={0.8} />
+      <Rod a={[-1.66, 1.85, 0]} b={[1.66, 1.85, 0]} r={0.025} c="#fff" glow="#fff" gi={0.5} />{[-1.66, 1.66].map((x) => <Rod key={x} a={[x, 1.7, 0]} b={[x, 2.0, 0]} r={0.025} c="#fff" glow="#fff" gi={0.5} />)}</group>
+    <group position={[-0.98, -2.2, 1.6]}><Doll p={[0, 0, 0]} ry={0.45} s={0.84} look={GIRL} pose={{ ...stand(t), lh: [0.34, 1.52, 0.44], nod: -0.1, turn: 0.3, tilt: 0.12, mouth: "open", eyes: 1.3, brow: 1.2 }} t={t} hold={<group position={[0.42, 0.72, 0.5]} rotation={[0, 0.3, -0.5]}><mesh><torusGeometry args={[0.22, 0.03, 10, 36]} /><Mat c="#C98A3A" /></mesh><mesh><circleGeometry args={[0.21, 32]} /><meshStandardMaterial color="#CFF3FF" transparent opacity={0.35} depthWrite={false} /></mesh><Rod a={[0, -0.24, 0]} b={[0, -0.52, 0]} r={0.03} c="#8A5432" /></group>} /></group>
+    <Ball p={[0.72, -0.95, 1.6]} a={0.012} c="#FF6A4A" glow="#FF4020" gi={2 * k} /><mesh position={[0.72, -0.95, 1.6]} scale={0.7 + 0.12 * Math.sin(t * 6)}><torusGeometry args={[0.24, 0.018, 8, 40]} /><meshBasicMaterial color="#FF8A6A" transparent opacity={0.95 * k} /></mesh></>
+); };
+const Q = (() => { const R = rand(17), zone: [number, number][][] = [[[140, 38], [130, 30], [125, 10], [122, -5], [150, -6], [165, -12], [178, -20], [145, 45], [158, 53]], [[-72, -20], [-75, -10], [-80, 0], [-90, 14], [-105, 19], [-125, 42], [-150, 58], [-172, 52]], [[30, 38], [50, 32], [70, 34], [90, 28], [100, 2]]]; return Array.from({ length: 150 }, (_, i) => { const z = zone[i % 3 === 0 ? (i % 2 ? 1 : 2) : 0], a = z[Math.floor(R() * z.length)]; return [a[1] + (R() - 0.5) * 8, a[0] + (R() - 0.5) * 9, R()]; }); })();
+/** 1年に起きるマグニチュード5級の地震を、光で示す地球。k: 1年の進み */
+export const Quakes: React.FC<{ c: Cam; t: number; k: number }> = ({ c, t, k }) => { const tex = useTextures(EARTH_TEX), spin = facing(150) - k * 0.9; if (!tex) return null; return <Stage {...c}><color attach="background" args={["#070B22"]} /><Stars n={1200} full size={4} /><Earth tex={tex} pos={[0, 0, 0]} r={1.75} tilt={0} spin={spin} drift={0.4} sun={[0.1, 0.3, 0.95]} bright={1.1} />{Q.map(([la, lo, o], i) => { const p = globeAt(la, lo, 1.77, spin), a = k - o; if (p[2] < 0.1 || a < 0) return null; const f = Math.exp(-a * 9); return <group key={i}><Halo p={p} s={0.16 + 0.75 * f} c="#FF9A3A" o={0.55 + 0.45 * f} /><Ball p={p} a={0.018} c="#FFD04A" glow="#FF8020" gi={1.6} seg={8} /></group>; })}</Stage>; };
+
+/** スマホがつながらない。 */
+export const NoSignal: React.FC<{ t: number }> = ({ t }) => { const men = useMemo(() => block(17, 22, 0.86, -0.7, 9, [], 0).map((m) => ({ ...m, face: (m.k - 0.5) * 3 })), []); const sig = (x: number, y: number, z: number, i: number) => <group key={i} position={[x, y + Math.sin(t * 2 + i) * 0.05, z]}>{[0, 1, 2].map((j) => <Box key={j} p={[(j - 1) * 0.12, j * 0.05, 0]} a={[0.08, 0.12 + j * 0.1, 0.03]} k={0.012} c="#C9D3E4" />)}<Rod a={[-0.2, -0.12, 0.05]} b={[0.22, 0.3, 0.05]} r={0.022} c="#FF5A4A" glow="#FF3020" gi={0.6} /></group>; return (
+  <><Daylight area={9} at={[0, 0, -2]} k={0.95} top="#3C6EC0" mid="#8FB9E4" low="#F0DFC8" /><Clouds t={t} seed={6} y={40} /><mesh rotation={[-Math.PI / 2, 0, 0]} receiveShadow><planeGeometry args={[300, 300]} /><Mat c="#9CCB7C" rough={1} /></mesh><People men={men} />{men.filter((_, i) => i % 9 === 4).slice(0, 16).map((m, i) => sig(m.p[0], 2.15, m.p[2], i))}
+    <Doll p={[-0.55, 0, 0.9]} ry={0.2} s={0.95} look={GIRL} pose={{ ...stand(t), lh: [0.12, 1.12, 0.42], rh: [-0.16, 1.1, 0.42], nod: 0.32, turn: 0.05, mouth: "flat", brow: 1.6 }} t={t} hold={<Phone p={[-0.02, 0.3, 0.52]} r={[-0.5, 0, 0]} />} /><Doll p={[0.6, 0, 0.6]} ry={-0.2} look={PAPA} pose={{ ...stand(t, 2), rh: [-0.42, 1.98 + Math.sin(t * 4) * 0.05, 0.2], nod: -0.35, mouth: "open", brow: 1.5, eyes: 1.2 }} t={t + 1} hold={<Phone p={[-0.44, 1.24, 0.24]} r={[0.2, 0.3, 0.2]} />} />{sig(-0.5, 2.0, 0.95, 40)}{sig(0.95, 2.45, 0.7, 41)}</>
+); };
+/** 東京タワー（高さ3.33）。 */
+export const TkTower: React.FC<{ p: V3 }> = ({ p }) => { const w = (y: number) => 0.46 * (1 - y / 2.75) ** 1.7 + 0.045, H = [0, 0.35, 0.7, 1.05, 1.5, 2.0, 2.5], C = ["#F0512E", "#FFFDF7"]; return <group position={p}>{H.slice(0, -1).map((y, i) => { const z = H[i + 1], a = w(y), b = w(z), c = C[i % 2]; return <group key={i}>{[[1, 1], [1, -1], [-1, 1], [-1, -1]].map(([d, e]) => <Rod key={`${d}${e}`} a={[d * a, y, e * a]} b={[d * b, z, e * b]} r={0.028} c={c} />)}{[[1, 0], [0, 1], [-1, 0], [0, -1]].map(([d, e], j) => { const f = d ? 0 : 1, s = d || e; const P = (q: number, h: number, g: number): V3 => (f ? [g * q, h, s * q] : [s * q, h, g * q]); return <group key={j}><Rod a={P(a, y, -1)} b={P(b, z, 1)} r={0.014} c={c} /><Rod a={P(a, y, 1)} b={P(b, z, -1)} r={0.014} c={c} /><Rod a={P(b, z, -1)} b={P(b, z, 1)} r={0.018} c={c} /></group>; })}</group>; })}<Box p={[0, 1.5, 0]} a={[0.5, 0.16, 0.5]} k={0.03} c="#FFFDF7" /><Box p={[0, 2.5, 0]} a={[0.2, 0.12, 0.2]} k={0.02} c="#FFFDF7" /><Rod a={[0, 2.5, 0]} b={[0, 3.33, 0]} r={0.03} r2={0.01} c="#F0512E" /></group>; };
+/** 1日の飲み水の立方体(一辺2.91)と東京タワー。k: 水の高さ */
+export const WaterCube: React.FC<{ t: number; k: number }> = ({ t, k }) => { const B = useMemo(() => { const R = rand(12); return Array.from({ length: 170 }, () => [(R() - 0.5) * 13, (R() - 0.5) * 11 - 1, 0.12 + R() * 0.3, 0.18 + R() * 0.5, R()]).filter(([x, z]) => !(Math.abs(x + 0.75) < 1.8 && Math.abs(z) < 1.8) && Math.hypot(x - 1.65, z - 0.5) > 0.75); }, []), h = 2.91 * k + 0.001; return (
+  <><Daylight area={7} /><Clouds t={t} seed={5} y={34} /><mesh rotation={[-Math.PI / 2, 0, 0]} receiveShadow><planeGeometry args={[300, 300]} /><Mat c="#B9D3A4" rough={1} /></mesh>{B.map(([x, z, w, y, c], i) => <Box key={i} p={[x, y / 2, z]} a={[w + 0.12, y, w + 0.1]} k={0.015} c={["#F1E3CF", "#DDE7EE", "#E9D8D0", "#C9D3E0"][Math.floor(c * 4)]} />)}
+    <mesh position={[-0.75, h / 2, 0]} castShadow renderOrder={4}><boxGeometry args={[2.91, h, 2.91]} /><meshStandardMaterial color="#2FA4EE" transparent opacity={0.72} roughness={0.08} emissive="#1470C0" emissiveIntensity={0.25} /></mesh><mesh position={[-0.75, h + 0.005, 0]} rotation={[-Math.PI / 2, 0, 0]} renderOrder={5}><planeGeometry args={[2.9, 2.9]} /><meshStandardMaterial color="#BDEBFF" transparent opacity={0.55} depthWrite={false} /></mesh>{Array.from({ length: 22 }, (_, i) => { const f = (t * (0.18 + (i % 4) * 0.05) + ((i * i * 0.137) % 1)) % 1; return <Ball key={i} p={[-0.75 + (((Math.sin(i * 12.9898) * 43758.5) % 1) * 1.25), f * h, 1.47]} a={0.03 + (i % 3) * 0.015} c="#E6F8FF" glow="#BFEAFF" gi={0.5} seg={8} />; })}<TkTower p={[1.65, 0, 0.5]} /></>
+); };
+/** 空港の長い列。 */
+export const Queue: React.FC<{ t: number; u: number }> = ({ t, u }) => { const men = useMemo(() => { const R = rand(8), o: Man[] = []; for (let r = 0; r < 9; r++) for (let i = 0; i < 26; i++) for (const e of [0, 1]) o.push({ p: [(i - 12.5) * 0.62 * (r % 2 ? -1 : 1), 0, 1.6 - r * 1.55 - e * 0.55], face: r % 2 ? -1.57 : 1.57, s: 0.9 + R() * 0.15, k: R() }); return o; }, []); const x = lerp(-10, 30, ease(u, 0.2, 5.5) ** 2 * 0.9); return (
+  <><Daylight area={13} at={[0, 0, -5]} top="#3A5FA8" mid="#F0A878" low="#FFE0B0" /><Clouds t={t} seed={8} y={44} /><mesh rotation={[-Math.PI / 2, 0, 0]} receiveShadow><planeGeometry args={[300, 300]} /><Mat c="#AEB9C6" rough={1} /></mesh><Box p={[0, 0.01, -26]} a={[200, 0.02, 11]} k={0.005} c="#5C6678" />{Array.from({ length: 24 }, (_, i) => <Box key={i} p={[(i - 12) * 6, 0.03, -26]} a={[3, 0.02, 0.4]} k={0.005} c="#fff" />)}
+    <group position={[x, 2.6 + Math.max(0, x - 6) * 0.3, -26]} rotation={[-0.02 - 0.2 * smooth(x, 4, 10), Math.PI / 2, 0]} scale={0.9}><Jet t={t} k={1} /></group>{Array.from({ length: 8 }, (_, r) => <Box key={r} p={[0, 0.5, 0.55 - r * 1.55]} a={[15, 0.06, 0.05]} k={0.02} c="#3E7FF0" />)}<People men={men} hop={(m) => 0.05 * Math.abs(Math.sin(t * 3 + m.k * 30))} />
+    <Doll p={[-0.6, 0, 2.9]} ry={0.2} s={0.84} look={GIRL} pose={{ ...stand(t), nod: 0.1, lh: [0.1, 0.98, 0.3], rh: [-0.1, 0.98, 0.3], mouth: "flat", brow: 1.6, eyes: 0.6 }} t={t} /><Doll p={[0.55, 0, 2.7]} ry={-0.2} look={PAPA} pose={{ ...stand(t, 2), rh: [-0.2, 1.72, 0.26], tilt: 0.15, mouth: "flat", brow: 1.6 }} t={t + 1} /><Box p={[1.25, 0.42, 3.0]} a={[0.5, 0.7, 0.3]} k={0.08} c="#EF7A3A" /><Rod a={[1.12, 0.77, 3.0]} b={[1.12, 1.05, 3.0]} r={0.02} c="#46505E" /><Rod a={[1.38, 0.77, 3.0]} b={[1.38, 1.05, 3.0]} r={0.02} c="#46505E" /><Rod a={[1.12, 1.05, 3.0]} b={[1.38, 1.05, 3.0]} r={0.025} c="#46505E" /></>
+); };
+void Sea;

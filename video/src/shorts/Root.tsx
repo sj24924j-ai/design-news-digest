@@ -1,3 +1,9 @@
+import { Typhoon3D } from "./typhoon3d";
+import { Whale3D } from "./whale3d";
+import { DinoDay3D } from "./dinoday3d";
+import { Jump3D } from "./jump3d";
+import { Elev3D } from "./elev3d";
+import { Blood3D } from "./blood3d";
 import { Jupiter3D } from "./jupiter3d";
 import { Light3D } from "./light3d";
 import { Fuji3D } from "./fuji3d";
@@ -50,8 +56,8 @@ const COMPONENTS: Record<string, React.FC<{ timeline: Timeline | null }>> = Obje
 );
 
 /** 立体版。画面の作りが違うので、共通の枠を使わない。 */
-Object.assign(COMPONENTS, { Oxygen3D, Gravity3D, Friction3D, Hole3D, Blackout3D, Ice3D, Giant3D, Deep3D, Ring3D, Space3D, Invisible3D, Cube3D, Fuji3D, Light3D, Jupiter3D });
-const DIRS: [string, string][] = [...Object.entries(SHORTS).map(([id, { dir }]): [string, string] => [id, dir]), ["Oxygen3D", "oxygen3d"], ["Gravity3D", "gravity3d"], ["Friction3D", "friction3d"], ["Hole3D", "hole3d"], ["Blackout3D", "blackout3d"], ["Ice3D", "ice3d"], ["Giant3D", "giant3d"], ["Deep3D", "deep3d"], ["Ring3D", "ring3d"], ["Space3D", "space3d"], ["Invisible3D", "invisible3d"], ["Cube3D", "cube3d"], ["Fuji3D", "fuji3d"], ["Light3D", "light3d"], ["Jupiter3D", "jupiter3d"]];
+Object.assign(COMPONENTS, { Typhoon3D, Whale3D, DinoDay3D, Jump3D, Elev3D, Blood3D, Oxygen3D, Gravity3D, Friction3D, Hole3D, Blackout3D, Ice3D, Giant3D, Deep3D, Ring3D, Space3D, Invisible3D, Cube3D, Fuji3D, Light3D, Jupiter3D });
+const DIRS: [string, string][] = [...Object.entries(SHORTS).map(([id, { dir }]): [string, string] => [id, dir]), ["Typhoon3D", "typhoon3d"], ["Whale3D", "whale3d"], ["DinoDay3D", "dinoday3d"], ["Jump3D", "jump3d"], ["Elev3D", "elev3d"], ["Blood3D", "blood3d"], ["Oxygen3D", "oxygen3d"], ["Gravity3D", "gravity3d"], ["Friction3D", "friction3d"], ["Hole3D", "hole3d"], ["Blackout3D", "blackout3d"], ["Ice3D", "ice3d"], ["Giant3D", "giant3d"], ["Deep3D", "deep3d"], ["Ring3D", "ring3d"], ["Space3D", "space3d"], ["Invisible3D", "invisible3d"], ["Cube3D", "cube3d"], ["Fuji3D", "fuji3d"], ["Light3D", "light3d"], ["Jupiter3D", "jupiter3d"]];
 
 /** 縦型ショート。タイムラインは書き出し時に public/ から読む。 */
 export const ShortsRoot: React.FC = () => (
