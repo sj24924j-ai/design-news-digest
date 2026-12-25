@@ -8,6 +8,7 @@ import { Shore } from "../toy/isle";
 import { Doll, Halo, Stage, mixV, stand, type V3 } from "../toy/kit";
 import { Rock } from "../toy/rock";
 import { Palm } from "../toy/sea";
+import { Vessel } from "./body/world";
 import { HERO } from "./island/world";
 import { PAPA } from "../shorts/gravity3d/world";
 import { Daylight } from "../toy/town";
@@ -58,5 +59,15 @@ export const EruptionThumb: React.FC = () => (
     <AbsoluteFill style={{ background: "linear-gradient(0deg, rgba(20,8,24,.5), rgba(20,8,24,0) 45%)" }} />
     <div style={{ ...line, position: "absolute", left: 44, top: 34, fontSize: 70 }}>もしも<span style={{ color: "#FFD23A" }}>富士山</span>が噴火したら？</div>
     <div style={{ ...line, position: "absolute", left: 40, bottom: 36, fontSize: 164 }}>東京は<br /><span style={{ color: "#FFD23A" }}>どうなる？</span></div>
+  </AbsoluteFill>
+);
+export const BodyTripThumb: React.FC = () => (
+  <AbsoluteFill style={{ background: "#4A0A10" }}>
+    <Stage pos={[0, 0.25, 6.35]} look={[0, 0.0, 0]} fov={42} fog={["#4A0A10", 11, 34]} exposure={1.12}>
+      <Vessel t={7.1} ship={[1.12, 0.32, 3.3]} />
+    </Stage>
+    <AbsoluteFill style={{ background: "linear-gradient(0deg, rgba(40,0,8,.5), rgba(40,0,8,0) 45%)" }} />
+    <div style={{ ...line, position: "absolute", left: 44, top: 34, fontSize: 70 }}>もしも<span style={{ color: "#FFD23A" }}>体の中</span>を旅したら？</div>
+    <div style={{ ...line, position: "absolute", left: 40, bottom: 36, fontSize: 164 }}>無事に<br /><span style={{ color: "#FFD23A" }}>出られる？</span></div>
   </AbsoluteFill>
 );
