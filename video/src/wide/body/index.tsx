@@ -8,6 +8,8 @@ import { Film, type FilmDef } from "../Film";
 import { BLOOD, FOOD, along } from "./parts";
 import * as W from "./world";
 
+/** 明るい部屋で目盛りを読みやすくする、濃い板。 */
+const Plate: React.FC<{ w: number; o: number; children: React.ReactNode }> = ({ w, o, children }) => <><div style={{ position: "absolute", left: 40, top: 112, width: w + 48, height: 152, borderRadius: 18, background: "rgba(14,20,52,.82)", opacity: o }} />{children}</>;
 const def: FilmDef = {
   dir: "body",
   rows: ["もしも*小さくなって*", "*体の中を旅したら*？"],
@@ -66,9 +68,9 @@ const def: FilmDef = {
         { from: F("lift"), place: "空気の通り道のかべ", view: (u, p) => <Stage {...cam([-0.3, 4.0, 10.6], [0.4, 3.8, 9.8], [0, 0.95, 0], [0.4, 1.05, 0], p, 42)} fog={["#B65E68", 12, 30]}><W.Cilia t={t} u={u} lift /></Stage>, over: (u, p) => tag(cam([-0.3, 4.0, 10.6], [0.4, 3.8, 9.8], [0, 0.95, 0], [0.4, 1.05, 0], p, 42), [4.6, 2.5, 1], 60, -110, inOut(u, 0.8, 99), "のどのほうへ", "#FFE05A") },
         { from: F("again"), place: "のどの分かれ道", view: (u, p) => { const k = smooth(u, 0.2, 1.4), q = smooth(u, 1.6, 4.4), s: V3 = [lerp(-2.35, 1.5, q), lerp(-0.3 * k, 0.4, q) + 0.1 * Math.sin(t * 3), lerp(-3.4, 2.6, k)]; return <Stage {...fk(p)}><W.Fork t={t} lid={0} ship={s} s={0.8} mood="scared" arrow={smooth(u, 1.4, 1.8)} /></Stage>; }, over: (u, p) => tag(fk(p), [2.8, 0.2, -0.5], 320, -130, inOut(u, 1.8, 99), "また胃へ…", "#FFB347") },
         { from: F("tickle"), place: "体の外", view: (u, p) => <Stage {...cam([0.2, 1.55, 4.3], [0.1, 1.5, 3.7], [0, 1.18, 0.8], [0, 1.2, 0.8], p, 40)}><W.Tickle t={t} u={u} /></Stage> },
-        { from: F("cough"), place: "体の外", view: (u, p) => <Stage {...cam([0.7, 1.7, 6.6], [0.9, 1.65, 6.2], [0.7, 1.05, 0.6], [0.9, 1.05, 0.6], p, 42)} roll={ck > 0 ? 0.02 * Math.exp(-ck * 5) * Math.sin(ck * 60) : 0}><W.Cough t={t} q={ck - 0.02} /></Stage>, over: (u) => <Gauge label="せきの速さ" w={620} k={smooth(u, 1.0, 1.8)} value="時速約40km" o={inOut(u, 1.0, 99)} top={130} color="#8FE0FF" /> },
+        { from: F("cough"), place: "体の外", view: (u, p) => <Stage {...cam([0.7, 1.7, 6.6], [0.9, 1.65, 6.2], [0.7, 1.05, 0.6], [0.9, 1.05, 0.6], p, 42)} roll={ck > 0 ? 0.02 * Math.exp(-ck * 5) * Math.sin(ck * 60) : 0}><W.Cough t={t} q={ck - 0.02} /></Stage>, over: (u) => <Plate w={620} o={inOut(u, 1.0, 99)}><Gauge label="せきの速さ" w={620} k={smooth(u, 1.0, 1.8)} value="時速約40km" o={inOut(u, 1.0, 99)} top={130} color="#8FE0FF" /></Plate> },
         { from: F("home"), place: "ただいま", view: (u, p) => <Stage {...room(p)}><W.HomeAgain t={t} u={u} /></Stage> },
-        { from: F("beats"), place: null, view: (u, p) => <Stage {...cam([0.3, 1.55, 5.0], [0.3, 1.5, 4.5], [0.35, 1.12, 0.6], [0.35, 1.12, 0.6], p, 42)}><W.Chest t={t} /></Stage>, over: (u) => { const k = smooth(u, 1.4, 3.6); return <Gauge label="動画のあいだの鼓動" w={680} k={k} value={k > 0.99 ? "250回以上" : `${Math.round(250 * k)}回`} o={inOut(u, 0.8, 99)} top={130} color="#FF7A6A" />; } },
+        { from: F("beats"), place: null, view: (u, p) => <Stage {...cam([0.3, 1.55, 5.0], [0.3, 1.5, 4.5], [0.35, 1.12, 0.6], [0.35, 1.12, 0.6], p, 42)}><W.Chest t={t} /></Stage>, over: (u) => { const k = smooth(u, 1.4, 3.6); return <Plate w={680} o={inOut(u, 0.8, 99)}><Gauge label="動画のあいだの鼓動" w={680} k={k} value={k > 0.99 ? "250回以上" : `${Math.round(250 * k)}回`} o={inOut(u, 0.8, 99)} top={130} color="#FF8A7A" /></Plate>; } },
         { from: F("now"), place: "あなたの体（模型）", view: (u, p) => <Stage {...map(p)}><W.Map t={t} flow={1.2} hi={u > 2.0 ? ["heart"] : u > 1 ? ["stomach"] : []} /></Stage>, over: (u, p) => <>{tag(map(p), [0, 2.72, 0.6], -400, -20, inOut(u, 0.2, 99), "だ液の雨", "#8FE0FF")}{tag(map(p), [0.6, 0.3, 0.4], 470, 40, inOut(u, 1.0, 99), "酸の海", "#F6F04A")}{tag(map(p), [0, 1.0, 0.5], -500, 30, inOut(u, 2.0, 99), "赤い川", "#FF8A7A")}</> },
         { from: F("end"), place: null, view: (u, p) => <Stage {...cam([0, 1.7, 5.6], [0, 2.2, 8.6], [0, 1.2, -0.6], [0, 1.55, -0.6], p, 42)}><W.Park t={t} u={u} /></Stage> },
       ],
