@@ -7,7 +7,7 @@ gh=https://github.com; get() { curl -sSfL --retry 3 "$1"; }
 # 1 道具（いま作業フォルダにあるものは上書きしない）
 mkdir -p "$W/k3d" "$W/tools" "$W/fonts"
 if [ -n "$R" ]; then cp -rn "$R"/blender/. "$W/k3d/"; cp -n "$R"/tools/*.py "$W/tools/"; fi
-cp -rn "$HERE"/kit/k3d/. "$W/k3d/"; cp -n "$HERE"/kit/tools/*.py "$W/tools/"; cp -n "$HERE"/scripts/{sheet.py,check_video.sh,readings.py} "$W/k3d/"; cp -f "$HERE"/scripts/readings.py "$W/tools/"
+mkdir -p "$W/stories"; cp -n "$HERE"/kit/stories/*.json "$W/stories/"; cp -rn "$HERE"/kit/k3d/. "$W/k3d/"; cp -n "$HERE"/kit/tools/*.py "$W/tools/"; cp -n "$HERE"/scripts/{sheet.py,check_video.sh,readings.py} "$W/k3d/"; cp -f "$HERE"/scripts/readings.py "$W/tools/"
 # 2 描画（Blender の Python 版は 3.13 だけで動く）
 if ! "$W/bl/bin/python" -c "import bpy,cv2,OpenEXR,PyOpenColorIO,skimage" 2>/dev/null; then
   command -v uv >/dev/null || python3 -m pip install -q uv

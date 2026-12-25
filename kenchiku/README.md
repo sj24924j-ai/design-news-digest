@@ -11,6 +11,8 @@
 | ごみの上に生まれた公園（モエレ沼公園） | `stories/moere.json` | 約54秒 |
 | 道が空中をぐるり（福岡市・明治公園） | `stories/meiji.json` | 約52秒 |
 | 丘の上に大きな頭（札幌市・頭大仏） | `stories/atama.json` | 約63秒 |
+| 森の中の本屋さん（江別市・江別 蔦屋書店） | `stories/ebetsu.json` | 約64秒 |
+| 角がない図書館（武蔵野市・武蔵野プレイス） | `stories/place.json` | 約59秒 |
 
 ## 作り方
 
@@ -24,7 +26,7 @@
 
 `render.py <カット> --test` で小さな試し描き、`comp.py --still <秒,秒> 出力.jpg` で字幕つきの静止画を作れる。
 
-2本目からは、動画ごとのフォルダ（`blender/fuji`・`moere`・`meiji`・`atama`）に、建物 `model.py`・カメラ `cams.py`・描画 `render.py`・仕上げ `fcomp.py`／`mcomp.py` がある。本描画は `fuji/farm.sh` と `farm34.sh`、仕上げは `finish3.sh <仕上げスクリプト> <音のフォルダ> <出力.mp4>`。3本目からの共通部品は `common.py`（描画）と `shorts.py`（仕上げ）。
+2本目からは、動画ごとのフォルダ（`blender/fuji`・`moere`・`meiji`・`atama`・`ebetsu`・`place`）に、建物 `model.py`・カメラ `cams.py`・描画 `render.py`・仕上げ `fcomp.py`／`mcomp.py` がある。本描画は `fuji/farm.sh` と `farm34.sh`、仕上げは `finish3.sh <仕上げスクリプト> <音のフォルダ> <出力.mp4>`。3本目からの共通部品は `common.py`（描画）と `shorts.py`（仕上げ）。
 
 ## 仕組み
 
@@ -52,3 +54,9 @@
 - 高さ13.5m・約1500トン・ラベンダー15万株・見ごろは7月中旬から下旬: [北海道新聞](https://www.hokkaido-np.co.jp/article/1329379)、[HOKKAIDO LOVE!](https://www.visit-hokkaido.jp/spot/detail_11222.html)、[ニッポン旅マガジン](https://tabi-mag.jp/hill-buddha/)
 - 水の庭とまわり道・参道 約135m・折板のコンクリート: [滝野霊園](https://takinoreien.com/pages/107)、[ウィキペディア「頭大仏殿」](https://ja.wikipedia.org/wiki/頭大仏殿)。トンネルは40m（38mとする記事もある）。大仏が先に平らな野原にあったこと・見えない部分を想像させるねらい: [Wikipedia（英語）](https://en.wikipedia.org/wiki/Hill_of_the_Buddha) ほか。完成は2015年12月と2016年7月の記事があるため、動画では年を言わない
 - 大仏は `atama/sculpt.py` で形を計算し（`body`・`head`・`curls` の順に実行）、`atama/statue.py` で読みこむ
+
+6本目・江別 蔦屋書店（まわりの森・本の表紙・棚の中身は架空）
+- 小西彦仁の設計・140mの建物を3棟にずらして分ける・地元のれんが会社3社のれんが: Architonic、ArchDaily（作品番号 946199）などの作品紹介。本棚の高さ9m（8mとする資料もある）・「森の中の図書館」: [Replan](https://www.replan.ne.jp/articles/19565)、PR TIMES 000000678.000018760。2018年11月21日開店: [CCC](https://www.ccc.co.jp/pdf/news/20181120_ccc_ebetsu.pdf)
+
+7本目・武蔵野プレイス（まわりの街・本・部屋の家具は架空。部屋の並びは見せやすいように整理してある）
+- 158万人（令和5年度）: 武蔵野市の指定管理者の要求水準書。廊下がないこと・予定していない出会い・地下1階の吹き抜けの光・カフェの匂いや話し声をそのままにする考え: [館の関係者の記録（note）](https://note.com/ronro/n/nd18a552b594d)。川原田康子・比嘉武彦（kw+hg）の設計・まるい部屋「ルーム」・地下2階の10代の場所・2011年7月開館: [武蔵野プレイス](https://www.musashino.or.jp/place/)
