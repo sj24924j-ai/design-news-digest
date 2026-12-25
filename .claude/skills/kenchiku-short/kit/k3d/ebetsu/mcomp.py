@@ -7,7 +7,7 @@ C.EXPO.update(day=0.42,split=0.42,wood=0.62,dusk=1.35); C.EXPO["in"]=0.95; C.HAZ
 C.DUAL={"A2","B3","D1","E1","E2","E3","F2","G1"}
 LONG=np.array([(x,-8.2,0.3) for x in np.linspace(-70,70,160)])
 def name3(im,n,t,al):
-    for s,x,y,z in(("食",-48,20,13),("知",0,20,18),("暮らし",45,20,13)): p,zz=pts(n,t,[(x,y,z)]); put(im,text_img([(s,WHT)],MI,96,7,18),p[0][0],p[0][1],al)
+    for s,x,y,z in(("食",-34,20,13),("知",0,20,18),("暮らし",35,20,13)): p,zz=pts(n,t,[(x,y,z)]); put(im,text_img([(s,WHT)],MI,96,7,18),p[0][0],p[0][1],al)
 def overlay(im,n,t,z):
     title(im,t,0.15,3.4,"れんがの大きな家",[("じつは、",WHT),("これ…",AMB)],100,130)
     title(im,t,3.55,5.05,"中は…",[("本屋さん！",AMB)],92,170,150,0.05)
