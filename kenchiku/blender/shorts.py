@@ -20,6 +20,8 @@ def path(im,n,t,z,P,k,al,w=11,tol=0.9):
     for i in range(m-1):
         if vis[i] and vis[i+1]: cv2.line(ov,tuple(map(int,q[i])),tuple(map(int,q[i+1])),255,w,cv2.LINE_AA,3)
     g=cv2.GaussianBlur(ov,(0,0),w*1.5).astype(np.float32); o=np.zeros((OH,OW,4),np.uint8); o[...,:3]=AMB; o[...,3]=np.clip(np.maximum(ov.astype(np.float32),g*0.8),0,255)*al; im.alpha_composite(Image.fromarray(o,"RGBA")); e=xy[m-1]; o=Image.new("RGBA",(OW,OH)); ImageDraw.Draw(o).ellipse([e[0]-14,e[1]-14,e[0]+14,e[1]+14],fill=(255,255,255,int(255*al))) if k<1 else None; im.alpha_composite(o)
+def shade(im,h=660,a=0.4):  # 上の文字が背景にまぎれるカットで、画面の上を暗くする
+    g=Image.new("L",(1,h)); g.putdata([int(255*a*(1-(y/h)**2)) for y in range(h)]); im.paste(Image.new("RGB",(OW,h),(8,14,24)),(0,0),g.resize((OW,h)))
 def title(im,t,a,b,l1,l2,s1,s2,y=170,gap=0.55):
     if not a<=t<b: return
     e=min(1,max(0,(b-t)/0.15)); k=ease(t-a,0.35)*e; put(im,text_img([(l1,WHT)],MI,s1,4,14),OW/2,y+20*(1-k),k); k2=ease(t-a-gap,0.3)*e; put(im,text_img(l2,MI,s2,2,18),OW/2,y+s1*1.42,k2,1.22-0.22*k2)
