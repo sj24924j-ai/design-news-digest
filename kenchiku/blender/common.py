@@ -34,13 +34,13 @@ def conifers(places,seed=1,h=(9,15),kinds=4,n=2600,col=((0.012,0.030,0.014),(0.0
         mesh_obj("nd",V,F,lf.m,co,col=C); protos.append(co)
     for p in places:
         x,y=p[:2]; e=bpy.data.objects.new("con",None); e.instance_type="COLLECTION"; e.instance_collection=rng.choice(protos); s=rng.uniform(*h)/10; e.location=(x,y,zf(x,y) if zf else 0); e.rotation_euler[2]=rng.random()*6.28; e.scale=(s*rng.uniform(.85,1.15),)*2+(s,); link(e)
-def run(cams,scene,SAMPLES,EXPO,names,OUT,test=False,bounces=7):
+def run(cams,scene,SAMPLES,EXPO,names,OUT,test=False,bounces=7,diffuse={}):
     """名前のカットを順に描く。scene(kind,kps) は (scene, 毎コマの更新) を返す。"""
     cur=None
     for nm in sorted(names,key=lambda k:cams.SHOTS[k][0]):
         kind,t0,t1,kps,mode,_=cams.SHOTS[nm]
         if cur!=kind:
-            tt=time.time(); sc,upd=scene(kind,kps); cur=kind; cm=camera(24); cm.data.clip_end=20000; cm.data.clip_start=0.05; cm.rotation_mode="QUATERNION"; c=sc.cycles; sc.render.engine="CYCLES"; c.use_denoising=True; c.denoiser="OPENIMAGEDENOISE"; c.use_adaptive_sampling=True; c.adaptive_threshold=0.04; c.max_bounces=bounces; c.diffuse_bounces=2; c.glossy_bounces=2; c.transmission_bounces=2; c.transparent_max_bounces=8; c.caustics_reflective=c.caustics_refractive=False; c.sample_clamp_indirect=4; c.samples=SAMPLES.get(kind,8); c.denoising_prefilter="FAST"; c.denoising_quality="BALANCED"
+            tt=time.time(); sc,upd=scene(kind,kps); cur=kind; cm=camera(24); cm.data.clip_end=20000; cm.data.clip_start=0.05; cm.rotation_mode="QUATERNION"; c=sc.cycles; sc.render.engine="CYCLES"; c.use_denoising=True; c.denoiser="OPENIMAGEDENOISE"; c.use_adaptive_sampling=True; c.adaptive_threshold=0.04; c.max_bounces=bounces; c.diffuse_bounces=diffuse.get(kind,2); c.glossy_bounces=2; c.transmission_bounces=2; c.transparent_max_bounces=8; c.caustics_reflective=c.caustics_refractive=False; c.sample_clamp_indirect=4; c.samples=SAMPLES.get(kind,8); c.denoising_prefilter="FAST"; c.denoising_quality="BALANCED"
             r=sc.render; r.resolution_x,r.resolution_y=cams.W,cams.H; r.use_persistent_data=True; vs=sc.view_settings; vs.view_transform="AgX"; vs.look="AgX - Medium High Contrast"; vs.exposure=EXPO.get(kind,0.42); vl=sc.view_layers[0]; vl.use_pass_z=True; vl.use_pass_vector=True; print("組み立て",kind,round(time.time()-tt),flush=True)
         n=cams.nkeys(nm); d=f"{OUT}/{nm}"; os.makedirs(d,exist_ok=True)
         for i in range(-1,n+1):

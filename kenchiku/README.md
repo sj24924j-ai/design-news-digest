@@ -10,6 +10,7 @@
 | 逆さまの建物（静岡県富士山世界遺産センター） | `stories/fuji.json` | 約57秒 |
 | ごみの上に生まれた公園（モエレ沼公園） | `stories/moere.json` | 約54秒 |
 | 道が空中をぐるり（福岡市・明治公園） | `stories/meiji.json` | 約52秒 |
+| 丘の上に大きな頭（札幌市・頭大仏） | `stories/atama.json` | 約63秒 |
 
 ## 作り方
 
@@ -23,7 +24,7 @@
 
 `render.py <カット> --test` で小さな試し描き、`comp.py --still <秒,秒> 出力.jpg` で字幕つきの静止画を作れる。
 
-2本目からは、動画ごとのフォルダ（`blender/fuji`・`moere`・`meiji`）に、建物 `model.py`・カメラ `cams.py`・描画 `render.py`・仕上げ `fcomp.py`／`mcomp.py` がある。本描画は `fuji/farm.sh` と `farm34.sh`、仕上げは `finish3.sh <仕上げスクリプト> <音のフォルダ> <出力.mp4>`。3本目からの共通部品は `common.py`（描画）と `shorts.py`（仕上げ）。
+2本目からは、動画ごとのフォルダ（`blender/fuji`・`moere`・`meiji`・`atama`）に、建物 `model.py`・カメラ `cams.py`・描画 `render.py`・仕上げ `fcomp.py`／`mcomp.py` がある。本描画は `fuji/farm.sh` と `farm34.sh`、仕上げは `finish3.sh <仕上げスクリプト> <音のフォルダ> <出力.mp4>`。3本目からの共通部品は `common.py`（描画）と `shorts.py`（仕上げ）。
 
 ## 仕組み
 
@@ -46,3 +47,8 @@
 
 4本目・福岡市の明治公園（まわりのビルとサウナの内装は架空）
 - 226m・160本・7店・4階建て・3572平方メートル・藤本壮介監修: [東京建物](https://tatemono.com/news/20260526.html)、[PR TIMES](https://prtimes.jp/main/html/rd/p/000000578.000052843.html)、[文化ネット](https://bunganet.tokyo/meijipark/)、[公式](https://meiji-park.jp/)
+
+5本目・頭大仏（真駒内滝野霊園。まわりの森・山と丘の広がりは架空。名前は、見る人を引きつけるために最後の「その名も」まで出さない）
+- 高さ13.5m・約1500トン・ラベンダー15万株・見ごろは7月中旬から下旬: [北海道新聞](https://www.hokkaido-np.co.jp/article/1329379)、[HOKKAIDO LOVE!](https://www.visit-hokkaido.jp/spot/detail_11222.html)、[ニッポン旅マガジン](https://tabi-mag.jp/hill-buddha/)
+- 水の庭とまわり道・参道 約135m・折板のコンクリート: [滝野霊園](https://takinoreien.com/pages/107)、[ウィキペディア「頭大仏殿」](https://ja.wikipedia.org/wiki/頭大仏殿)。トンネルは40m（38mとする記事もある）。大仏が先に平らな野原にあったこと・見えない部分を想像させるねらい: [Wikipedia（英語）](https://en.wikipedia.org/wiki/Hill_of_the_Buddha) ほか。完成は2015年12月と2016年7月の記事があるため、動画では年を言わない
+- 大仏は `atama/sculpt.py` で形を計算し（`body`・`head`・`curls` の順に実行）、`atama/statue.py` で読みこむ
