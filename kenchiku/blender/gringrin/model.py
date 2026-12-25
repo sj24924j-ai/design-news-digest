@@ -150,7 +150,7 @@ def park(night=False):
     strip([(-125,-60),(-80,-38),(-36,-24),(-29,-8),(-28,10),(-34,30),(-62,34),(-100,40)],2.6,-.03); strip([(-36,-24),(0,-29),(40,-30),(80,-34),(130,-20)],2.6,-.028); strip([(34,-29),(31,-8),(32,12),(40,34),(80,40),(125,30)],2.6,-.026); strip([(-62,34),(-20,40),(20,40),(40,34)],2.4,-.024); X=np.linspace(-13,13,30)
     for c,s in zip(XC,SG): x=np.linspace(c-14,c+14,30); p0=np.stack(pos(x,s*wid(x)*.74),-1); p1=np.stack(pos(x,s*(wid(x)*1.0+7)),-1); grid("ap",np.stack([np.c_[p0,x*0-.02],np.c_[p1,x*0-.02]]),pv,flip=s>0)
     # 池と、遠くの海
-    w=NT("wat"); f=w.n("TexNoise",{"Vector":w.n("NewGeometry").outputs["Position"],"Scale":.8,"Detail":4.0}).outputs[0]; w.bsdf(color=(0.018,0.045,0.050),rough=.07,spec=.6,normal=w.n("Bump",{"Height":f,"Strength":.25,"Distance":.05}).outputs[0]); env.poly("pond",[(96+34*math.cos(q)+4*math.sin(2*q),-66+20*math.sin(q)) for q in a],-.02,w.m); env.poly("sea",[(-2500,330),(2500,470),(2500,2500),(-2500,2500)],-.1,w.m); env.poly("sea2",[(-2500,-2500),(-420,-2500),(-370,328),(-2500,328)],-.12,w.m)
+    w=NT("wat"); f=w.n("TexNoise",{"Vector":w.n("NewGeometry").outputs["Position"],"Scale":.8,"Detail":4.0}).outputs[0]; f2=w.n("TexNoise",{"Vector":w.n("NewGeometry").outputs["Position"],"Scale":.09,"Detail":3.0}).outputs[0]; w.bsdf(color=w.mix(f2,(0.016,0.040,0.040),(0.050,0.095,0.075)),rough=w.math("MULTIPLY",f2,.34),spec=.6,normal=w.n("Bump",{"Height":f,"Strength":.6,"Distance":.12}).outputs[0]); sh=lambda k:[(96+(34+k)*math.cos(q)+4*math.sin(2*q)+(.9*math.sin(5*q)+.5*math.sin(11*q)),-66+(20+k)*math.sin(q)+.7*math.cos(7*q)) for q in a]; env.poly("pbank",sh(1.5),-.024,P_("bank",(0.27,0.25,0.21),.9,noise=.35,scale=1.5)); env.poly("pond",sh(0),-.02,w.m); g2=np.random.default_rng(6); q=g2.uniform(0,6.283,260); q=q[np.sin(3*q+1)>-.35]; k=g2.uniform(.6,3.2,len(q)); scatter("reed",np.c_[96+(34+k)*np.cos(q)+4*np.sin(2*q),-66+(20+k)*np.sin(q),q*0-.05],g2.uniform(1.0,2.4,len(q)),shrubs(),7); env.poly("sea",[(-2500,330),(2500,470),(2500,2500),(-2500,2500)],-.1,w.m); env.poly("sea2",[(-2500,-2500),(-420,-2500),(-370,328),(-2500,328)],-.12,w.m)
     n=P_("mtn",(0.13,0.19,0.21),1.0); x=np.linspace(-2600,2600,200); h=60+90*np.abs(np.sin(x*.0021+1))+40*np.sin(x*.008)+18*np.sin(x*.021); grid("mt",np.stack([np.c_[x,x*0+2300,x*0-2],np.c_[x,x*0+2500,h]]),n)
     trees([p for p in TR if offroof(*p,4)],1); r=random.Random(4); far=[p for p in eb.spots(330,-195,195,-150,150,5,8) if offroof(*p,16) and math.hypot(p[0]/150,p[1]/110)>.55 and math.hypot(p[0]-96,(p[1]+66)*1.6)>38]; trees(far,2,(7,12),1500,1.3)
 def city(night=False):
@@ -227,7 +227,7 @@ def put(c,x,l,s,r,z=0): e=bpy.data.objects.new("p",None); e.instance_type="COLLE
 def mush(x,l,s):
     X,Y=map(float,pos(x,l)); w=P_("msh",(0.78,0.77,0.73),.45); a=np.linspace(0,2*math.pi,65)[:-1]
     def lathe(n,pr,m,**k): grid(n,np.stack([np.stack([X+q*np.cos(a),Y+q*np.sin(a),a*0+z],-1) for q,z in pr]),m,wrap=True,**k)
-    f=np.linspace(0,math.pi/2,14); lathe("mc",[(2.0*s*math.sin(q)+.001,2.05+1.25*s*math.cos(q)) for q in f]+[(1.93*s,2.0),(1.86*s,2.07)]+[(1.86*s*math.sin(q)+.001,2.07+1.12*s*math.cos(q)) for q in f[::-1]],w); lathe("ms",[(.16,0),(.14,2.0),(.10,3.0)],w); lathe("mb",[(1.15*s,0),(1.18*s,.42),(1.22*s,.47),(.75*s,.47),(.70*s,.36),(.1,.36)],P_("mbs",(0.50,0.42,0.33),.7,noise=.1,scale=6)); g=P_("gst",(0.10,0.42,0.05),.4)
+    f=np.linspace(0,math.pi/2,14); lathe("mc",[(2.0*s*math.sin(q)+.001,2.05+1.25*s*math.cos(q)) for q in f]+[(1.93*s,2.0),(1.86*s,2.07)]+[(1.86*s*math.sin(q)+.001,2.07+1.12*s*math.cos(q)) for q in f[::-1]],w); lathe("ms",[(.16,0),(.14,2.0),(.10,3.0)],w); lathe("mb",[(1.15*s,0),(1.18*s,.42),(1.22*s,.47),(.75*s,.47),(.70*s,.36),(.1,.36)],P_("mbs",(0.50,0.42,0.33),.7,noise=.1,scale=6)); g=P_("gst",(0.055,0.135,0.040),.6,noise=.25,scale=7)
     for k in range(6): t=k*1.047+.3; q=np.linspace(0,math.pi,12); cx,cy=X+2.0*s*math.cos(t),Y+2.0*s*math.sin(t); grid("gs",np.stack([np.stack([cx+.23*math.sin(u)*np.cos(a),cy+.23*math.sin(u)*np.sin(a),.22+.20*math.cos(u)+a*0],-1) for u in q]),g,wrap=True)
 def garden(kind):
     r=random.Random(21); D=protos(); x=np.linspace(-23.5,23.5,120); y=PATH(x); so=P_("soil",(0.075,0.052,0.035),.95,noise=.35,scale=5,bump=.7); lx,ll=loop(0.0,SG[1]); X,Y=pos(lx,ll); env.poly("soil",list(zip(X,Y)),-.012,so); pv=NT("ipv"); uv=pv.n("UVMap",uv_map="uv").outputs[0]; b=pv.n("TexBrick",{"Vector":uv,"Color1":(0.40,0.37,0.33,1),"Color2":(0.50,0.47,0.42,1),"Mortar":(0.20,0.18,0.15,1),"Scale":1.0,"Mortar Size":.008,"Brick Width":.4,"Row Height":.4}); pv.bsdf(color=b.outputs["Color"],rough=.55); f=lambda o: np.stack([*pos(x,y+o),x*0+.006],-1); grid("ip",np.stack([f(-1.15),f(1.15)]),pv.m,uv=np.stack([np.c_[x,x*0-1.15],np.c_[x,x*0+1.15]]),flip=True)
@@ -277,7 +277,7 @@ def fly_at(p,h,fl,s=1.0,col=None):
 def flights(kps,n0,sm):
     """花のまわりを舞うオオゴマダラ。"""
     B=np.array(pos(.35,-4.35)); z=1.32
-    K=[((-.45,.25,.34),(-.03,-.02,.13),.3,0.0),((.55,.10,.50),(.26,.05,.27),2.2,1.3),((.0,-.10,-.165),(.0,-.10,-.165),1.9,2.1)]
+    K=[((-.26,.10,.24),(-.07,.0,.04),.3,0.0),((.24,.02,.26),(.10,.0,.10),2.2,1.3),((.0,-.10,-.165),(.0,-.10,-.165),1.9,2.1)]
     for i,(a,b,h,ph) in enumerate(K):
         e,W=fly_at((0,0,0),h,.5)
         for f in range(-1,n0+1):

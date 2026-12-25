@@ -15,7 +15,7 @@ def wp(x,l):
     d=9*math.pi/92*math.cos(math.pi*x/92); h=math.hypot(1,d); return np.array([x-d/h*l,9*math.sin(math.pi*x/92)+l/h])
 PATH=lambda x: -2.2+2.0*math.sin(x*.13+.6)
 def D1(u): v=u*.6+smooth(u)*.4; a=-20+8*v; b=a+17; return np.array([*wp(a,PATH(a)),1.65]),np.array([*wp(b,PATH(b)+2.5),2.6+1.2*v]),16,0.0
-def D3(u): v=smooth(u); B=np.array([*wp(.35,-4.35),0]); return B+L((-.72,-1.42,1.72),(-.42,-1.38,1.66),v),B+L((.06,-.08,1.32),(.05,-.08,1.27),v),58+10*v,0.0
+def D3(u): v=smooth(u); B=np.array([*wp(.35,-4.35),0]); return B+L((-.72,-1.42,1.72),(-.42,-1.38,1.66),v),B+L((.03,-.05,1.27),(.01,-.05,1.24),v),72+12*v,0.0
 SHOTS={
  "A1":("day",0.0,3.3,6,"depth",line((-92,-47,1.6),(-86,-43,2.4),(-58,-8,6.2),(-57,-8,6.6),29)),
  "A2":("day",3.3,5.5,8,"depth",line((8,-39,1.7),(5,-32,1.8),(0,-12,4.2),(0,-12,4.4),21)),
