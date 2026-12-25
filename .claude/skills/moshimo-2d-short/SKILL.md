@@ -1,5 +1,5 @@
 ---
-name: moshimo-short
+name: moshimo-2d-short
 description: 「もしも○○だったら？」の縦型ショート動画（2Dイラスト調・約75秒・YouTubeチャンネル「1分のもしも」用）を、テーマ案の提示 → 承認 → 事実確認 → 台本 → 映像 → 確認 → 書き出し → 投稿用のタイトル・説明文・ハッシュタグまで、ひと続きで作る。「2Dの方で作って」「イラスト調のショートをもう1本」「平面の絵のほうで」など、2D・イラスト調と分かる依頼で使う。すでにある2D動画の投稿文や直しにも使う。2Dか立体かを言われていないショートは moshimo-3d-short、横型や3〜5分の動画は moshimo-3d-long を使う。
 ---
 
@@ -28,7 +28,7 @@ design-news-digest リポジトリの `video/` にある仕組みで動画を作
 `video/` が見当たらなければ、作業ブランチ（`git branch -r`）を確かめる。音声や部品はコンテナごとに入れ直しが必要なので、最初に実行する:
 
 ```bash
-sh .claude/skills/moshimo-short/scripts/setup.sh   # 入っているものは飛ばす
+sh .claude/skills/moshimo-2d-short/scripts/setup.sh   # 入っているものは飛ばす
 ```
 
 VOICEVOX の規約には利用者が2026年12月に同意済み。別の人が使うときは、入れる前に本人の同意を確認する。
@@ -91,7 +91,7 @@ cd video
 ```bash
 npx tsc -p . --noEmit
 npx remotion bundle src/shorts/index.ts --out-dir /tmp/b --log=error
-sh ../.claude/skills/moshimo-short/scripts/sheet.sh /tmp/b WhatIf<名前> /tmp/sheet.png 6 1 3 6 9 12 15
+sh ../.claude/skills/moshimo-2d-short/scripts/sheet.sh /tmp/b WhatIf<名前> /tmp/sheet.png 6 1 3 6 9 12 15
 ```
 
 できた画像を必ず自分の目で見る。よくある失敗:
@@ -104,7 +104,7 @@ sh ../.claude/skills/moshimo-short/scripts/sheet.sh /tmp/b WhatIf<名前> /tmp/s
 
 ```bash
 npm run short -- <名前>        # out/whatif-<名前>.mp4。数分かかるので、裏で動かす
-sh ../.claude/skills/moshimo-short/scripts/check_video.sh out/whatif-<名前>.mp4 /tmp/check.png
+sh ../.claude/skills/moshimo-2d-short/scripts/check_video.sh out/whatif-<名前>.mp4 /tmp/check.png
 ```
 
 合格の目安は 1080×1920・72〜85秒・音量 −18〜−14 LUFS・ピーク −1 dB 以下・黒い画面や固まった場面なし。一覧画像も見て、直したら書き出し直す。

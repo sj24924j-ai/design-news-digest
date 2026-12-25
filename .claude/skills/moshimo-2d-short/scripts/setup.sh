@@ -1,6 +1,6 @@
 #!/bin/sh
 # 動画づくりに必要なものを video/ に入れる。入っているものは飛ばす。
-# 使い方（リポジトリの一番上で）: sh .claude/skills/moshimo-short/scripts/setup.sh [video フォルダ]
+# 使い方（リポジトリの一番上で）: sh .claude/skills/moshimo-2d-short/scripts/setup.sh [video フォルダ]
 set -eu
 cd "${1:-video}"
 gh=https://github.com

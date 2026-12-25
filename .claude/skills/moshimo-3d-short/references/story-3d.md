@@ -1,6 +1,6 @@
 # 立体ショートの台本（stories/whatif-○○3d.json）
 
-項目の意味は `.claude/skills/moshimo-short/references/story-format.md` と同じ。違う点だけを書く。
+項目の意味は `.claude/skills/moshimo-2d-short/references/story-format.md` と同じ。違う点だけを書く。
 手本: `whatif-jupiter3d.json`（驚きの数字が続く型）、`whatif-space3d.json`（秒ごとに進む型）、`whatif-fuji3d.json`（暮らしが止まっていく型）。
 
 ```json

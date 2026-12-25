@@ -1,11 +1,11 @@
 # 長い動画の投稿文
 
-基本は `.claude/skills/moshimo-short/references/youtube-copy.md` と同じ（タイトルは題名だけ、あおらない、動画で言っていないことを書かない、ハッシュタグ4つ）。違うのは、章の時刻を入れること。
+基本は `.claude/skills/moshimo-2d-short/references/youtube-copy.md` と同じ（タイトルは題名だけ、あおらない、動画で言っていないことを書かない、ハッシュタグ4つ）。違うのは、章の時刻を入れること。
 
 章の時刻は手で数えず、次で出す（YouTube の章は0:00から始まり、3つ以上・各10秒以上が必要）:
 
 ```bash
-cd video && python3 ../.claude/skills/moshimo-short/scripts/cue_times.py <名前> chapters
+cd video && python3 ../.claude/skills/moshimo-2d-short/scripts/cue_times.py <名前> chapters
 ```
 
 ## 例
