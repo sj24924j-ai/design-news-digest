@@ -13,6 +13,7 @@
 | 丘の上に大きな頭（札幌市・頭大仏） | `stories/atama.json` | 約63秒 |
 | 森の中の本屋さん（江別市・江別 蔦屋書店） | `stories/ebetsu.json` | 約64秒 |
 | 角がない図書館（武蔵野市・武蔵野プレイス） | `stories/place.json` | 約59秒 |
+| 中に入れる緑の丘（福岡市・ぐりんぐりん） | `stories/gringrin.json` | 約59秒 |
 
 ## 作り方
 
@@ -26,7 +27,7 @@
 
 `render.py <カット> --test` で小さな試し描き、`comp.py --still <秒,秒> 出力.jpg` で字幕つきの静止画を作れる。
 
-2本目からは、動画ごとのフォルダ（`blender/fuji`・`moere`・`meiji`・`atama`・`ebetsu`・`place`）に、建物 `model.py`・カメラ `cams.py`・描画 `render.py`・仕上げ `fcomp.py`／`mcomp.py` がある。本描画は `fuji/farm.sh` と `farm34.sh`、仕上げは `finish3.sh <仕上げスクリプト> <音のフォルダ> <出力.mp4>`。3本目からの共通部品は `common.py`（描画）と `shorts.py`（仕上げ）。
+2本目からは、動画ごとのフォルダ（`blender/fuji`・`moere`・`meiji`・`atama`・`ebetsu`・`place`・`gringrin`）に、建物 `model.py`・カメラ `cams.py`・描画 `render.py`・仕上げ `fcomp.py`／`mcomp.py` がある。本描画は `fuji/farm.sh` と `farm34.sh`、仕上げは `finish3.sh <仕上げスクリプト> <音のフォルダ> <出力.mp4>`。3本目からの共通部品は `common.py`（描画）と `shorts.py`（仕上げ）。
 
 ## 仕組み
 
@@ -60,3 +61,9 @@
 
 7本目・武蔵野プレイス（まわりの街・本・部屋の家具は架空。部屋の並びは見せやすいように整理してある）
 - 158万人（令和5年度）: 武蔵野市の指定管理者の要求水準書。廊下がないこと・予定していない出会い・地下1階の吹き抜けの光・カフェの匂いや話し声をそのままにする考え: [館の関係者の記録（note）](https://note.com/ronro/n/nd18a552b594d)。川原田康子・比嘉武彦（kw+hg）の設計・まるい部屋「ルーム」・地下2階の10代の場所・2011年7月開館: [武蔵野プレイス](https://www.musashino.or.jp/place/)
+
+8本目・ぐりんぐりん（まわりの海・街・木の種類は架空。屋根のうねりは写真に似せたもので、図面どおりではない）
+- 伊東豊雄の設計・2005年4月・5,033㎡: [伊東豊雄建築設計事務所](https://www.toyo-ito.co.jp/)。長さ約190m: 伊東事務所の論文（CAADRIA 2006、papers.cumincad.org の caadria2006_007）。屋根の厚さ約40cm: [archirecords](http://archirecords.com/blog-entry-16.html)、architecturalmoleskine
+- 3つの棟がつながる形: tadaoh.net、jpn-architecture.com。屋上を歩ける・360度のながめ: [アイランドシティ中央公園](https://ic-centralpark.jp/grin-grin/)。オオゴマダラ: crossroadfukuoka.jp、shift.jp.org
+- 名前の由来（グリーン＋ぐりんとした形）: [note の記事](https://note.com/breeddesign/n/n8fa306b773b1)。公式の説明は見つけられなかったので、動画では「だそうです」としている
+- 屋根の高さは `gringrin/model.py` の1つの関数で決め、床の板の高さは `deck.json` に書き出してカメラが使う
