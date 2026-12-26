@@ -14,6 +14,7 @@
 | 森の中の本屋さん（江別市・江別 蔦屋書店） | `stories/ebetsu.json` | 約64秒 |
 | 角がない図書館（武蔵野市・武蔵野プレイス） | `stories/place.json` | 約59秒 |
 | 中に入れる緑の丘（福岡市・ぐりんぐりん） | `stories/gringrin.json` | 約59秒 |
+| 天井から下がる11個の大きなかさ（岐阜市・ぎふメディアコスモス） | `stories/cosmos.json` | 約65秒 |
 
 ## 作り方
 
@@ -27,7 +28,7 @@
 
 `render.py <カット> --test` で小さな試し描き、`comp.py --still <秒,秒> 出力.jpg` で字幕つきの静止画を作れる。
 
-2本目からは、動画ごとのフォルダ（`blender/fuji`・`moere`・`meiji`・`atama`・`ebetsu`・`place`・`gringrin`）に、建物 `model.py`・カメラ `cams.py`・描画 `render.py`・仕上げ `fcomp.py`／`mcomp.py` がある。本描画は `fuji/farm.sh` と `farm34.sh`、仕上げは `finish3.sh <仕上げスクリプト> <音のフォルダ> <出力.mp4>`。3本目からの共通部品は `common.py`（描画）と `shorts.py`（仕上げ）。
+2本目からは、動画ごとのフォルダ（`blender/fuji`・`moere`・`meiji`・`atama`・`ebetsu`・`place`・`gringrin`・`cosmos`）に、建物 `model.py`・カメラ `cams.py`・描画 `render.py`・仕上げ `fcomp.py`／`mcomp.py` がある。本描画は `fuji/farm.sh` と `farm34.sh`、仕上げは `finish3.sh <仕上げスクリプト> <音のフォルダ> <出力.mp4>`。3本目からの共通部品は `common.py`（描画）と `shorts.py`（仕上げ）。
 
 ## 仕組み
 
@@ -67,3 +68,10 @@
 - 3つの棟がつながる形: tadaoh.net、jpn-architecture.com。屋上を歩ける・360度のながめ: [アイランドシティ中央公園](https://ic-centralpark.jp/grin-grin/)。オオゴマダラ: crossroadfukuoka.jp、shift.jp.org
 - 名前の由来（グリーン＋ぐりんとした形）: [note の記事](https://note.com/breeddesign/n/n8fa306b773b1)。公式の説明は見つけられなかったので、動画では「だそうです」としている
 - 屋根の高さは `gringrin/model.py` の1つの関数で決め、床の板の高さは `deck.json` に書き出してカメラが使う
+
+9本目・みんなの森 ぎふメディアコスモス（まわりの街・駐車場・家具の並び・人は架空。屋根と「グローブ」の形は写真に似せたもので、図面どおりではない）
+- 11個のグローブ・1つずつちがう模様・直径8〜14m（15mとする資料もある）: [中部電力の交流サイト](https://koryu.chuden.co.jp/)、jpsk.jp。屋根はおよそ80m×90m・板は幅12cm、長さ12m、厚さ2cm: ウィキペディア「みんなの森 ぎふメディアコスモス」。県産のヒノキ: 林野庁の手引き、[岐阜の旅ガイド](https://www.kankou-gifu.jp/)
+- まわりの山なみに合わせた屋根・2015年7月開館・伊東豊雄の設計: [公式](https://g-mediacosmos.jp/)
+- 上の窓からの換気・昼の光・夜のあかり・地下水の冷暖房・エネルギーを半分以下にする目標: 岐阜市の環境配慮の資料、[環境省](https://www.env.go.jp/water/jiban/post_100.html)。「半分以下」は目標の数字なので、動画でも「目標」と言っている
+- 「子どもの声は未来の声」: [国立国会図書館 カレントアウェアネス](https://current.ndl.go.jp/e2573)
+- いずれも検索結果の要約で確かめた。カフェの看板は、実在の店の印を入れていない
