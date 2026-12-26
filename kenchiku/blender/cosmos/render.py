@@ -20,7 +20,7 @@ def family():
 def scene(kind,kps):
     sc=reset(); sc["kind"]=kind; m.begin(); m._P.clear(); r=random.Random(1)
     if kind[:5]=="weave":
-        t0=0.0; T=[-.9,1.0,2.5]+[9]*9+[1.5] if kind=="weave1" else [-3,-2.5,-2.0,-.5,-.1,.3,.7,1.05,1.4,1.75,2.1,2.45,.85]; n=140(kps,n,smooth,T); m.bench(); lin(); env.sky(sun_el=44,sun_az=-130,sun=4.0); return sc,None
+        t0=0.0; T=[-.9,1.0,2.5]+[9]*9+[1.5] if kind=="weave1" else [-3,-2.5,-2.0,-.5,-.1,.3,.7,1.05,1.4,1.75,2.1,2.45,.85]; n=140; m.weave(kps,n,smooth,T); m.bench(); lin(); env.sky(sun_el=44,sun_az=-130,sun=4.0); return sc,None
     if kind=="sect": m.section(); people([(-4.2,-1.6,Z),(-13.6,.8,Z),(1.2,3.6,Z),(-17,2.2,Z),(-14,.5,0),(-2,1.4,0),(1.5,3,0)]); env.sky(**{**SUN,"sun_az":-75,"sun_el":34}); return sc,None
     if kind=="in":
         interior(); m.lattice(); m.deckabove(e=5.5); m.walls(); people(IN); kid()

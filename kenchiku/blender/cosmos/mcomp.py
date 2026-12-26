@@ -2,7 +2,7 @@ import sys,os
 os.environ.setdefault("KOUT","../keys9"); os.environ.setdefault("PUB","../pub9"); sys.path.append(os.path.join(os.path.dirname(os.path.abspath(__file__)),".."))
 from shorts import *
 D=(0.58,0.71,0.86)
-C.EXPO.update(day=.42,open=.42,weave1=.42,weave2=.42,sect=.42,dusk=1.2); C.EXPO["in"]=.75; C.HAZE.clear(); C.HAZE.update({k:(D,4200) for k in("day","open")}); C.HAZE["dusk"]=((.30,.23,.28),3000)
+C.EXPO.update(day=.42,open=.42,weave1=.42,weave2=.42,sect=.42,dusk=1.2); C.EXPO["in"]=1.0; C.HAZE.clear(); C.HAZE.update({k:(D,4200) for k in("day","open")}); C.HAZE["dusk"]=((.30,.23,.28),3000)
 C.DUAL={"A1","B2","D1","D5","E1","E2","E3","F1"}
 Z=5.6; GX,GY=-8.4,-3.7
 def curve(P,n=160):
@@ -33,8 +33,8 @@ def overlay(im,n,t,z):
         for i,P in enumerate(AIR): path(im,n,t,z,P,smooth((t-31.7-.15*i)/2.0),min(1,(35.05-t)/.2),12,60)
     tag(im,t,35.4,38.7,"空の光を、やわらかく",190,92)
     if n=="D4":
-        tag(im,t,39.1,42.75,"地下水で、夏も冬も",190,96); path(im,n,t,z,WAT,smooth((t-39.6)/2.6),min(1,(42.75-t)/.2),11,60)
-        a=min(1,max(0,(t-40.5)/.3),(42.75-t)/.2); xy,_=pts(n,t,[(GX+1.5,GY-.4,-28.5)]); a>0 and label(im,(xy[0][0],xy[0][1]-40),"地下水",a,66)
+        tag(im,t,39.1,41.2,"地下水で、夏も冬も",170,96); path(im,n,t,z,WAT,smooth((t-39.6)/2.6),min(1,(42.75-t)/.2),11,60)
+        a=min(1,max(0,(t-40.5)/.3),(42.75-t)/.2); xy,_=pts(n,t,[(GX+1.5,GY-.4,-28.5)]); a>0 and label(im,(xy[0][0],max(xy[0][1]-40,1560)),"地下水",a,66)
     big(im,t,43.1,47.1,"半分","以下","使うエネルギーの目標")
     tag(im,t,47.4,50.35,"ひとつずつ、ちがう部屋",190,88)
     tag(im,t,50.65,52.85,"親子で、ごろん",190,116)
