@@ -2,7 +2,7 @@ import sys,os
 os.environ.setdefault("KOUT","../keys9"); os.environ.setdefault("PUB","../pub9"); sys.path.append(os.path.join(os.path.dirname(os.path.abspath(__file__)),".."))
 from shorts import *
 D=(0.58,0.71,0.86)
-C.EXPO.update(day=.42,open=.42,weave1=.42,weave2=.42,sect=.42,dusk=1.2); C.EXPO["in"]=.75; C.HAZE.clear(); C.HAZE.update({k:(D,2600) for k in("day","open")}); C.HAZE["dusk"]=((.30,.23,.28),3000)
+C.EXPO.update(day=.42,open=.42,weave1=.42,weave2=.42,sect=.42,dusk=1.2); C.EXPO["in"]=.75; C.HAZE.clear(); C.HAZE.update({k:(D,4200) for k in("day","open")}); C.HAZE["dusk"]=((.30,.23,.28),3000)
 C.DUAL={"A1","B2","D1","D5","E1","E2","E3","F1"}
 Z=5.6; GX,GY=-8.4,-3.7
 def curve(P,n=160):
