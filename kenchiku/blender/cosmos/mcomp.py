@@ -15,7 +15,7 @@ def dimline(im,n,t,a,b,s,k,al,off):
     P=np.linspace(a,b,40); xy,_=pts(n,t,P); m=max(2,int(40*k)); glowline(im,xy[:m],AMB,9,al); c=xy[20]; label(im,(c[0]+off[0],c[1]+off[1]),s,al*min(1,max(0,k*2-1)),84,AMB)
 def overlay(im,n,t,z):
     if n in("A2","B1","B2","C1","C4","F2","D5"): shade(im,660,{"A2":.34,"B1":.30,"B2":.25,"C1":.25,"C4":.42,"F2":.40,"D5":.25}[n])
-    if n in("D3","A1","D1","E2","E3","E1","F1"): shade(im,660,{"D3":.42,"E2":.42,"E1":.42}.get(n,.34))
+    if n in("D3","A1","D1","E2","E3","E1","F1","C2","C3"): shade(im,660,{"C2":.5,"C3":.25,"D3":.42,"E2":.42,"E1":.42}.get(n,.34))
     title(im,t,0.15,3.75,"天井から…",[("大きなかさ！",AMB)],92,160,150,1.6)
     title(im,t,3.9,5.85,"ぜんぶで",[("11個！",AMB)],92,220,130,0.35)
     place(im,t,6.05,8.95,"岐阜県 岐阜市","ぎふメディアコスモス","みんなの森　2015年にできました",100)
