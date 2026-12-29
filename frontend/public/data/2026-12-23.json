@@ -11,7 +11,7 @@
     "summary": "乃村工藝社グループ、農林水産省と「建築物木材利用促進協定」締結 北海道新聞デジタル",
     "thumbnail_url": null,
     "published_at": "2026-12-23T19:45:31+09:00",
-    "fetched_at": "2026-12-28T09:05:33.112446+09:00",
+    "fetched_at": "2026-12-29T12:06:36.391151+09:00",
     "matched_keywords": [
       "乃村工藝社"
     ]
@@ -45,7 +45,7 @@
     "summary": "丹青社、point0と共同でこれからの「働き方」と「オフィスに求める機能」に関する意識調査を実施 北海道新聞デジタル",
     "thumbnail_url": null,
     "published_at": "2026-12-23T19:36:24+09:00",
-    "fetched_at": "2026-12-28T09:05:33.739260+09:00",
+    "fetched_at": "2026-12-29T12:06:36.818990+09:00",
     "matched_keywords": [
       "丹青社"
     ]
@@ -147,7 +147,7 @@
     "summary": "point0、丹青社と共同でこれからの「働き方」と「オフィスに求める機能」に関する意識調査を実施 Infoseek",
     "thumbnail_url": null,
     "published_at": "2026-12-23T16:45:27+09:00",
-    "fetched_at": "2026-12-28T09:05:33.739314+09:00",
+    "fetched_at": "2026-12-29T12:06:36.819056+09:00",
     "matched_keywords": [
       "丹青社"
     ]
@@ -164,7 +164,7 @@
     "summary": "丹青社、point0と共同でこれからの「働き方」と「オフィスに求める機能」に関する意識調査を実施 (2026年12月23日掲載) ライブドアニュース",
     "thumbnail_url": null,
     "published_at": "2026-12-23T16:38:55+09:00",
-    "fetched_at": "2026-12-28T09:05:33.740194+09:00",
+    "fetched_at": "2026-12-29T12:06:36.819428+09:00",
     "matched_keywords": [
       "丹青社"
     ]
@@ -215,7 +215,7 @@
     "summary": "丹青社は、未来のオフィス空間の実現に向けた共創コンソーシアムを運営する株式会社point0（本社：東京都千代田区、代表取締役：石原隆広、以下「point0」）と共同で、コンソーシアム「point 0 committee」 […]",
     "thumbnail_url": null,
     "published_at": "2026-12-23T15:00:45+09:00",
-    "fetched_at": "2026-12-28T09:05:32.461833+09:00",
+    "fetched_at": "2026-12-29T12:06:35.962810+09:00",
     "matched_keywords": []
   },
   {
@@ -247,7 +247,7 @@
     "summary": "point0、丹青社と共同でこれからの「働き方」と「オフィスに求める機能」に関する意識調査を実施 (2026年12月23日掲載) ライブドアニュース",
     "thumbnail_url": null,
     "published_at": "2026-12-23T15:00:00+09:00",
-    "fetched_at": "2026-12-28T09:05:33.740221+09:00",
+    "fetched_at": "2026-12-29T12:06:36.819444+09:00",
     "matched_keywords": [
       "丹青社"
     ]
@@ -298,7 +298,7 @@
     "summary": "丹青社、point0と共同でこれからの「働き方」と「オフィスに求める機能」に関する意識調査を実施 Excite エキサイト",
     "thumbnail_url": null,
     "published_at": "2026-12-23T15:00:00+09:00",
-    "fetched_at": "2026-12-28T09:05:33.739116+09:00",
+    "fetched_at": "2026-12-29T12:06:36.819005+09:00",
     "matched_keywords": [
       "丹青社"
     ]
@@ -508,6 +508,57 @@
     ]
   },
   {
+    "id": "1e2349d191571a70",
+    "title": "丹青社、point0と共同でこれからの「働き方」と「オフィスに求める機能」に関する意識調査を実施 - 北海道新聞デジタル",
+    "url": "https://news.google.com/rss/articles/CBMiWkFVX3lxTE44SjJTSnFMdFF2SDMzQUpMeTZaek1vNXBVVGF4V2k4SXRJZV90cW53b0h5NFV5ZW1IdXZPMndoRmFRMmNCYTQzTGRlYUpLaWlUZWNlRDRhbW9wUQ?oc=5",
+    "source_name": "北海道新聞デジタル",
+    "source_type": "keyword_search",
+    "categories": [
+      "space_design"
+    ],
+    "summary": "丹青社、point0と共同でこれからの「働き方」と「オフィスに求める機能」に関する意識調査を実施 北海道新聞デジタル",
+    "thumbnail_url": null,
+    "published_at": "2026-12-23T15:00:00+09:00",
+    "fetched_at": "2026-12-29T12:06:36.818549+09:00",
+    "matched_keywords": [
+      "丹青社"
+    ]
+  },
+  {
+    "id": "92f1801f65b582e6",
+    "title": "丹青社、point0と共同でこれからの「働き方」と「オフィスに求める機能」に関する意識調査を実施 - Infoseek",
+    "url": "https://news.google.com/rss/articles/CBMibkFVX3lxTE05N0tTZXVVZlB0aldDQk1Rb3lGVFRJdjROQVRlRWxaTV9VMmd2djc2aTZTMlJZTmJkNEREb3I3Z2JIUWZ4THBydzFvc201bDZ1TVZYSTNOdm4tN2xsSVU0MFVRREZkdzJfeG80V05R?oc=5",
+    "source_name": "Infoseek",
+    "source_type": "keyword_search",
+    "categories": [
+      "space_design"
+    ],
+    "summary": "丹青社、point0と共同でこれからの「働き方」と「オフィスに求める機能」に関する意識調査を実施 Infoseek",
+    "thumbnail_url": null,
+    "published_at": "2026-12-23T15:00:00+09:00",
+    "fetched_at": "2026-12-29T12:06:36.818762+09:00",
+    "matched_keywords": [
+      "丹青社"
+    ]
+  },
+  {
+    "id": "19726ed069ccab6b",
+    "title": "丹青社、point0と共同でこれからの「働き方」と「オフィスに求める機能」に関する意識調査を実施（Digital PR Platform） - 毎日新聞",
+    "url": "https://news.google.com/rss/articles/CBMiaEFVX3lxTE1sS1cxa1MwVHRfZHRlYkhJbXpGV3c1amRMNjBHaEV4dzFOVENzRkJyRVp3Yk5pc0xLRjUyT1BrZGtqOWtGMkJYY1R0aFFpZnE5UHVnV0hTaGZvNzlIS3d1WVRlM1Qxang0?oc=5",
+    "source_name": "毎日新聞",
+    "source_type": "keyword_search",
+    "categories": [
+      "space_design"
+    ],
+    "summary": "丹青社、point0と共同でこれからの「働き方」と「オフィスに求める機能」に関する意識調査を実施（Digital PR Platform） 毎日新聞",
+    "thumbnail_url": null,
+    "published_at": "2026-12-23T15:00:00+09:00",
+    "fetched_at": "2026-12-29T12:06:36.818840+09:00",
+    "matched_keywords": [
+      "丹青社"
+    ]
+  },
+  {
     "id": "01d6e705c3f04732",
     "title": "乃村工藝社グループ、農林水産省と「建築物木材利用促進協定」締結 - Digital PR Platform",
     "url": "https://news.google.com/rss/articles/CBMiQ0FVX3lxTE9oQm9IRTA5aHQzS2lENFBPYTd2VjZoLUxvZ2FWM256cWVmbDJjWGN0N3U5ZmJrTGwwUFZZeWRpbWNkUlU?oc=5",
@@ -536,7 +587,7 @@
     "summary": "乃村工藝社グループ、農林水産省と「建築物木材利用促進協定」締結 (2026年12月23日掲載) ライブドアニュース",
     "thumbnail_url": null,
     "published_at": "2026-12-23T13:44:09+09:00",
-    "fetched_at": "2026-12-24T09:35:47.288958+09:00",
+    "fetched_at": "2026-12-29T12:06:36.391515+09:00",
     "matched_keywords": [
       "乃村工藝社"
     ]
@@ -587,7 +638,24 @@
     "summary": "【画像】乃村工藝社グループ、農林水産省と「建築物木材利用促進協定」締結 4/8 ライブドアニュース",
     "thumbnail_url": null,
     "published_at": "2026-12-23T13:44:09+09:00",
-    "fetched_at": "2026-12-28T09:05:33.113144+09:00",
+    "fetched_at": "2026-12-29T12:06:36.391672+09:00",
+    "matched_keywords": [
+      "乃村工藝社"
+    ]
+  },
+  {
+    "id": "f1940ea4ac6029da",
+    "title": "乃村工藝社グループ、農林水産省と「建築物木材利用促進協定」締結 - 沖縄タイムス社",
+    "url": "https://news.google.com/rss/articles/CBMiXkFVX3lxTE9UNWlFczZsNmV0VjQwM2lLdEhOaVBZekw2SFNRYmwxb0ZDVU9pUlBXbHBQUzN1M1NsZDcySXFhcGRKdllHQzBQZG1GUlh3T3Z2YlFhbWtFLWFpbzVqYlE?oc=5",
+    "source_name": "沖縄タイムス社",
+    "source_type": "keyword_search",
+    "categories": [
+      "space_design"
+    ],
+    "summary": "乃村工藝社グループ、農林水産省と「建築物木材利用促進協定」締結 沖縄タイムス社",
+    "thumbnail_url": null,
+    "published_at": "2026-12-23T13:44:09+09:00",
+    "fetched_at": "2026-12-29T12:06:36.390690+09:00",
     "matched_keywords": [
       "乃村工藝社"
     ]
@@ -621,7 +689,7 @@
     "summary": "大阪・関西万博の中国館、約41億円を投じて海南島で復活へ！実は閉幕前から再建計画が進行、夢洲の人気パビリオンはどう生まれ変わるのか？ 再都市化",
     "thumbnail_url": null,
     "published_at": "2026-12-23T12:00:17+09:00",
-    "fetched_at": "2026-12-27T08:51:36.800146+09:00",
+    "fetched_at": "2026-12-29T12:06:40.135209+09:00",
     "matched_keywords": [
       "万博 パビリオン"
     ]
@@ -758,7 +826,7 @@
     "summary": "グランプリ「神工SF ～ここが僕らのSmile Factory～」（神奈川県立神奈川工業高等学校） 三菱鉛筆が設立した一般財団法人uni三菱鉛筆表現革新振興財団は、全国の高校生が文化祭や体育祭などの学校行事で制作した入場 […]",
     "thumbnail_url": null,
     "published_at": "2026-12-23T10:05:00+09:00",
-    "fetched_at": "2026-12-28T09:05:28.550152+09:00",
+    "fetched_at": "2026-12-29T12:06:33.604166+09:00",
     "matched_keywords": []
   },
   {
@@ -824,7 +892,7 @@
     "summary": "【2027年1月】注目の展示会・イベント37選／札幌国際芸術祭2027、OKYO AUTO SALON 2027、LIVeNT 2027、BGBEなど MICE TIMES ONLINE",
     "thumbnail_url": null,
     "published_at": "2026-12-23T08:16:10+09:00",
-    "fetched_at": "2026-12-28T09:05:37.483125+09:00",
+    "fetched_at": "2026-12-29T12:06:40.576614+09:00",
     "matched_keywords": [
       "MICE 展示会"
     ]
@@ -909,7 +977,7 @@
     "summary": "農水省と建築物木材利用促進協定/乃村工藝社グループが空間ディスプレー業界初 建設通信新聞Digital",
     "thumbnail_url": null,
     "published_at": "2026-12-23T04:55:00+09:00",
-    "fetched_at": "2026-12-28T09:05:33.112071+09:00",
+    "fetched_at": "2026-12-29T12:06:36.391117+09:00",
     "matched_keywords": [
       "乃村工藝社"
     ]
