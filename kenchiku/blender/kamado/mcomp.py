@@ -2,7 +2,7 @@ import sys,os
 os.environ.setdefault("KOUT","../keys12"); os.environ.setdefault("PUB","../pub12"); sys.path.append(os.path.join(os.path.dirname(os.path.abspath(__file__)),".."))
 from shorts import *
 D=(0.58,0.71,0.86)
-C.EXPO.update({"in":1.0,"cut":.34,"mt":.5,"dusk":1.2,"day":.62,"haru":.58,"aki":.62}); C.HAZE.clear(); C.HAZE.update(day=(D,2600),haru=(D,2600),aki=(D,2600),mt=(D,9000),dusk=((.30,.23,.28),2000))
+C.EXPO.update({"in":1.0,"cut":.34,"mt":.5,"dusk":1.2,"day":.62,"haru":.58,"aki":.62}); C.HAZE.clear(); C.HAZE.update(day=(D,2600),haru=(D,2600),aki=(D,2600),mt=(D,20000),dusk=((.30,.23,.28),2000))
 C.DUAL={"A1","A2","B1","B2","B4","C1","C2","C3","C4","C6","C7","D1","D2","E1","E2","F1"}
 _q=np.load(os.path.join(os.path.dirname(os.path.abspath(__file__)),"mt.npz")); HM,GX,GY=_q["h"],_q["x"],_q["y"]
 def hz(x,y): return float(HM[int(np.argmin(abs(GX-x))),int(np.argmin(abs(GY-y)))])
