@@ -278,8 +278,8 @@ def section():
     """南の棟を切って、正面（南）から見る。"""
     x0,x1=8.0,78.0; D=7.5; w=P_("sw",(.50,.48,.45),.7); cu=Boxes(); S=Boxes(); E=Boxes(); z=lambda f: 0 if f==0 else F1+FH*(f-1); r=random.Random(5)
     for f in range(1,8): S.add(((x0+x1)/2,D/2,z(f)),(x1-x0+.4,D,.36))
-    S.add(((x0+x1)/2,D/2,-.25),(x1-x0+.4,D,.5)); S.add((x0,D/2,z(7)/2),(.35,D,z(7))); S.add((x1,D/2,z(7)/2),(.35,D,z(7))); nr=14; rw=(x1-x0)/nr
-    for f in range(1,7): [S.add((x0+i*rw,D/2,z(f)+FH/2),(.16,D,FH)) for i in range(1,nr)]
+    S.add(((x0+x1)/2,D/2,-.25),(x1-x0+.4,D,.5)); S.add((x0,D/2+.02,z(7)/2),(.35,D,z(7))); S.add((x1,D/2+.02,z(7)/2),(.35,D,z(7))); nr=14; rw=(x1-x0)/nr
+    for f in range(1,7): [S.add((x0+i*rw,D/2+.04,z(f)+FH/2),(.16,D,FH)) for i in range(1,nr)]
     S.obj("slb",w); W=Boxes(); W.add(((x0+x1)/2,D,z(7)/2),(x1-x0,.2,z(7))); W.obj("bkw",P_("bkw",(.50,.40,.29),.8)); bd=Boxes(); wh=Boxes(); th=Boxes(); hd=WB(); A=[Boxes() for _ in range(3)]
     for f in range(1,7):
         for i in range(nr):
@@ -299,7 +299,7 @@ def section():
         for c,e in zip(zs,zs[1:]):
             m=((a+b)/2,(c+e)/2); hole=any(h[0]<m[0]<h[1] and h[2]<m[1]<h[3] for h in H); Er.add((m[0],(0 if not hole else 14)+20,m[1]),(b-a,40,e-c))
     Er.obj("er",earth); g=env.grass_mat(); env.poly("top",[(-90,0),(x0,0),(x0,40),(-90,40)],-.46,eb.M("asphalt")); env.poly("top2",[(x1,0),(140,0),(140,40),(x1,40)],-.46,eb.M("asphalt")); C=Boxes()
-    for a,b,c,e in H: [C.add(((a+b)/2,6.9,k),(b-a+.6,14.2,.35)) for k in(c,e)]; [C.add((k,6.9,(c+e)/2),(.35,14.2,e-c)) for k in((a,b) if a<-20 else ((b,) if a<0 else (a,b)))]; C.add(((a+b)/2,13.9,(c+e)/2),(b-a,.2,e-c))
+    for a,b,c,e in H: [C.add(((a+b)/2,6.9,k),(b-a+.6,14.2,.35)) for k in(c,e)]; [C.add((k,6.93,(c+e)/2),(.35,14.2,e-c)) for k in((a,b) if a<-20 else ((b,) if a<0 else (a,b)))]; C.add(((a+b)/2,13.9,(c+e)/2),(b-a,.2,e-c))
     C.obj("cnc",P_("cnc",(.46,.45,.43),.8,noise=.08,scale=1))
     # 映画館（4つの部屋）
     Wl=Boxes(); Se=Boxes(); Sc=Boxes()

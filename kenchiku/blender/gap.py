@@ -10,7 +10,9 @@ def gap(n,i,s):
     for j in(i,i+1):
         x,y,e,_=C.warp(n,j,k[1]+j/kps,t,Mt,ft); M&=(x<-1)|(x>W)|(y<-1)|(y>H)|(e>25)&((np.minimum(x,W-x)<30)|(np.minimum(y,H-y)<30))
     return M
+ONLY=os.environ.get("ONLY","").split(",")
 for n,k in C.SHOTS.items():
+    if ONLY!=[""] and n not in ONLY: continue
     if len(sys.argv)>9 or k[4]!="depth" or not os.path.isdir(f"{C.KEYS}/{n}"): continue
     N=cams.nkeys(n); r=[]
     for i in range(0,N-1,max(1,(N-1)//5)):
