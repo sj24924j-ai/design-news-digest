@@ -136,7 +136,7 @@ def esc(x,y0,z0,y1,z1,w=1.5):
     rod(B,(x,y0-.9*sg,z0-.75),(x,y1+.4*sg,z1-.55),w+.5,.85)
     for s in(-1,1):
         rod(B,(x+s*(w/2+.05),y0-.6*sg,z0+.05),(x+s*(w/2+.05),y1,z1+.12),.34,.34); a=Vector((x+s*(w/2+.05),y0,z0+.62)); rod(G,a,a+d,.02,.82); rod(H,a+Vector((0,-1.2*sg,.42)),a+d+Vector((0,1.2*sg,.42)),.085,.06); rod(E,a+Vector((-.16*s,0,-.35)),a+d+Vector((-.16*s,0,-.35)),.02,.03)
-    B.obj("eb",dk()); T.obj("et",P_("est",(.20,.20,.205),.4,.6)); G.obj("eg",gl()); H.obj("eh",P_("ehr",(.012,.012,.013),.35)); E.obj("el",E_("esl",(1,.72,.40),3.0))
+    B.obj("eb",dk()); T.obj("et",P_("est",(.20,.20,.205),.4,.6)); G.obj("eg",glass_mat("ge",(.80,.90,.88),.04,.0)); H.obj("eh",P_("ehr",(.012,.012,.013),.35)); E.obj("el",E_("esl",(1,.72,.40),3.0))
 def rail(a,b,z):
     G=Boxes(); H=Boxes(); a,b=Vector((*a,z)),Vector((*b,z)); rod(G,a+Vector((0,0,.55)),b+Vector((0,0,.55)),.02,1.0); rod(H,a+Vector((0,0,1.08)),b+Vector((0,0,1.08)),.05,.05); rod(H,a+Vector((0,0,.03)),b+Vector((0,0,.03)),.08,.10); G.obj("rg",gl()); H.obj("rh",steel())
 def interior():
