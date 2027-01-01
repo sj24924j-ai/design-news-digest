@@ -15,6 +15,9 @@
 | 角がない図書館（武蔵野市・武蔵野プレイス） | `stories/place.json` | 約59秒 |
 | 中に入れる緑の丘（福岡市・ぐりんぐりん） | `stories/gringrin.json` | 約59秒 |
 | 天井から下がる11個の大きなかさ（岐阜市・ぎふメディアコスモス） | `stories/cosmos.json` | 約65秒 |
+| 100年前の電話局のその先（京都市・新風館） | `stories/shinpuhkan.json` | 約66秒 |
+| 街に浮かぶ黒い箱（大阪市・大阪中之島美術館） | `stories/nakanoshima.json` | 約67秒 |
+| 古い神社の、桜色のお守りの部屋（太宰府市・宝満宮竈門神社） | `stories/kamado.json` | 約69秒 |
 
 ## 作り方
 
@@ -28,7 +31,7 @@
 
 `render.py <カット> --test` で小さな試し描き、`comp.py --still <秒,秒> 出力.jpg` で字幕つきの静止画を作れる。
 
-2本目からは、動画ごとのフォルダ（`blender/fuji`・`moere`・`meiji`・`atama`・`ebetsu`・`place`・`gringrin`・`cosmos`）に、建物 `model.py`・カメラ `cams.py`・描画 `render.py`・仕上げ `fcomp.py`／`mcomp.py` がある。本描画は `fuji/farm.sh` と `farm34.sh`、仕上げは `finish3.sh <仕上げスクリプト> <音のフォルダ> <出力.mp4>`。3本目からの共通部品は `common.py`（描画）と `shorts.py`（仕上げ）。
+2本目からは、動画ごとのフォルダ（`blender/fuji`・`moere`・`meiji`・`atama`・`ebetsu`・`place`・`gringrin`・`cosmos`・`shinpuhkan`・`nakanoshima`・`kamado`）に、建物 `model.py`・カメラ `cams.py`・描画 `render.py`・仕上げ `fcomp.py`／`mcomp.py` がある。本描画は `fuji/farm.sh` と `farm34.sh`、仕上げは `finish3.sh <仕上げスクリプト> <音のフォルダ> <出力.mp4>`。3本目からの共通部品は `common.py`（描画）と `shorts.py`（仕上げ）。
 
 ## 仕組み
 
@@ -75,3 +78,17 @@
 - 上の窓からの換気・昼の光・夜のあかり・地下水の冷暖房・エネルギーを半分以下にする目標: 岐阜市の環境配慮の資料、[環境省](https://www.env.go.jp/water/jiban/post_100.html)。「半分以下」は目標の数字なので、動画でも「目標」と言っている
 - 「子どもの声は未来の声」: [国立国会図書館 カレントアウェアネス](https://current.ndl.go.jp/e2573)
 - いずれも検索結果の要約で確かめた。カフェの看板は、実在の店の印を入れていない
+
+10本目・新風館（まわりの街・中庭の木と石の並び・人は架空）
+- 1926年の旧京都中央電話局・吉田鉄郎・京都市の登録有形文化財 第1号・2020年6月に再び開業・隈研吾の監修: [公式](https://shinpuhkan.jp/)、ウィキペディア「新風館」、日経クロステック。木組みとれんがの「新しい会話」・銅のひさしと格子: 公式の開発コンセプト、NTTファシリティーズ
+- 中庭は京都盆地の山々の縮図: [プレイスメディア](https://placemedia.net/works/1908)。工事中に見つかった室町時代の庭石: [おにわさん](https://oniwa.garden/shinpukan-acehotel-kyoto)
+
+11本目・大阪中之島美術館（まわりのビルと川ぞい・中の部屋の並びは架空。屋外と館内の彫刻は、作者がいるので入れていない）
+- 遠藤克彦・63m角・609枚の板・黒い石と顔料・表面のでこぼこ: [京阪の建物探訪](https://www.keihan.co.jp/navi/architecture/architecture202207.php)、[美術手帖](https://bijutsutecho.com/magazine/news/report/24262)、japan-architects.com。高さは資料で差がある（約26m・約37m。地面からか箱だけかの違いと思われる）ので、動画では言っていない
+- パッサージュが4階は東西、5階は南北へ向くこと・長いエスカレーター・1983年の構想から2022年2月の開館まで: 同上、[公式](https://nakka-art.jp/)
+
+12本目・宝満宮竈門神社（森・ふもとの街・お守りの柄・山の形は架空。人気アニメに関わるものは入れていない）
+- 創建から1350年以上・縁結び・上宮は宝満山の山頂（829.6m）: [福岡県の観光サイト](https://www.crossroadfukuoka.jp/spot/10326)、ウィキペディア「竈門神社」、ANA。創建の年は資料で差がある（664年・673年・683年）ので「1350年以上」とした
+- 桜色の大理石がポルトガル産・片山正通・テラスのいすはジャスパー・モリソン: [観光庁の解説文データベース](https://www.mlit.go.jp/tagengo-db/R1-01850.html)。建物の設計は種村強: [architecturephoto](https://architecturephoto.net/28103)（動画では部屋のデザインだけを片山さんとしている）
+- かまどを囲む土間のイメージ・御神紋の桜・「100年後のスタンダード」: [Discover Japan](https://discoverjapan-web.com/article/114040)、bulan.co
+- 10〜12本目も、いずれも検索結果の要約で確かめた
