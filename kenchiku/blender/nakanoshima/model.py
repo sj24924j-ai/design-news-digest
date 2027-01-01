@@ -168,7 +168,7 @@ def interior():
 def fly(kps,n,smooth):
     env.poly("fl",[(-900,-900),(900,-900),(900,900),(-900,900)],0,P_("stg",(.60,.59,.57),.8)); F=Boxes()
     for z in(B0,F4,F5,B1-.3): [F.add((0,y,z),(62,.5,.6)) for y in np.linspace(-30.6,30.6,8)]; [F.add((x,0,z),(.5,62,.6)) for x in np.linspace(-30.6,30.6,8)]
-    for a in np.linspace(-30.6,30.6,8): [F.add(p,(.6,.6,B1-B0)) for p in((a,-30.6,(B0+B1)/2),(a,30.6,(B0+B1)/2),(-30.6,a,(B0+B1)/2),(30.6,a,(B0+B1)/2))]
+    for p in {(round(float(x),2),round(float(y),2)) for a in np.linspace(-30.6,30.6,8) for x,y in((a,-30.6),(a,30.6),(-30.6,a),(30.6,a))}: F.add((*p,(B0+B1)/2),(.6,.6,B1-B0))
     F.add((0,0,B0/2),(40,40,B0)); F.obj("fr",P_("frm",(.30,.30,.31),.5,.3)); r=random.Random(6); me={}
     for f,s,z,w,h in panels():
         k=(round(w,2),round(h,2))
@@ -188,11 +188,11 @@ def xray():
     wh=P_("pas4",(.80,.30,.05),.5); bl=P_("pas5",(.05,.30,.55),.5); V=P_("pasv",(.74,.72,.68),.5); B=Boxes(); B.add((0,9.5,F4+3.2),(63.6,9,6.4)); B.obj("p4",wh); B=Boxes(); B.add((0,0,F5+3.4),(9,63.6,6.8)); B.obj("p5",bl); B=Boxes(); B.add((0,0,(F2+F4)/2),(18,44,F4-F2)); B.add((0,-1,(F4+6.4+F5)/2),(9,36,F5-F4-6.4)); B.obj("pv",V)
 def macro():
     """壁の拡大：黒い石のつぶが見える、ざらざらの面。"""
-    n=420; x=np.linspace(-.62,.62,n); z=np.linspace(-.95,.95,int(n*1.5)); X,Z=np.meshgrid(x,z,indexing="ij"); g=np.random.default_rng(4); H=np.zeros_like(X); A=np.zeros(X.shape+(4,)); A[...,0]=.12; A[...,3]=1
+    n=1100; x=np.linspace(-.62,.62,n); z=np.linspace(-.95,.95,int(n*1.5)); X,Z=np.meshgrid(x,z,indexing="ij"); g=np.random.default_rng(4); H=np.zeros_like(X); A=np.zeros(X.shape+(4,)); A[...,0]=.12; A[...,3]=1
     from scipy.ndimage import gaussian_filter as G
-    for s,k in((40,.022),(14,.012),(5,.006),(1.6,.0022)): q=G(g.standard_normal(X.shape),s); H+=k*q/q.std()*.55
+    for s,k in((40,.022),(14,.012),(5,.006),(1.6,.0022)): q=G(g.standard_normal(X.shape).astype(np.float32),s*n/420,truncate=3); H+=k*q/q.std()*.55
     for _ in range(1500):
         a,b,r=g.uniform(-.62,.62),g.uniform(-.95,.95),g.choice((.006,.010,.016,.026),p=(.4,.35,.18,.07)); i0,i1=np.searchsorted(x,(a-r*1.5,a+r*1.5)); j0,j1=np.searchsorted(z,(b-r*1.5,b+r*1.5))
         if i1<=i0 or j1<=j0: continue
-        u,v=X[i0:i1,j0:j1]-a,Z[i0:i1,j0:j1]-b; th=np.arctan2(v,u); ph=g.uniform(0,6.28); R=r*(1+.22*np.cos(3*th+ph)+.14*np.cos(5*th+2*ph)); d=np.hypot(u,v)/R; m=d<1; tilt=(u*g.uniform(-.5,.5)+v*g.uniform(-.5,.5)); h=H[i0:i1,j0:j1]; c=h.mean()+r*.25; h[m]=(c+tilt)[m]; H[i0:i1,j0:j1]=h; q=A[i0:i1,j0:j1,0]; q[m]=g.uniform(.25,1.0); A[i0:i1,j0:j1,0]=q
+        u,v=X[i0:i1,j0:j1]-a,Z[i0:i1,j0:j1]-b; ks=int(g.integers(5,8)); th=(np.arange(ks)+g.uniform(-.32,.32,ks))*2*math.pi/ks+g.uniform(0,6.28); d=np.max([(u*math.cos(q)+v*math.sin(q))/(r*o) for q,o in zip(th,g.uniform(.62,1.12,ks))],0); m=d<1; tilt=(u*g.uniform(-.5,.5)+v*g.uniform(-.5,.5)); h=H[i0:i1,j0:j1]; c=h.mean()+r*.25; w=np.clip((1-d)/.24,0,1); w=w*w*(3-2*w); h[:]=h*(1-w)+(c+tilt)*w; H[i0:i1,j0:j1]=h; q=A[i0:i1,j0:j1,0]; m=d<.93; q[m]=g.uniform(.25,1.0); A[i0:i1,j0:j1,0]=q
     M=NT("mac"); t=M.n("SeparateColor",{"Color":M.n("Attribute",attribute_name="tint").outputs["Color"]}).outputs[0]; p=M.n("NewGeometry").outputs["Position"]; f=M.n("TexNoise",{"Vector":p,"Scale":120.0,"Detail":6.0,"Roughness":.75}).outputs[0]; M.bsdf(color=M.mix(1.0,M.ramp(t,[(0,(.014,.015,.017)),(.13,(.016,.017,.019)),(.3,(.030,.032,.037)),(.7,(.060,.063,.070)),(1,(.11,.115,.125))]),M.ramp(f,[(.3,(.6,.6,.6)),(.7,(1.4,1.4,1.4))]),"MULTIPLY"),rough=M.math("SUBTRACT",.78,M.math("MULTIPLY",t,.36)),spec=.5,normal=M.n("Bump",{"Height":f,"Strength":.5,"Distance":.002}).outputs[0]); grid("mac",np.stack([X,-H,Z],-1),M.m,attr=A,smooth=False)
