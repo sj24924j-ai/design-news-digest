@@ -271,4 +271,7 @@ def mount():
     f=RI((x,y),H); a=set(bpy.data.objects); env.town(seed=7,hole=(0,0,1,1))
     for o in set(bpy.data.objects)-a:
         if o.parent is None: o.location.y-=560
+        # 街のはしが画面に出ないよう、左右にも同じ街をならべる
+        if o.parent is None and o.type=="MESH":
+            for dx in(-1302,1302): q=o.copy(); q.location.x+=dx; bpy.context.scene.collection.objects.link(q)
     env.poly("tg",[(-9000,-9000),(9000,-9000),(9000,9000),(-9000,9000)],-3,P_("tgd",(.16,.16,.11),.95,noise=.3,scale=.01)); np.savez(os.path.join(_H,"mt.npz"),x=x,y=y,h=H.astype(np.float32)); return f

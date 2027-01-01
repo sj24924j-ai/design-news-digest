@@ -4,7 +4,7 @@ sys.path.append(os.path.join(os.path.dirname(os.path.abspath(__file__)),".."))
 from common import *
 import env,cams,model as m
 from cams import smooth
-SUN=dict(sun_el=46,sun_az=-128,sun=4.4,sun_col=(1,.94,.86)); INP=[(19.9,-9.6,.02),(16.5,-5.4,.02),(26.0,-9.0,.02),(23.9,-8.6,.02)]; X,Y=m.J[0]+m.TB[0],m.J[1]+m.TB[1]
+SUN=dict(sun_el=46,sun_az=-128,sun=4.4,sun_col=(1,.94,.86)); INP=[(22.9,-9.9,.02),(16.5,-5.4,.02),(26.0,-9.0,.02),(23.9,-8.6,.02)]; X,Y=m.J[0]+m.TB[0],m.J[1]+m.TB[1]
 CROWD=[(.9,9.4,0),(1.6,9.7,0),(4.4,-1.5,0),(7.0,-7.6,0),(7.8,-7.9,0),(-6,1,0),(3.6,-13,0),(-3.0,-17.4,0),(1.2,-19,0),(1.9,-18.8,0),(12.8,-1.4,0),(33.4,-3.4,.05),(33.8,-2.7,.05),(1.4,-31.5,-3.0),(-1.9,-35.6,-4.8),(-1.0,-36.2,-5.0),(2.0,-41.0,-7.2)]
 def scene(kind,kps):
     sc=reset(); sc["kind"]=kind; m.NIGHT=m.sp.NIGHT=kind=="dusk"; m.SEASON={"haru":"haru","aki":"aki","dusk":"dusk"}.get(kind,"day"); m.begin(); random.seed(1)
