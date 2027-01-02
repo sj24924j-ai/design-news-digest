@@ -28,6 +28,10 @@ def title(im,t,a,b,l1,l2,s1,s2,y=170,gap=0.55):
 def place(im,t,a,b,pre,name,sub,size=150):
     if not a<=t<b: return
     e=min(1,(b-t)/0.2); k=ease(t-a,0.4)*e; put(im,text_img([(pre,WHT)],MI,84,8,16),OW/2,140+20*(1-k),k); put(im,text_img([(name,WHT)],MI,size,2,18),OW/2,255+20*(1-k),k); k=ease(t-a-0.5,0.4)*e; put(im,text_img([(sub,AMB)],GO,44,3),OW/2,275+size*1.38,k)
+def cover(im,t,a,b,pre,nm,sub,size,y0=300,ps=58,col=WHT,sz=42):
+    """切り取って使う場面：名前を、正方形や 3:4 に切っても残る高さに置く。"""
+    if not a<=t<b: return
+    e=min(1,(b-t)/0.2); k=ease(t-a,0.4)*e; put(im,text_img([(pre,WHT)],MI,ps,8,14),OW/2,y0+16*(1-k),k); put(im,text_img([(nm,col)],MI,size,2,16),OW/2,y0+ps*1.45+16*(1-k),k); k=ease(t-a-0.35,0.4)*e; put(im,text_img([(sub,AMB)],GO,sz,4),OW/2,y0+ps*1.72+size*1.38,k)
 def credit(im,t,a,b,role,name,size=140): 
     if a<=t<b: k=ease(t-a,0.35)*min(1,(b-t)/0.15); put(im,text_img([(role,AMB)],GO,46,8),OW/2,170,k); put(im,text_img([(name,WHT)],MI,size,6,18),OW/2,235+20*(1-k),k)
 def tag(im,t,a,b,s,y=190,size=92,col=WHT):
