@@ -20,6 +20,7 @@
 | 古い神社の、桜色のお守りの部屋（太宰府市・宝満宮竈門神社） | `stories/kamado.json` | 約69秒 |
 | 車が通れない、歩くための橋（三島市・三島スカイウォーク） | `stories/mishima.json` | 約70秒 |
 | 街のまん中の山は、ビルだった（福岡市・アクロス福岡） | `stories/acros.json` | 約71秒 |
+| ビルの6階にペンギンがいる（札幌市・AOAO SAPPORO） | `stories/aoao.json` | 約74秒 |
 
 ## 作り方
 
@@ -101,3 +102,8 @@
 - 1995年4月開業・地上14階・高さ約60m・はじめは76種 約3万7千本、いまは約200種 約5万本: [福岡県のページ](https://www.pref.fukuoka.lg.jp/site/chiji-top/30acros.html)、[HIGHLIGHTING Japan](https://www.gov-online.go.jp/eng/publicity/book/hlj/html/202107/202107_06_jp.html)、[福岡市の観光サイト](https://www.crossroadfukuoka.jp/spot/11703)
 - 頂上まで約400段（東405段・西404段）・展望台は土日祝の10〜16時・雨の日は休み: [YAMA HACK](https://yamahack.com/5249)
 - 10〜14本目も、いずれも検索結果の要約で確かめた
+
+15本目・AOAO SAPPORO（街・水そうの並び・生き物の数・カフェの中・光の色は、ふんいきを合わせた作り物）
+- 狸小路商店街の複合ビル moyuk SAPPORO の4〜6階・2023年7月20日開業・10〜22時: [札幌の観光サイト](https://www.sapporo.travel/)、[公式](https://aoao-sapporo.blue/)、[北海道新聞](https://www.hokkaido-np.co.jp/)
+- 本だなのような水そう・6階のクラゲ・キタイワトビペンギン・シロクマベーカリーのカフェ・夕方5時からの月明かりの演出・幅約20mの画面に実物大のシャチやクジラ: [サカナト](https://sakanato.jp/35445/)、[ことりっぷ](https://co-trip.jp/article/622647/)、[るるぶ](https://rurubu.jp/)
+- 検索結果の要約で確かめた

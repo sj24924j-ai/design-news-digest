@@ -9,7 +9,7 @@ def name(im,t,a,b,pre,nm,sub,size,y0=300):
     if not a<=t<b: return
     e=min(1,(b-t)/0.2); k=ease(t-a,0.4)*e; put(im,text_img([(pre,WHT)],MI,58,8,14),OW/2,y0+16*(1-k),k); put(im,text_img([(nm,WHT)],MI,size,2,16),OW/2,y0+84+16*(1-k),k); k=ease(t-a-0.35,0.4)*e; put(im,text_img([(sub,AMB)],GO,42,4),OW/2,y0+100+size*1.38,k)
 def overlay(im,n,t,z):
-    A=dict(A1=.42,A2=.20,C1=.50,C2=.34,C3=.40,D1=.2,E1=.5,E2=.55,G2=.2,G3=.50,J2=.46)
+    A=dict(A1=.42,A2=.20,C1=.50,C2=.34,C3=.40,D1=.2,E1=.5,E2=.55,G2=.2,H1=.55,G3=.50,J2=.46)
     if n in A: shade(im,660,A[n])
     title(im,t,0.15,1.95,"街のビルの",[("6階",AMB),("に",WHT)],96,200,150,.45)
     if n=="A1":
