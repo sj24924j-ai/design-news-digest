@@ -23,7 +23,10 @@ def scene(kind,kps):
         for x,y in((-9,-74),(14,-74),(-24,-62),(30,-62),(-9,-48),(14,-48),(-40,-80),(44,-84)): B=Boxes(); B.add((x,y,1.9),(.09,.09,3.8)); B.obj("pole",m.nk.dk()); B=Boxes(); B.add((x,y,3.9),(.42,.42,.30)); B.obj("pl",m.E_("pl",(1,.80,.55),14)); m.area((x,y,3.7),(0,0,0),.5,.5,260,(1,.78,.5))
         env.sky(sun_el=24,sun_az=-70,sun=.55,sun_col=(.80,.72,.80),strength=.115,day=[(0.0,(.98,.56,.34)),(.07,(.74,.48,.48)),(.25,(.21,.30,.56)),(1.0,(.03,.075,.25))],cloud=(.66,.46,.47))
     elif kind=="climb": m.area((27,-22,27),(math.radians(-38),0,0),16,8,2600,(.95,.97,1.0)); env.sky(**SUN)
-    elif kind=="north": env.sky(sun_el=38,sun_az=66,sun=4.2,sun_col=(1,.94,.86))
+    elif kind=="north":
+        import bmesh; o=bpy.data.objects["pk"]; bm=bmesh.new(); bm.from_mesh(o.data); V=[v for v in bm.verts if -62<v.co.x<-34 and 62<v.co.y<80]; print("木を消す",len(V))   # カメラのすぐ横の木
+        bmesh.ops.delete(bm,geom=V,context="VERTS"); bm.to_mesh(o.data); bm.free()
+        env.sky(sun_el=38,sun_az=66,sun=4.2,sun_col=(1,.94,.86))
     else: env.sky(**SUN)
     return sc,None
 if __name__=="__main__": run(cams,scene,{"day":9,"young":9,"near":12,"climb":14,"north":9,"step":10,"cut":14,"atrium":22,"hall":24,"dusk":14},{"day":.6,"young":.6,"near":1.05,"climb":1.25,"north":.5,"step":.35,"cut":.42,"atrium":.7,"hall":.7,"dusk":1.2},sys.argv[1].split(","),os.environ.get("KOUT","../keys14"),"--test" in sys.argv,bounces=7,diffuse={"atrium":4,"hall":4,"near":4})
