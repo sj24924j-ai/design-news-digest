@@ -18,6 +18,8 @@
 | 100年前の電話局のその先（京都市・新風館） | `stories/shinpuhkan.json` | 約66秒 |
 | 街に浮かぶ黒い箱（大阪市・大阪中之島美術館） | `stories/nakanoshima.json` | 約67秒 |
 | 古い神社の、桜色のお守りの部屋（太宰府市・宝満宮竈門神社） | `stories/kamado.json` | 約69秒 |
+| 車が通れない、歩くための橋（三島市・三島スカイウォーク） | `stories/mishima.json` | 約70秒 |
+| 街のまん中の山は、ビルだった（福岡市・アクロス福岡） | `stories/acros.json` | 約71秒 |
 
 ## 作り方
 
@@ -31,7 +33,7 @@
 
 `render.py <カット> --test` で小さな試し描き、`comp.py --still <秒,秒> 出力.jpg` で字幕つきの静止画を作れる。
 
-2本目からは、動画ごとのフォルダ（`blender/fuji`・`moere`・`meiji`・`atama`・`ebetsu`・`place`・`gringrin`・`cosmos`・`shinpuhkan`・`nakanoshima`・`kamado`）に、建物 `model.py`・カメラ `cams.py`・描画 `render.py`・仕上げ `fcomp.py`／`mcomp.py` がある。本描画は `fuji/farm.sh` と `farm34.sh`、仕上げは `finish3.sh <仕上げスクリプト> <音のフォルダ> <出力.mp4>`。3本目からの共通部品は `common.py`（描画）と `shorts.py`（仕上げ）。
+2本目からは、動画ごとのフォルダ（`blender/fuji`・`moere`・`meiji`・`atama`・`ebetsu`・`place`・`gringrin`・`cosmos`・`shinpuhkan`・`nakanoshima`・`kamado`・`mishima`・`acros`）に、建物 `model.py`・カメラ `cams.py`・描画 `render.py`・仕上げ `fcomp.py`／`mcomp.py` がある。本描画は `fuji/farm.sh` と `farm34.sh`、仕上げは `finish3.sh <仕上げスクリプト> <音のフォルダ> <出力.mp4>`。3本目からの共通部品は `common.py`（描画）と `shorts.py`（仕上げ）。
 
 ## 仕組み
 
@@ -91,4 +93,11 @@
 - 創建から1350年以上・縁結び・上宮は宝満山の山頂（829.6m）: [福岡県の観光サイト](https://www.crossroadfukuoka.jp/spot/10326)、ウィキペディア「竈門神社」、ANA。創建の年は資料で差がある（664年・673年・683年）ので「1350年以上」とした
 - 桜色の大理石がポルトガル産・片山正通・テラスのいすはジャスパー・モリソン: [観光庁の解説文データベース](https://www.mlit.go.jp/tagengo-db/R1-01850.html)。建物の設計は種村強: [architecturephoto](https://architecturephoto.net/28103)（動画では部屋のデザインだけを片山さんとしている）
 - かまどを囲む土間のイメージ・御神紋の桜・「100年後のスタンダード」: [Discover Japan](https://discoverjapan-web.com/article/114040)、bulan.co
-- 10〜12本目も、いずれも検索結果の要約で確かめた
+13本目・三島スカイウォーク（谷と森・ふもとの街・入り口の広場・花の部屋・新幹線と20階建てのビルは、ふんいきや大きさくらべのための作り物）
+- 長さ400m・歩く人専用・塔の高さ44m・2015年12月開業・民間（株式会社フジコー）がつくったこと・三島が通り道にならないようにという思い・ハンガーロープの間を広くして景色を残したこと: [静岡県のページ1](https://www.pref.shizuoka.jp/design/gallery/design2019/1048046.html)、[静岡県の資料](https://www.pref.shizuoka.jp/_res/projects/default_project/_page_/001/012/683/skywalk.pdf)、[Structurae](https://structurae.net/en/structures/mishima-skywalk)
+- 谷からの高さは約70m。「日本一の長さ」は2025年3月に大阪・茨木の GODA BRIDGE（420m）へ移ったので、「できたときは」とだけ言う: [旅行の記事](https://tabi-mag.jp/gravitateosaka-open/)
+
+14本目・アクロス福岡（まわりの街・川ぞい・公園の細部・室内の部屋の並びは架空。北がわの広場の彫刻は、作者がいるので入れていない）
+- 1995年4月開業・地上14階・高さ約60m・はじめは76種 約3万7千本、いまは約200種 約5万本: [福岡県のページ](https://www.pref.fukuoka.lg.jp/site/chiji-top/30acros.html)、[HIGHLIGHTING Japan](https://www.gov-online.go.jp/eng/publicity/book/hlj/html/202107/202107_06_jp.html)、[福岡市の観光サイト](https://www.crossroadfukuoka.jp/spot/11703)
+- 頂上まで約400段（東405段・西404段）・展望台は土日祝の10〜16時・雨の日は休み: [YAMA HACK](https://yamahack.com/5249)
+- 10〜14本目も、いずれも検索結果の要約で確かめた
